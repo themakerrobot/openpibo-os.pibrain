@@ -13,7 +13,7 @@ import time
 import threading
 from typing import List
 
-from fastapi import FastAPI, Request, UploadFile, File, Body
+from fastapi import FastAPI, Request, UploadFile, File, Body, Query
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -287,6 +287,58 @@ async def set_ui_style(data: dict = Body(...)):
   resp = JSONResponse(content={'ok': True, 'style': style})
   resp.set_cookie('pibo_style', style, max_age=31536000, path='/', samesite='lax')
   return resp
+
+# ── 한 로봇 한 사용자 — 사용권(261129, 사용자) ─────────────────────────────────────────
+# 로봇 하나는 한 화면만 쓴다. 앱 화면(키트 pibo-ui.js)·대문 카드·대기 페이지가 여기에 묻는다. 메모리에만 둔다(IDE 가 다시 뜨면 빈다).
+#   claim   쓰기 시작. 주인이 없거나(90초 동안 소식 없음) 같은 브라우저(cid)면 바로, 아니면 busy — 화면이 '끊고 여기서 쓸까요?' 를 묻고 force=1
+#   beat    3초마다 '아직 쓰는 중'. 끊긴 탭이면 kicked(누가 · 같은 기기인지) → 그 화면은 종료 페이지로 간다
+#   release 떠날 때(pagehide)
+# 서버가 막지는 않는다(앱 켜기·코드 실행은 예전 그대로) — 화면끼리 지키는 약속이다
+LEASE_STALE = 90        # 초. 이만큼 beat 가 없으면 주인이 없는 것으로 본다(탭을 닫음·태블릿이 잠듦 — 숨은 탭의 타이머는 1분에 한 번까지 늦어진다)
+LEASE_KICK_KEEP = 600   # 끊긴 탭 기록을 이만큼 둔다
+LEASE_APPS = ('code', 'tools', 'classifier', 'llm', 'cards', 'play', 'hwtest')
+lease = {'cid': None, 'tab': None, 'app': None, 'ip': None, 't': 0.0}
+lease_kicked = {}
+
+def _lease_id(s):
+  return isinstance(s, str) and 8 <= len(s) <= 40 and s.isascii() and s.isalnum()
+
+def _ip_end(ip):
+  ip = ip or ''
+  return ip.rsplit('.', 1)[-1] if '.' in ip else ip
+
+def _lease_who(ip, me):
+  return {'ip': _ip_end(ip), 'same': bool(ip) and ip == me}
+
+@app.get('/lease')
+async def lease_api(request: Request, op: str = 'beat', cid: str = '', tab: str = '', app_name: str = Query('', alias='app'), force: int = 0):
+  if not (_lease_id(cid) and _lease_id(tab)) or op not in ('claim', 'beat', 'release'):
+    return JSONResponse(content={'ok': False, 'error': 'bad'}, status_code=400)
+  now = time.time()
+  me = request.client.host if request.client else ''
+  for k in [k for k, v in lease_kicked.items() if now - v['t'] > LEASE_KICK_KEEP]:
+    del lease_kicked[k]
+  own = lease['tab']
+  alive = bool(own) and now - lease['t'] <= LEASE_STALE
+  if op == 'release':
+    if own == tab:
+      lease.update(cid=None, tab=None, app=None, ip=None, t=0.0)
+    return {'ok': True}
+  if op == 'beat' and own == tab:
+    lease['t'] = now
+    return {'ok': True}
+  if op == 'beat' and tab in lease_kicked:
+    k = lease_kicked[tab]
+    return {'ok': False, 'kicked': dict(_lease_who(k['ip'], me), app=k['app'])}
+  app_name = app_name if app_name in LEASE_APPS else (lease['app'] or '')
+  # beat 인데 주인 기록이 없는 탭: 주인이 없으면(IDE 재시작·놓음) 이어받고, 다른 곳이 쓰고 있으면 busy 로 다시 묻게 한다
+  if not alive or lease['cid'] == cid or own == tab or (op == 'claim' and force):
+    if alive and own and own != tab:
+      lease_kicked[own] = {'ip': me, 'app': app_name, 't': now}
+    lease.update(cid=cid, tab=tab, app=app_name or lease['app'], ip=me, t=now)
+    lease_kicked.pop(tab, None)
+    return {'ok': True}
+  return {'ok': False, 'busy': dict(_lease_who(lease['ip'], me), app=lease['app'] or '')}
 
 @app.get('/', response_class=HTMLResponse)
 async def read_root(request: Request):

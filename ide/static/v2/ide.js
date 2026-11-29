@@ -500,5 +500,47 @@
     Promise.resolve(confirm_popup(t('home_unsaved'), { okLabel: t('home_go') })).then(function (ok) { if (ok) go(); });
   });
 
+
+  /* 14) 한 로봇 한 사용자(261129) ─────────────────────────────────────────── */
+  /* 다른 곳이 이 로봇을 가져가 이 화면이 끊길 때(키트 kickedOut — 종료 페이지로 가기 직전) 저장하지 않은 작업을 이 브라우저에 남긴다.
+     다음에 코딩을 열면 불러올지 묻는다. 로봇의 파일은 건드리지 않는다 — 불러온 뒤 [저장]해야 파일에 들어간다. 사흘 지나면 버린다 */
+  var DRAFT = 'pibo_ide_draft';
+  function blockMode() { var b = document.querySelector('div[name=codetype] button[name=block]'); return !!(b && b.classList.contains('checked')); }
+  if (window.PiboUI && PiboUI.onKicked) PiboUI.onKicked(function () {
+    var cc = $id('codecheck'), p = ($id('codepath') || {}).textContent || '';
+    if (!p || !(cc && cc.innerHTML)) return false;
+    var block = blockMode();
+    var text = block ? JSON.stringify(Blockly.serialization.workspaces.save(workspace)) : codeEditor.getValue();
+    store.set(DRAFT, JSON.stringify({ path: p, mode: block ? 'block' : 'python', text: text, t: Date.now() }));
+    return !!store.get(DRAFT);
+  });
+  function restoreDraft() {
+    // '다른 곳에서 쓰고 있어요' 창이 떠 있으면(아직 이 화면이 쓰는 게 아니면) 기다린다 — [처음 화면]으로 나가면 다음에 묻는다
+    if (window.PiboUI && PiboUI.leaseOwn && !PiboUI.leaseOwn()) { setTimeout(restoreDraft, 1000); return; }
+    var d = null;
+    try { d = JSON.parse(store.get(DRAFT) || 'null'); } catch (e) { d = null; }
+    try { localStorage.removeItem(DRAFT); } catch (e) { /* 무시 */ }
+    if (!d || typeof d.path !== 'string' || !d.path || typeof d.text !== 'string' || Date.now() - (d.t || 0) > 3 * 86400000) return;
+    Promise.resolve(confirm_popup(t('draft_ask', d.path.replace(/^.*\//, '')), { okLabel: t('draft_load') })).then(function (ok) {
+      if (!ok) return;
+      var py = d.mode === 'python';
+      var btn = document.querySelector('div[name=codetype] button[name=' + (py ? 'python' : 'block') + ']');
+      if (btn && !btn.classList.contains('checked')) btn.click();
+      if (py) {
+        $id('codepath').textContent = d.path;
+        codeEditor.setValue(d.text);
+      } else {
+        try { Blockly.serialization.workspaces.load(JSON.parse(d.text), workspace); } catch (e) { return; }
+        $id('codepath').textContent = d.path;
+        if (typeof update_block === 'function') update_block();   // 저장 표시(●) — 파일과 다르면 뜬다
+      }
+    });
+  }
+  // 처음 init(파일 목록·지난번 파일)이 끝나고, ?open= 으로 연 파일이 온 뒤에 묻는다
+  if (typeof socket !== 'undefined' && socket.on && store.get(DRAFT)) {
+    var drafted = false;
+    socket.on('init', function () { if (drafted) return; drafted = true; setTimeout(restoreDraft, 1200); });
+  }
+
   fire();
 })();
