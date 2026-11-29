@@ -62,7 +62,12 @@
     if (a.id === 'settings') { openSettings(); return; }
     enter(a, btn);
   }
+  // 로봇 하나에 화면 하나(261129) — 다른 곳이 쓰고 있으면 '끊고 여기서 쓸까요?' 를 먼저 묻는다(키트 leaseAsk). 도움말은 묻지 않는다
   function enter(a, btn) {
+    if (a.id !== 'guide' && window.PiboUI && PiboUI.leaseAsk) { PiboUI.leaseAsk(a.svc || a.id, function () { enterNow(a, btn); }); return; }
+    enterNow(a, btn);
+  }
+  function enterNow(a, btn) {
     store.set(LAST, a.id);
     var body = document.body;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

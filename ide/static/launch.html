@@ -6,7 +6,7 @@
 <meta name="description" content="piBrain — 블록·파이썬 코딩 · 도구 · AI 가르치기 / Block and Python coding, tools, teach AI" />
 <title>piBrain</title>
 <link rel="stylesheet" href="all.min.css">
-<link rel="stylesheet" href="pibo-ui.css?ver=261126v7">
+<link rel="stylesheet" href="pibo-ui.css?ver=261129v1">
 <link rel="shortcut icon" href="icon.png?ver=261124v1" type="image/png">
 <script>/* 화면 밝기를 첫 페인트 전에 (pibo-ui.js 의 getTheme 과 같은 규칙. 고른 적 없으면 soft) */
 (function () { try { var m = document.cookie.match(/(?:^|;\s*)pibo_theme=(light|soft|dark)/);
@@ -68,6 +68,12 @@
   .tip[data-fade] > span { opacity: 0; }
   body[data-state="fail"] .tip { display: none; }
   @media (prefers-reduced-motion: reduce) { .tip > span { transition: none; } }
+  /* 한 로봇 한 사용자(261129) — held: 다른 곳이 쓰는 중이라 묻는 중 · ended: 다른 곳이 가져가 여기는 종료 */
+  body[data-state="held"] .ring::before, body[data-state="ended"] .ring::before { animation: none; background: var(--v2-line-2); }
+  body[data-state="held"] .ring > i { color: var(--v2-red); }
+  body[data-state="held"] ol, body[data-state="held"] .bar, body[data-state="held"] .tip,
+  body[data-state="ended"] ol, body[data-state="ended"] .bar, body[data-state="ended"] .tip { display: none; }
+  .msg { white-space: pre-line; }
   .acts { display: flex; justify-content: flex-end; gap: 8px; }
   .acts [hidden] { display: none; }
 </style>
@@ -89,7 +95,7 @@
     <p class="tip" id="tip_box"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i><span id="tip"></span></p>
     <div class="acts">
       <button type="button" class="pb-btn" id="close"><i class="fa-solid fa-house"></i> <span data-t="close"></span></button>
-      <button type="button" class="pb-btn pb-btn--accent" id="retry" hidden><i class="fa-solid fa-rotate-right"></i><span data-t="retry"></span></button>
+      <button type="button" class="pb-btn pb-btn--accent" id="retry" hidden><i class="fa-solid fa-rotate-right"></i><span id="retry_t" data-t="retry"></span></button>
     </div>
   </div>
 </div>
@@ -116,9 +122,24 @@
     fail:    { ko: 'piBrain이 켜져 있고 같은 WiFi에 있는지 확인한 뒤 다시 시도해 주세요.',
                en: 'Check that piBrain is on and on the same WiFi, then try again.' },
     bad:     { ko: '알 수 없는 도구예요.', en: 'Unknown tool.' },
-    fail_title: { ko: '{0}를 켜지 못했어요', en: 'Could not start {0}' }
+    fail_title: { ko: '{0}를 켜지 못했어요', en: 'Could not start {0}' },
+    // 한 로봇 한 사용자(261129) — 키트(pibo-ui.js)의 사용권 창과 같은 말
+    held_title: { ko: '다른 곳에서 쓰고 있어요', en: 'In use somewhere else' },
+    held:       { ko: '{0}에서 ‘{1}’ 사용 중이에요.', en: '{1} is open on {0}.' },
+    held_note:  { ko: '끊고 여기서 쓰면 그쪽 화면은 종료돼요. 그쪽에서 저장하지 않은 작업은 사라질 수 있어요.',
+                  en: 'If you take over here, that screen will close. Unsaved work there may be lost.' },
+    take:       { ko: '끊고 여기서 쓰기', en: 'Take over here' },
+    ended_title: { ko: '{0} 종료됨', en: '{0} closed' },
+    ended:      { ko: '{0}에서 이 로봇을 쓰기 시작해서 여기는 종료되었어요.', en: 'This robot is now being used on {0}, so this screen was closed.' },
+    ended_draft: { ko: '저장하지 않은 코드는 이 브라우저에 남겨 뒀어요. 코딩을 다시 열면 불러올지 물어요.',
+                   en: 'Your unsaved code is kept in this browser. Open Coding again to restore it.' },
+    ended_cls:  { ko: '모은 예시 사진은 저장하지 않았다면 사라졌어요.', en: 'Examples you collected are gone unless you saved them.' },
+    reconnect:  { ko: '다시 연결', en: 'Reconnect' },
+    other:      { ko: '다른 기기(.{0})', en: 'another device (.{0})' },
+    otherx:     { ko: '다른 기기', en: 'another device' },
+    same:       { ko: '이 기기의 다른 창', en: 'another window on this device' }
   };
-  function t(k, a) { var s = (T[k] && (T[k][L] || T[k].en)) || k; return a == null ? s : s.replace('{0}', a); }
+  function t(k, a, b) { var s = (T[k] && (T[k][L] || T[k].en)) || k; return a == null ? s : s.replace('{0}', a).replace('{1}', b == null ? '' : b); }
   Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.textContent = t(e.getAttribute('data-t')); });
 
   var HOST = location.hostname;
@@ -148,10 +169,56 @@
                       art: { ko: '픽셀 그림', en: 'Pixel art', icon: 'fa-palette', color: 'play' } } };
   var key = Q.get('svc'), S = SVC[key];
   var $ = function (id) { return document.getElementById(id); };
-  $('close').onclick = function () { location.href = 'http://' + HOST + '/'; };   // 대문에서 같은 탭으로 왔다(261123 — 전엔 새 탭이라 닫았다)
+
+  /* 한 로봇 한 사용자 — 사용권(261129). 규칙은 키트 pibo-ui.js '사용권' 절, 서버는 run_ide.py /lease.
+     여기서는 켜기 전에 묻고(다른 곳이 쓰고 있으면 [끊고 여기서 쓰기]), 기다리는 동안 3초마다 beat, 끊기면 종료 화면.
+     앱으로 넘어갈 때는 놓지 않는다 — 앱 화면이 같은 브라우저(pibo_cid)로 이어받는다 */
+  var LNAME = { code: { ko: '코딩', en: 'Coding', icon: 'fa-code' } };
+  function rid() { var r = '', c = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (var i = 0; i < 16; i++) r += c.charAt(Math.floor(Math.random() * 36)); return r; }
+  var CID = (function () {
+    var m = null; try { m = document.cookie.match(/(?:^|;\s*)pibo_cid=([a-z0-9]{8,40})(?:;|$)/); } catch (e) { /* 무시 */ }
+    if (m) return m[1];
+    var c = rid(); try { document.cookie = 'pibo_cid=' + c + '; path=/; max-age=31536000; SameSite=Lax'; } catch (e) { /* 무시 */ }
+    return c;
+  })(), TAB = rid(), beat = null;
+  function lease(op, app, force) {
+    return fetch('http://' + HOST + '/lease?op=' + op + '&cid=' + CID + '&tab=' + TAB + '&app=' + encodeURIComponent(app) + (force ? '&force=1' : ''), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(null, function () { return null; });
+  }
+  function who(w) { return w && w.same ? t('same') : (w && w.ip ? t('other', w.ip) : t('otherx')); }
+  function appLabel(a) { var n = SVC[a] ? SVC[a].name : LNAME[a]; return n ? (n[L] || n.en) : a; }
+  function retryLabel(txt, icon) { $('retry_t').textContent = txt; $('retry').firstElementChild.className = 'fa-solid ' + icon; $('retry').hidden = false; }
+  // 종료 화면 — 다른 곳이 이 로봇을 가져갔다(키트 kickedOut 이 ?ended= 로 보낸다. 기다리는 중에 끊겨도 여기)
+  function showEnded(app, w, draft) {
+    clearInterval(beat); beat = null;
+    if (typeof stopTimers === 'function') stopTimers();
+    document.body.dataset.state = 'ended';
+    var nm = appLabel(app);   // 아이콘은 '나감' — 상단 이름표가 어느 앱인지 보여 준다
+    setTitle(t('ended_title', nm));
+    $('app_name').textContent = nm; $('app_name').hidden = false;
+    $('icon').className = 'fa-solid fa-right-from-bracket'; $('icon').style.color = '';
+    $('msg').className = 'msg';
+    $('msg').textContent = t('ended', who(w)) + (draft ? '\n' + t('ended_draft') : '') + (app === 'classifier' ? '\n' + t('ended_cls') : '');
+    retryLabel(t('reconnect'), 'fa-plug');
+    $('retry').onclick = function () {
+      location.href = app === 'code' ? 'http://' + HOST + '/ide'
+        : 'http://' + HOST + '/static/launch.html?svc=' + encodeURIComponent(app) + '&lang=' + L;
+    };
+    $('close').focus();
+  }
+  $('close').onclick = function () {   // 대문에서 같은 탭으로 왔다(261123 — 전엔 새 탭이라 닫았다). 쥐고 있던 사용권은 놓는다
+    clearInterval(beat);
+    lease('release', key).then(function () { location.href = 'http://' + HOST + '/'; });
+  };
   var PRODUCT = document.documentElement.getAttribute('data-product') || '';
   var IPEND = (/^\d+\.\d+\.\d+\.(\d+)$/.exec(location.hostname || '') || [])[1];
   function setTitle(s) { $('title').textContent = s; document.title = PRODUCT ? PRODUCT + (IPEND ? ' .' + IPEND : '') + ' · ' + s : s; }   // 탭 제목은 'piBo .211 · …'(키트 fixTitle 과 같은 꼴, 261125)
+  var ended = Q.get('ended');
+  if (ended) {
+    $('close').onclick = function () { location.href = 'http://' + HOST + '/'; };
+    showEnded(ended, { ip: Q.get('by') || '', same: Q.get('same') === '1' }, Q.get('draft') === '1');
+    return;
+  }
   if (!S) { document.body.dataset.state = 'fail'; setTitle(t('bad')); $('icon').className = 'fa-solid fa-circle-exclamation'; return; }
 
   if (key === 'kids') key = 'play';
@@ -208,10 +275,11 @@
     step(2, 'done'); step(3, 'now');
     $('bar').style.width = '100%';
     if (note) $('msg').textContent = note;
+    clearInterval(beat); beat = null;   // 놓지 않는다 — 앱 화면이 같은 브라우저로 이어받는다
     setTimeout(function () { location.replace(targetGo); }, note ? 1600 : 250);
   }
   function fail() {
-    stopTimers();
+    stopTimers(); clearInterval(beat); beat = null;
     document.body.dataset.state = 'fail';
     step(2, 'fail');                       // 기다리다 한도를 넘긴 단계
     $('bar').style.width = '100%';
@@ -219,7 +287,33 @@
     $('msg').textContent = t('fail'); $('msg').className = 'msg err';
     $('retry').hidden = false; $('retry').focus();
   }
+  // 켜기 전에 사용권(261129). 다른 곳이 쓰고 있으면 묻고, [끊고 여기서 쓰기] 면 가져온 뒤 켠다
+  function begin() {
+    lease('claim', key).then(function (r) {
+      if (!r || r.ok || !r.busy) { start(); return; }
+      document.body.dataset.state = 'held';
+      setTitle(t('held_title'));
+      $('icon').className = 'fa-solid fa-circle-exclamation'; $('icon').style.color = '';
+      $('msg').className = 'msg';
+      $('msg').textContent = t('held', who(r.busy), appLabel(r.busy.app || key)) + '\n' + t('held_note');
+      retryLabel(t('take'), 'fa-right-to-bracket');
+      $('retry').onclick = function () {
+        $('retry').disabled = true;
+        lease('claim', key, true).then(function () {
+          $('retry').disabled = false;
+          $('icon').className = 'fa-solid ' + S.icon; $('icon').style.color = 'var(--app-' + (G ? G.color : key === 'cards' ? 'kids' : key) + ', inherit)';
+          retryLabel(t('retry'), 'fa-rotate-right'); $('retry').onclick = start;
+          start();
+        });
+      };
+      $('close').focus();
+    });
+  }
   function start() {
+    clearInterval(beat);
+    beat = setInterval(function () {
+      lease('beat', key).then(function (r) { if (r && r.kicked) showEnded(key, r.kicked, false); });
+    }, 3000);
     document.body.dataset.state = 'busy'; setTitle(t('title', name));
     $('retry').hidden = true; $('msg').textContent = ''; $('msg').className = 'msg';
     step(1, 'now'); step(2, 'idle'); step(3, 'idle');
@@ -274,7 +368,7 @@
   showTip();
   setInterval(function () { if (document.body.dataset.state === 'busy') showTip(); }, 6000);
   $('retry').onclick = start;
-  start();
+  begin();
 })();
 </script>
 </body>

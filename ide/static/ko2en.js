@@ -12,6 +12,10 @@ const translations = {
   pycode_title:     { ko: "블록이 만드는 파이썬 코드",      en: "Python code made by the blocks" },
   copy:             { ko: "복사",                        en: "Copy" },
   close:            { ko: "닫기",                        en: "Close" },
+  // 한 로봇 한 사용자(261129) — 끊길 때 남긴 작업 불러오기(v2/ide.js 14)
+  draft_ask:        { ko: (n) => `이 브라우저에 저장하지 않은 작업이 남아 있어요(${n}). 다른 곳에서 이 로봇을 쓰기 시작해 코딩이 종료될 때 남긴 것이에요. 불러올까요? 불러온 뒤 [저장]해야 파일에 들어가요.`,
+                      en: (n) => `Unsaved work is kept in this browser (${n}). It was saved when Coding was closed because the robot was taken over elsewhere. Restore it? Press Save afterwards to write it to the file.` },
+  draft_load:       { ko: "불러오기", en: "Restore" },
   run_preparing:          { ko: "실행 준비 중… (켜져 있던 앱을 끄는 중)", en: "Getting ready… (closing other apps)" },
   run_running:      { ko: "실행 중",                     en: "Running" },
   run_done:         { ko: "끝남",                        en: "Done" },

@@ -1833,3 +1833,13 @@ html[data-style="dev"] .pb-header__app, html[data-style="dev"] .v2-app .v2-brand
   margin-left: 6px; border-left: 1px solid var(--v2-line-2); color: var(--v2-frame-dim); font-weight: 400; font-size: 13px; }
 html[data-style="dev"] body.pb-v2 .pb-panes { background-image: none; }
 html[data-style="dev"] .pb-btn, html[data-style="dev"] .v2-btn, html[data-style="dev"] .pb .popup-buttons button { border-radius: 2px !important; }
+
+/* ── 한 로봇 한 사용자 — '다른 곳에서 쓰고 있어요' 창(261129, pibo-ui.js leaseDialog) ── 모든 창·도움말 위 */
+.pb-lease { z-index: 1300; }
+.pb-lease .pb-modal__box { width: 440px; }
+.pb-lease .pb-modal__head > i:first-child { color: var(--v2-red); }
+.pb-lease__body { padding: 16px 20px 8px; }
+.pb-lease__body p { margin: 0 0 10px; font: 15px/1.6 var(--font-ui); color: var(--v2-ink); word-break: keep-all; }
+.pb-lease__body .pb-lease__note { font-size: 13.5px; color: var(--v2-ink-2); }
+.pb-lease .pb-modal__foot .pb-btn { height: var(--ctl-md); }
+.pb-lease .pb-modal__foot .pb-btn > i { margin-right: 6px; }

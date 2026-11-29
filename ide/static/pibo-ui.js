@@ -15,6 +15,7 @@
      6) 버튼 : PiboUI.busy(el, on)               아이콘만 스피너로. 라벨·크기는 그대로
      7) 화면 : 도구·분류기는 body.pb-v2 층(예전 v1 화면은 260929 에 지웠다). IDE 는 자체 CSS(body.v2-app)
      8) 밝기 : PiboUI.setTheme('light'|'soft'|'dark') → html[data-theme] + 쿠키 pibo_theme
+     9) 사용권: 로봇 하나에 화면 하나(261129) — 앱 화면이 열리면 IDE /lease 에 묻고, 끊기면 종료 페이지로. PiboUI.leaseAsk · onKicked
 
    원본은 design/pibo-ui.js 하나뿐이다. static/ 쪽 사본은 design/sync.sh 가 만든다.
    ========================================================================== */
@@ -41,7 +42,17 @@
     help_more:     { ko: '도움말에서 더 보기', en: 'More in Help' },
     scr_done:      { ko: '로봇 화면을 처음으로 돌렸어요.', en: 'The robot screen is reset.' },
     scr_fail:      { ko: '로봇 화면을 돌리지 못했어요.', en: 'Could not reset the robot screen.' },
-    home:          { ko: '처음 화면', en: 'Home' }
+    home:          { ko: '처음 화면', en: 'Home' },
+    // 한 로봇 한 사용자(261129)
+    lease_title:   { ko: '다른 곳에서 쓰고 있어요', en: 'In use somewhere else' },
+    lease_busy:    { ko: '{0}에서 ‘{1}’ 사용 중이에요.', en: '{1} is open on {0}.' },
+    lease_note:    { ko: '끊고 여기서 쓰면 그쪽 화면은 종료돼요. 그쪽에서 저장하지 않은 작업은 사라질 수 있어요.',
+                     en: 'If you take over here, that screen will close. Unsaved work there may be lost.' },
+    lease_take:    { ko: '끊고 여기서 쓰기', en: 'Take over here' },
+    lease_cancel:  { ko: '취소', en: 'Cancel' },
+    lease_other:   { ko: '다른 기기(.{0})', en: 'another device (.{0})' },
+    lease_otherx:  { ko: '다른 기기', en: 'another device' },
+    lease_same:    { ko: '이 기기의 다른 창', en: 'another window on this device' }
   };
   function curLang() {
     try { if (typeof lang !== 'undefined' && lang) return lang; } catch (e) { /* 앱에 lang 없음 */ }
@@ -123,9 +134,10 @@
     if (lang) lang.addEventListener('change', function () { setTimeout(syncThemeButtons, 0); });
   }
 
-  function tr(key) {
+  function tr(key, a, b) {
     var e = TEXT[key]; if (!e) return key;
-    return e[curLang()] || e.en;
+    var v = e[curLang()] || e.en;
+    return a == null ? v : v.replace('{0}', a).replace('{1}', b == null ? '' : b);
   }
 
   function reducedMotion() {
@@ -320,6 +332,7 @@
     });
     sock.on('disconnect', function () {
       if (!everUp) return;
+      leaseBeat();   // 다른 곳이 이 로봇을 가져가 앱이 꺼진 것이면 배너 대신 종료 페이지로(261129)
       clearTimeout(downTimer);
       downTimer = setTimeout(function () {
         var b = typeof opts.banner === 'function' ? opts.banner() : opts.banner;
@@ -365,7 +378,7 @@
      (예전엔 IDE 상단바가 이름 붙인 새 탭으로 열었다 — openService·backToIDE. IDE 가 중심이던 시절의 것이라 뺐다) */
   // launch.html 은 ?ver 없이 열려 브라우저가 옛 판을 쓸 수 있다(포트가 바뀌면 옛 포트를 기다린다).
   // 대기 페이지를 고치면 이 번호를 올릴 것
-  var LAUNCH_VER = '261126v3';
+  var LAUNCH_VER = '261129v1';
   function launchUrl(svc, go) {
     return 'http://' + location.hostname + '/static/launch.html?svc=' +
            encodeURIComponent(svc) + (go ? '&go=' + encodeURIComponent(go) : '') + '&lang=' + curLang() + '&v=' + LAUNCH_VER;
@@ -375,12 +388,15 @@
     location.href = 'http://' + location.hostname + '/';
   }
   function restartSelf(svc) {
-    location.href = launchUrl(svc);
+    leaseGate(function () { location.href = launchUrl(svc); });
   }
   /* 페이지를 옮기지 않고 서비스만 다시 켠다(261126) — 분류기처럼 모은 것이 브라우저에만 있는 앱용.
      restartSelf 는 대기 페이지로 옮겨 가 모은 예시·학습한 모델이 사라졌다. 켜기 요청을 5초마다 보내고(대기 페이지와 같다)
      소켓이 다시 붙으면 watchSocket 이 배너를 내린다. 1분 안에 안 붙으면 [다시 시도] */
   function restartInPlace(svc, sock) {
+    leaseGate(function () { restartNow(svc, sock); });
+  }
+  function restartNow(svc, sock) {
     var url = 'http://' + location.hostname + '/' + svc + '?enable=on', tries = 0, timer = null;
     function done() { clearInterval(timer); timer = null; }
     function ask() {
@@ -388,7 +404,7 @@
       if (++tries > 12) {
         done();
         banner('conn', { text: tr('restart_fail'), kind: 'error', actions: [
-          { label: tr('retry'), primary: true, onClick: function () { restartInPlace(svc, sock); } },
+          { label: tr('retry'), primary: true, onClick: function () { restartNow(svc, sock); } },
           { label: tr('home'), onClick: goHome }] });
         return;
       }
@@ -699,15 +715,151 @@
     if (sel) sel.addEventListener('change', function () { setTimeout(nameButtons, 50); });
   }
 
+  /* ── 한 로봇 한 사용자 — 사용권(261129, 사용자) ─────────────────────────────
+     로봇 하나는 한 화면만 쓴다. 사용권은 IDE(80, 늘 떠 있음)의 /lease 가 쥔다(run_ide.py — 메모리라 IDE 가 다시 뜨면 빈다).
+       claim   쓰기 시작 — 대문 카드(PiboUI.leaseAsk), 대기 페이지(launch.html 이 따로), 앱 화면이 열릴 때(여기, body[data-pb-help] 로 앱을 안다).
+               같은 브라우저(쿠키 pibo_cid — 포트와 상관없이 같다)는 묻지 않고 이어받는다(새로 고침·앱 옮기기)
+       beat    3초마다 '아직 쓰는 중'. 90초 동안 없으면(탭을 닫음·태블릿이 잠듦) 주인이 없는 것으로 본다
+       release 떠날 때(pagehide, keepalive)
+     다른 곳이 쓰고 있으면 '끊고 여기서 쓸까요?'. 끊긴 쪽은 다음 beat(3초 안, 소켓이 끊기면 바로)에서 종료 페이지(launch.html?ended=)로 간다.
+     끊기거나 [취소]로 떠나는 페이지는 서비스 끄기(enable=off)·프로그램 멈추기(stop)를 보내면 안 된다 — 새로 쓰는 사람 것을 끈다.
+     키트가 앱 스크립트보다 먼저 실리므로 여기 beforeunload·pagehide 가 먼저 돌고 stopImmediatePropagation 으로 앱 것을 막는다.
+     IDE 가 답하지 않으면(옛 판·꺼짐) 막지 않는다 */
+  var LEASE_APPS = { code: 1, tools: 1, classifier: 1, llm: 1, cards: 1, play: 1, hwtest: 1 };
+  var APP_NAME = { code: { ko: '코딩', en: 'Coding' }, tools: { ko: '도구', en: 'Tools' }, classifier: { ko: 'AI 가르치기', en: 'Teach AI' },
+                   llm: { ko: '대화', en: 'Chat' }, cards: { ko: '카드 코딩', en: 'Card coding' }, play: { ko: '로봇 놀이', en: 'Robot Play' },
+                   hwtest: { ko: 'H/W 검수', en: 'H/W check' } };
+  function rid() {
+    var s = '', c = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    for (var i = 0; i < 16; i++) s += c.charAt(Math.floor(Math.random() * 36));
+    return s;
+  }
+  function leaseCid() {
+    var m = null;
+    try { m = document.cookie.match(/(?:^|;\s*)pibo_cid=([a-z0-9]{8,40})(?:;|$)/); } catch (e) { /* 무시 */ }
+    if (m) return m[1];
+    var c = rid();
+    try { document.cookie = 'pibo_cid=' + c + '; path=/; max-age=31536000; SameSite=Lax'; } catch (e) { /* 무시 */ }
+    return c;
+  }
+  var LS = { cid: leaseCid(), tab: rid(), app: '', own: false, out: false, timer: null, hooks: [], asking: false };
+  function leaseUrl(op, app, force) {
+    return 'http://' + location.hostname + '/lease?op=' + op + '&cid=' + LS.cid + '&tab=' + LS.tab +
+           '&app=' + encodeURIComponent(app || LS.app || '') + (force ? '&force=1' : '');
+  }
+  function leaseCall(op, app, force) {
+    return fetch(leaseUrl(op, app, force), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(null, function () { return null; });
+  }
+  function appName(a) { var n = APP_NAME[a]; return n ? (n[curLang()] || n.en) : (a || ''); }
+  function whoText(w) {
+    if (w && w.same) return tr('lease_same');
+    return w && w.ip ? tr('lease_other', w.ip) : tr('lease_otherx');
+  }
+  // '다른 곳에서 쓰고 있어요' 창. onTake = [끊고 여기서 쓰기], onCancel = [취소]/[처음 화면](Esc·바깥 누르기 같음)
+  var leaseBox = null;
+  function leaseDialog(w, app, onTake, onCancel, cancelLabel) {
+    if (leaseBox) leaseBox.remove();
+    var m = document.createElement('div');
+    m.className = 'pb-modal pb-lease';
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'pb_lease_t');
+    m.innerHTML = '<div class="pb-modal__box"><div class="pb-modal__head"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span id="pb_lease_t"></span></div>' +
+      '<div class="pb-lease__body"><p class="pb-lease__who"></p><p class="pb-lease__note"></p></div>' +
+      '<div class="pb-modal__foot"><button type="button" class="pb-btn" data-l="no"></button>' +
+      '<button type="button" class="pb-btn pb-btn--accent" data-l="take"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i><span></span></button></div></div>';
+    m.querySelector('#pb_lease_t').textContent = tr('lease_title');
+    m.querySelector('.pb-lease__who').textContent = tr('lease_busy', whoText(w), appName(w && w.app ? w.app : app));
+    m.querySelector('.pb-lease__note').textContent = tr('lease_note');
+    var no = m.querySelector('[data-l=no]'), take = m.querySelector('[data-l=take]');
+    no.textContent = cancelLabel || tr('lease_cancel');
+    take.lastChild.textContent = tr('lease_take');
+    function close() { document.removeEventListener('keydown', key, true); m.remove(); if (leaseBox === m) leaseBox = null; }
+    function key(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); if (onCancel) onCancel(); } }
+    no.addEventListener('click', function () { close(); if (onCancel) onCancel(); });
+    take.addEventListener('click', function () { busy(take, true); close(); onTake(); });
+    m.addEventListener('click', function (e) { if (e.target === m) { close(); if (onCancel) onCancel(); } });
+    document.addEventListener('keydown', key, true);
+    document.body.appendChild(m);
+    leaseBox = m;
+    no.focus();   // 기본은 안전한 쪽(끊지 않기)
+  }
+  // 대문에서 앱으로 들어가기 전에 묻는다. 됐으면 onOk(). 취소면 아무것도 안 한다
+  function leaseAsk(app, onOk) {
+    if (!LEASE_APPS[app]) { onOk(); return; }
+    leaseCall('claim', app).then(function (r) {
+      if (!r || r.ok || !r.busy) { onOk(); return; }
+      leaseDialog(r.busy, app, function () { leaseCall('claim', app, true).then(function () { onOk(); }); });
+    });
+  }
+  // 앱 화면에서 쓰다가 [취소]로 나갈 때 — 남의 서비스·프로그램을 끄지 않게 조용히 대문으로
+  function leaveQuiet() { LS.out = true; LS.own = false; clearInterval(LS.timer); fsLeaving = Date.now(); location.replace('http://' + location.hostname + '/'); }
+  function leaseTake(onOk) {
+    leaseCall('claim', LS.app, true).then(function () { LS.own = true; LS.asking = false; beatLoop(); if (onOk) onOk(); });
+  }
+  function leaseStart() {
+    var app = document.body && document.body.getAttribute('data-pb-help');
+    if (!LEASE_APPS[app]) return;
+    LS.app = app;
+    leaseCall('claim', app).then(function (r) {
+      if (!r || r.ok || !r.busy) { LS.own = true; beatLoop(); return; }
+      LS.asking = true;
+      leaseDialog(r.busy, app, function () { leaseTake(); }, leaveQuiet, tr('home'));
+    });
+  }
+  function beatLoop() { clearInterval(LS.timer); LS.timer = setInterval(leaseBeat, 3000); }
+  function leaseBeat() {
+    if (!LS.own || LS.out) return;
+    leaseCall('beat').then(function (r) {
+      if (!r || r.ok || LS.out) return;
+      if (r.kicked) { kickedOut(r.kicked); return; }
+      if (r.busy && !LS.asking) {   // 주인 기록이 없는데 다른 곳이 쓰는 중(IDE 가 다시 떴을 때 등) — 다시 묻는다
+        LS.own = false; LS.asking = true; clearInterval(LS.timer);
+        leaseDialog(r.busy, LS.app, function () { leaseTake(); }, leaveQuiet, tr('home'));
+      }
+    });
+  }
+  // 다시 켜기 전에 사용권부터(끊긴 화면이 [다시 켜기]로 새로 쓰는 사람의 앱을 끄지 않게)
+  function leaseGate(fn) {
+    if (!LS.app) { fn(); return; }
+    leaseCall('beat').then(function (r) {
+      if (r && r.kicked) { kickedOut(r.kicked); return; }
+      if (r && r.busy) { LS.asking = true; leaseDialog(r.busy, LS.app, function () { leaseTake(fn); }, leaveQuiet, tr('home')); return; }
+      fn();
+    });
+  }
+  function kickedOut(w) {
+    if (LS.out) return;
+    LS.out = true; LS.own = false; clearInterval(LS.timer);
+    var draft = false;
+    LS.hooks.forEach(function (fn) { try { if (fn()) draft = true; } catch (e) { /* 무시 */ } });
+    fsLeaving = Date.now();
+    location.replace('http://' + location.hostname + '/static/launch.html?ended=' + encodeURIComponent(LS.app) +
+      '&by=' + encodeURIComponent((w && w.ip) || '') + (w && w.same ? '&same=1' : '') + (draft ? '&draft=1' : '') +
+      '&lang=' + curLang() + '&v=' + LAUNCH_VER);
+  }
+  // 끊길 때 부를 함수(코딩: 저장 안 한 작업을 브라우저에 남긴다). 남겼으면 true
+  function onKicked(fn) { LS.hooks.push(fn); }
+  window.addEventListener('beforeunload', function (e) { if (LS.out) e.stopImmediatePropagation(); });
+  window.addEventListener('pagehide', function (e) {
+    if (LS.out) { e.stopImmediatePropagation(); return; }
+    if (LS.own) {
+      LS.own = false; clearInterval(LS.timer);
+      try { fetch(leaseUrl('release'), { cache: 'no-store', keepalive: true }).then(null, function () {}); } catch (x) { /* 무시 */ }
+    }
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && LS.app && !LS.out) leaseStart(); });   // 뒤로-앞으로 캐시에서 돌아옴
+
   window.PiboUI = {
     toast: toast, banner: banner, hideBanner: hideBanner, watchSocket: watchSocket,
     tabPrefix: tabPrefix, goHome: goHome, restartSelf: restartSelf, restartInPlace: restartInPlace, enterService: enterService,
     busy: busy, text: tr, lang: curLang,
     getTheme: getTheme, setTheme: setTheme, getStyle: getStyle, setStyle: setStyle, ui: UI, countTo: countTo,
-    fullscreen: fsToggle, screenReset: screenReset
+    fullscreen: fsToggle, screenReset: screenReset, leaseAsk: leaseAsk, onKicked: onKicked,
+    leaseOwn: function () { return LS.own; }   // 이 화면이 사용권을 쥐었나(묻는 창이 떠 있는 동안은 false)
   };
 
-  function initAll() { initShell(); addThemeButton(); syncThemeButtons(); initFullscreen(); watchTitle(); markAlerts(); initBrand(); initHomeButton(); addHelpButton(); initNames(); }
+  function initAll() { leaseStart(); initShell(); addThemeButton(); syncThemeButtons(); initFullscreen(); watchTitle(); markAlerts(); initBrand(); initHomeButton(); addHelpButton(); initNames(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
   else initAll();
 })();
