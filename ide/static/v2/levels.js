@@ -24,16 +24,16 @@
       EZ_MOTION: '%1 동작 %2 하기',
       EZ_SOUND: '%1 효과음 %2 내기',
       EZ_NOTE: '%1 음 %2 내기',
-      EZ_PICTURE: '%1 %2 에 %3 그리기',
+      EZ_PICTURE: '%1 %2 에 %3 보여주기',
       EZ_MUSIC: '%1 음악 %2 틀기',
       EZ_MUSIC_STOP: '%1 음악 멈추기',
       EZ_MYMOTION: '%1 내 동작 %2 하기',
-      EZ_PHOTO: '%1 사진 찍어 %2 %3 에 보이기',
+      EZ_PHOTO: '%1 사진 찍어 %2 %3 에 보여주기',
       EZ_TIP_PHOTO: '계속 반복 안에 넣으면 동영상처럼 보여요.',
       EZ_TIP_MUSIC: '음악을 틀어 두고 바로 다음 블록으로 가요.',
       EZ_TIP_MINE: '도구 [동작]에서 저장한 동작이에요.',
-      EZ_TEXT: '%1 로봇 화면에 %2 쓰기',
-      EZ_CLEAR: '%1 로봇 화면 지우기',
+      EZ_TEXT: '%1 기기 화면에 %2 보여주기',
+      EZ_CLEAR: '%1 기기 화면 지우기',
       EZ_TOUCH: '머리를 만졌나?',
       EZ_PIR: '사람이 있나?',
       EZ_BUTTON: '버튼 %1 을(를) 눌렀나?',
@@ -50,9 +50,9 @@
       EZ_TIP_MOTION: '동작이 끝나면 다음 블록으로 가요.',
       EZ_TIP_SOUND: '소리가 끝나면 다음 블록으로 가요.',
       EZ_TIP_MUSIC_STOP: '틀어 둔 음악을 멈춰요.',
-      EZ_TIP_PICTURE: '고른 그림을 화면에 그려요.',
-      EZ_TIP_TEXT: '글자나 숫자를 로봇 화면에 써요.',
-      EZ_TIP_CLEAR: '로봇 화면을 깨끗이 지워요.',
+      EZ_TIP_PICTURE: '고른 그림을 화면에 보여 줘요.',
+      EZ_TIP_TEXT: '글자나 숫자를 기기 화면에 보여 줘요.',
+      EZ_TIP_CLEAR: '기기 화면을 깨끗이 지워요.',
       EZ_TIP_SCORE_RESET: '점수를 0으로 되돌려요.',
       CAT_START: '시작 · 반복', CAT_IF: '만약', CAT_MOTION: '동작', CAT_LIGHT: '불빛', CAT_SOUND: '말 · 소리',
       CAT_SCREEN: '화면', CAT_SENSOR: '센서', CAT_AI: 'AI 눈', CAT_SCORE: '점수',
@@ -66,7 +66,7 @@
       G: { Thumb_Up: '엄지 척', Thumb_Down: '엄지 아래', Victory: '브이', Open_Palm: '손바닥', Closed_Fist: '주먹',
            Pointing_Up: '검지 위로', ILoveYou: '사랑해' },
       E: { happy: '웃는 얼굴', sad: '슬픈 얼굴', surprise: '놀란 얼굴', anger: '화난 얼굴', neutral: '무표정' },
-      TO: { robot: '로봇 화면', ide: '모니터 화면' },
+      TO: { robot: '기기 화면', ide: '모니터 화면' },
       V: { plain: '그대로', face: '얼굴 표시', object: '사물 표시' },
       MINE: '내 음악 · ', NONE: '(없어요)', CAT_CAMERA: '카메라',
       HELLO: '안녕', SCORE: '점수'
@@ -76,7 +76,7 @@
       EZ_MOTION: '%1 do motion %2',
       EZ_SOUND: '%1 play sound %2',
       EZ_NOTE: '%1 play note %2',
-      EZ_PICTURE: '%1 draw %3 on %2',
+      EZ_PICTURE: '%1 show %3 on %2',
       EZ_MUSIC: '%1 play music %2',
       EZ_MUSIC_STOP: '%1 stop music',
       EZ_MYMOTION: '%1 do my motion %2',
@@ -84,8 +84,8 @@
       EZ_TIP_PHOTO: 'Put it in forever to see it like a video.',
       EZ_TIP_MUSIC: 'Starts the music and goes on to the next block.',
       EZ_TIP_MINE: 'Motions you saved in Tools [Motion].',
-      EZ_TEXT: '%1 write %2 on robot screen',
-      EZ_CLEAR: '%1 clear robot screen',
+      EZ_TEXT: '%1 show %2 on device screen',
+      EZ_CLEAR: '%1 clear device screen',
       EZ_TOUCH: 'head touched?',
       EZ_PIR: 'someone there?',
       EZ_BUTTON: 'button %1 pressed?',
@@ -102,9 +102,9 @@
       EZ_TIP_MOTION: 'Goes on to the next block when the motion is done.',
       EZ_TIP_SOUND: 'Goes on to the next block when the sound is done.',
       EZ_TIP_MUSIC_STOP: 'Stops the music that is playing.',
-      EZ_TIP_PICTURE: 'Draws the picture you chose on the screen.',
-      EZ_TIP_TEXT: 'Writes text or a number on the robot screen.',
-      EZ_TIP_CLEAR: 'Clears the robot screen.',
+      EZ_TIP_PICTURE: 'Shows the picture you chose on the screen.',
+      EZ_TIP_TEXT: 'Shows text or a number on the device screen.',
+      EZ_TIP_CLEAR: 'Clears the device screen.',
       EZ_TIP_SCORE_RESET: 'Sets the score back to 0.',
       CAT_START: 'Start · Repeat', CAT_IF: 'If', CAT_MOTION: 'Motion', CAT_LIGHT: 'Light', CAT_SOUND: 'Speak · Sound',
       CAT_SCREEN: 'Screen', CAT_SENSOR: 'Sensors', CAT_AI: 'AI Eyes', CAT_SCORE: 'Score',
@@ -118,7 +118,7 @@
       G: { Thumb_Up: 'thumbs up', Thumb_Down: 'thumbs down', Victory: 'victory', Open_Palm: 'open palm', Closed_Fist: 'fist',
            Pointing_Up: 'pointing up', ILoveYou: 'I love you' },
       E: { happy: 'smiling', sad: 'sad', surprise: 'surprised', anger: 'angry', neutral: 'neutral' },
-      TO: { robot: 'robot screen', ide: 'monitor screen' },
+      TO: { robot: 'device screen', ide: 'monitor screen' },
       V: { plain: 'as is', face: 'with faces', object: 'with objects' },
       MINE: 'My music · ', NONE: '(none)', CAT_CAMERA: 'Camera',
       HELLO: 'Hello', SCORE: 'score'
@@ -363,8 +363,7 @@
     c.push(cat('CAT_SENSOR', COL.sensor, 'fa-solid fa-hand-pointer', PIBRAIN ? [blk('ez_button')] : [blk('ez_touch'), blk('ez_pir')]));
     c.push(cat('CAT_CAMERA', COL.ai, 'fa-solid fa-camera', [blk('ez_photo')]));
     c.push(cat('CAT_AI', COL.ai, 'fa-solid fa-eye', [blk('ez_seen'), blk('ez_gesture'), blk('ez_emotion')]));
-    c.push(cat('CAT_SCORE', COL.score, 'fa-solid fa-star', [
-      blk('ez_score_add', { inputs: { N: num(1) } }), blk('ez_score_reset'), blk('ez_score')]));
+    // [점수] 분류는 뺐다(261130, 사용자). 블록 정의·생성기는 예전 프로그램이 열리게 남긴다
     return { kind: 'categoryToolbox', contents: c };
   }
 

@@ -97,7 +97,7 @@ function switchTab(name, btn) {
    학생 프로그램·로봇 놀이가 바꾼 LED·화면은 모른다(그림 아래 안내). 버튼은 실제 눌림(SSE) 그대로 */
 let devScreen = 'ip';          // ip | text | clear | camera | photo — 실제로 보낸(일어난) 것. 언어를 바꾸면 다시 그린다
 let devClearBg = '#000000';
-let devPhoto = null;           // [여기에 보기] 로 받은 사진(Image)
+let devPhoto = null;           // [모니터 화면에 보기] 로 받은 사진(Image)
 let lcdDirty = true;           // [화면] 탭 글자를 보낸 뒤 고쳤는지 — 그동안 그림 화면은 '미리보기'
 const lcdCanvas = document.createElement('canvas');   // 미리보기를 그리는 곳(화면에 안 붙는다)
 lcdCanvas.width = 240; lcdCanvas.height = 320;
@@ -118,6 +118,8 @@ function devBtn(k, on) {
 function devDraw() {
   const cv = document.getElementById('dev-screen');
   if (!cv) return;
+  const ax = document.getElementById('dev-axis');
+  if (ax) { ax.hidden = curTab !== 'lcd'; cv.classList.toggle('is-pick', curTab === 'lcd'); }
   const ctx = cv.getContext('2d');
   const font = getComputedStyle(document.body).fontFamily;
   // [화면] 탭에서 보내기 전에 고친 글자는 그림 화면에 미리보기로(위에 '미리보기' 표시). 탭을 떠나면 실제 상태로
@@ -311,7 +313,7 @@ async function selectCam(n) {
   paintCams(true);
 })();
 
-// [여기에 보기]: JPEG 한 장을 받아 그림 속 화면에 보인다(261102 — 예전 카메라 칸 대신). 앞 그림 주소는 풀어 준다
+// [모니터 화면에 보기]: JPEG 한 장을 받아 그림 속 화면에 보인다(261102 — 예전 카메라 칸 대신). 앞 그림 주소는 풀어 준다
 let captureUrl = '';
 async function captureToWeb() {
   const r = await fetch('/capture.jpg', { cache: 'no-store' });
@@ -678,3 +680,31 @@ document.addEventListener('DOMContentLoaded', () => {
   markSwatch();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (devScreen !== 'text') devDraw(); });
 });
+/* ── [화면] 좌표(261130) ─────────────────────────────────────────
+   그림 속 화면 위에서 마우스를 움직이면 X·Y(화면 240x320 기준)와 십자선, 누르면 그 자리를 [X 위치]·[Y 위치] 칸에 넣는다 */
+(function () {
+  const cv = document.getElementById('dev-screen'), ax = document.getElementById('dev-axis');
+  if (!cv || !ax) return;
+  const pos = document.getElementById('dev-pos'), ch = document.getElementById('dev-cross-h'), cvv = document.getElementById('dev-cross-v');
+  const at = (e) => {
+    const r = cv.getBoundingClientRect();
+    const fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), fy = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    return { fx, fy, x: Math.min(239, Math.round(fx * 240)), y: Math.min(319, Math.round(fy * 320)) };
+  };
+  cv.addEventListener('pointermove', (e) => {
+    if (curTab !== 'lcd') return;
+    const p = at(e);
+    ax.classList.add('is-on');
+    ch.style.top = (p.fy * 100) + '%'; cvv.style.left = (p.fx * 100) + '%';
+    pos.style.left = (p.fx * 100) + '%'; pos.style.top = (p.fy * 100) + '%';
+    pos.textContent = 'X ' + p.x + ' · Y ' + p.y; pos.hidden = false;
+  });
+  cv.addEventListener('pointerleave', () => { ax.classList.remove('is-on'); pos.hidden = true; });
+  cv.addEventListener('click', (e) => {
+    if (curTab !== 'lcd') return;
+    const p = at(e);
+    const ix = document.getElementById('lcd-x'), iy = document.getElementById('lcd-y');
+    ix.value = Math.min(+ix.max || 239, p.x); iy.value = Math.min(+iy.max || 319, p.y);
+    updateLcdPreview();
+  });
+})();

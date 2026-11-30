@@ -36,7 +36,7 @@ piBrain [코딩]은 Blockly 기반의 블록 코딩을 지원합니다. 기본 �
 | 인식 | 33 |
 | 기타 | 12 |
 
-**쉬움 블록** — 편집기 줄의 [쉬움 | 전체] 에서 [쉬움] 을 고르면 나오는 처음 배우는 학생용 블록 16개(아래 '쉬움 블록')
+**쉬움 블록** — 편집기 줄의 [쉬움 | 전체] 에서 [쉬움] 을 고르면 나오는 처음 배우는 학생용 블록 13개(아래 '쉬움 블록')
 
 ## piBrain 전용 블록
 
@@ -158,11 +158,11 @@ USB 연결 해제합니다.
 
 <img src="img/speech_tts.png" alt="([안녕하세요]) 을(를) [남성 1 ▾] 목소리로 [폴더 선택 ▾] ([audio]) . [mp3 ▾] 에 저장하기" width="943" class="blk">
 
-입력한 글자를 목소리로 만들어 파일로 저장합니다. 로봇 안에서 만들고, 한국어·영어는 자동으로 알아봅니다. 기계 목소리(espeak)는 영어 글자만 제대로 읽습니다.
+입력한 글자를 목소리로 만들어 파일로 저장합니다. 로봇 안에서 만들고, 한국어·영어는 자동으로 알아봅니다.
 
 <img src="img/speech_tts_play.png" alt="([안녕하세요]) 을(를) [남성 1 ▾] 목소리 ([80]) 크기로 말하기" width="636" class="blk">
 
-입력한 글자를 목소리로 만들어 말합니다. 로봇 안에서 만들고, 한국어·영어는 자동으로 알아봅니다. 기계 목소리(espeak)는 영어 글자만 제대로 읽습니다.
+입력한 글자를 목소리로 만들어 말합니다. 로봇 안에서 만들고, 한국어·영어는 자동으로 알아봅니다.
 
 <img src="img/speech_set_llm_model.png" alt="대화 모델 고르기 [더메이커 KO ▾]" width="350" class="blk">
 
@@ -212,7 +212,7 @@ USB 카메라로 사진을 찍습니다(V4L2 를 지원하면 기종 상관없�
 
 이미지 변수를 모니터 화면(IDE 실행 화면)에 보여줍니다.
 
-<img src="img/vision_imshow_to_oled.png" alt="([변수 ▾]) 이미지를 로봇 화면에 보여주기" width="409" class="blk">
+<img src="img/vision_imshow_to_oled.png" alt="([변수 ▾]) 이미지를 기기 화면에 보여주기" width="409" class="blk">
 
 이미지 변수를 화면에 보여줍니다.
 
@@ -466,17 +466,17 @@ USB 카메라로 사진을 찍습니다(V4L2 를 지원하면 기종 상관없�
 
 ### 쉬움 · 화면
 
-<img src="img/ez_picture.png" alt="로봇 화면 에 웃는 얼굴 그리기" width="392" class="blk">
+<img src="img/ez_picture.png" alt="기기 화면 에 웃는 얼굴 보여주기" width="410" class="blk">
 
-고른 그림을 화면에 그려요.
+고른 그림을 화면에 보여 줘요.
 
-<img src="img/ez_text.png" alt="로봇 화면에 (“ 안녕 ”) 쓰기" width="326" class="blk">
+<img src="img/ez_text.png" alt="기기 화면에 (“ 안녕 ”) 보여주기" width="363" class="blk">
 
-글자나 숫자를 로봇 화면에 써요.
+글자나 숫자를 기기 화면에 보여 줘요.
 
-<img src="img/ez_clear.png" alt="로봇 화면 지우기" width="199" class="blk">
+<img src="img/ez_clear.png" alt="기기 화면 지우기" width="199" class="blk">
 
-로봇 화면을 깨끗이 지워요.
+기기 화면을 깨끗이 지워요.
 
 ### 쉬움 · 센서
 
@@ -486,7 +486,7 @@ USB 카메라로 사진을 찍습니다(V4L2 를 지원하면 기종 상관없�
 
 ### 쉬움 · 카메라
 
-<img src="img/ez_photo.png" alt="사진 찍어 그대로 모니터 화면 에 보이기" width="466" class="blk">
+<img src="img/ez_photo.png" alt="사진 찍어 그대로 모니터 화면 에 보여주기" width="484" class="blk">
 
 계속 반복 안에 넣으면 동영상처럼 보여요.
 
@@ -503,17 +503,3 @@ USB 카메라로 사진을 찍습니다(V4L2 를 지원하면 기종 상관없�
 <img src="img/ez_emotion.png" alt="표정이 웃는 얼굴 인가?" width="281" class="blk">
 
 카메라로 한 장 찍어서 봐요. *값을 돌려주는 블록*
-
-### 쉬움 · 점수
-
-<img src="img/ez_score_add.png" alt="점수 1 올리기" width="173" class="blk">
-
-점수는 실행 출력에 나와요.
-
-<img src="img/ez_score_reset.png" alt="점수 0으로" width="116" class="blk">
-
-점수를 0으로 되돌려요.
-
-<img src="img/ez_score.png" alt="점수" width="69" class="blk">
-
-점수는 실행 출력에 나와요. *값을 돌려주는 블록*

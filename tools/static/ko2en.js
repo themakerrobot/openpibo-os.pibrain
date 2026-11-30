@@ -42,7 +42,7 @@ const T = {
   cam_on_btn:        { ko: "카메라 켜기",        en: "Camera on" },
   cam_off_btn:       { ko: "카메라 끄기",        en: "Camera off" },
   cam_streaming:     { ko: "piBrain 화면에 보여 주는 중…", en: "Showing on the piBrain screen…" },
-  capture_btn:       { ko: "여기에 보기", en: "Show here" },
+  capture_btn:       { ko: "모니터 화면에 보기", en: "Show on monitor" },
   vision_title:      { ko: "비전 기능", en: "Vision features" },
 
   /* Vision buttons (text only — icon stays in HTML) */
@@ -111,7 +111,7 @@ const T = {
   voice_f3: { ko: "여성 3", en: "Female 3" },
   voice_f4: { ko: "여성 4", en: "Female 4" },
   voice_f5: { ko: "여성 5", en: "Female 5" },
-  voice_espeak: { ko: "기계 목소리 (espeak) · 영어 글자만", en: "Robot voice (espeak) · English text only" },
+  voice_espeak: { ko: "기계 목소리 (espeak)", en: "Robot voice (espeak)" },
 
   /* ── Common ──────────────────────────────────────────────── */
   waiting:           { ko: "대기 중…", en: "Waiting…" },
@@ -176,7 +176,7 @@ const T = {
   ok_btn:             { ko: "확인", en: "OK" },
   // [카메라] 고르기(261120) — 보드 카메라 + 꽂혀 있는 USB 카메라
   cam_pick:           { ko: "카메라 고르기", en: "Choose camera" },
-  cam_board:          { ko: "보드 카메라", en: "Board camera" },
+  cam_board:          { ko: "파이브레인 카메라", en: "piBrain camera" },
   cam_usb:            { ko: (n, name) => `cam${n} · ${name || "USB 카메라"}`, en: (n, name) => `cam${n} · ${name || "USB camera"}` },   // 블록 [USB 카메라 (cam1) 로 사진 찍기] 와 같은 이름(cam1·cam2)
   cam_missing:        { ko: (n) => `cam${n} · (빠짐)`, en: (n) => `cam${n} · (unplugged)` },
   cam_switching:      { ko: "카메라를 바꾸는 중…", en: "Switching the camera…" },

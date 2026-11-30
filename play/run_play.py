@@ -7,7 +7,7 @@
 
 예전 체험 앱(kids/run_kids.py)에서 카드 코딩(cards/, 50060)을 따로 뺐다. 로봇·화면 그림·효과음은 두 앱이 같이 쓰는
 kids/(robot.py · screen.py · sounds/), 저장 폴더(/home/pi/.kids)도 같이 쓴다 — 키우기는 p/1/pet.json, 픽셀 그림첩은 p/1/art/<번호>.json
-(카드 코딩 [설정]의 [처음부터 하기]가 p/1 을 통째로 지운다). 목소리·소리 크기는 카드 코딩이 저장한 settings.json 을 읽기만 한다.
+(카드 코딩 [설정]의 [처음부터 하기]가 p/1 을 통째로 지운다). 목소리는 카드 코딩이 저장한 settings.json 을 읽기만 하고, 소리 크기는 상단바 [소리]에서도 바꾼다(같은 파일, 261130).
 두 앱은 같은 모터·화면·스피커를 쓰므로 한 번에 하나만 뜬다(IDE 가 하나를 켤 때 다른 것을 끈다).
 
 보통은 대문 [로봇 놀이] → 대기 페이지 → IDE 서버(80)의 /play?enable=on 이 띄운다. 손으로 띄울 때:
@@ -57,6 +57,10 @@ PET_REACT = {'eat': 'munch', 'full': 'oops', 'play': 'boing', 'tired': 'oops', '
 REACT_POSE = {'eat': 'eat', 'play': 'ball', 'wash': 'wash', 'pet': 'happy', 'wake': 'happy', 'sleep': 'sleep'}
 PIBRAIN_BUTTON = {'b1': 'feed', 'b2': 'play', 'b3': 'sleep', 'b4': 'wash'}   # 버튼 번호 ↔ 실제 위치는 확인 필요
 NEED_GAP = 60             # 키우기 혼잣말('배고파') 은 1분에 한 번까지
+IDLE_GAP = 40             # 아무것도 안 하고 40초가 지나면 혼잣말(261130 — '뭐 하고 놀까?' 등). 자는 동안은 안 한다
+#: 혼잣말할 때 같이 하는 동작(파이보만, 다리·발을 안 쓰는 것 — play/content.json drive.motion 에서). 끝나면 처음 자세
+TALK_MOTION = {'hungry': 'hey1', 'sleepy': 'boring1', 'sad': 'sad3', 'idle_play': 'happy2', 'idle_pat': 'yes_h'}
+IDLE_LINES = ('idle_play', 'idle_pat')
 HISTORY_EVERY = 20        # 관찰 그래프 점 하나 = 20초
 HISTORY_MAX = 60          # 20분
 ART_MAX = 30              # 픽셀 그림첩에 둘 그림 수
@@ -126,6 +130,7 @@ def react_worker():
     sound, guide = item[0], item[1]
     face = item[2] if len(item) > 2 else None
     pose = item[3] if len(item) > 3 else None
+    move = item[4] if len(item) > 4 else None   # 혼잣말과 같이 하는 동작(파이보만)
     text = None
     if guide:
       g = CONTENT['guides'].get(guide)
@@ -138,8 +143,15 @@ def react_worker():
           robot.face(face, dict(pet_profile), screen_stats(lang), pose=pose, bubble=text)
         if sound:
           robot.sound(sound)
+        mover = None
+        if move and DEVICE == 'pibo':          # 말하면서 움직인다 — 말(소리)과 모터는 따로라 같이 돈다
+          mover = threading.Thread(target=robot.motion, args=(move,), daemon=True)
+          mover.start()
         if text:
           robot.say(text)
+        if mover:
+          mover.join(15)
+          robot.rest()
         if face and (pose or text):            # 말풍선·반응 포즈는 2.5초 이상 보이고 지금 얼굴로 돌아간다
           robot.wait(max(0.0, 2.5 - (time.time() - t0)))
           robot.face(pet.face(), dict(pet_profile), screen_stats(lang))
@@ -161,7 +173,8 @@ def screen_key():
 pet = Pet()
 pet_profile = {'name': '', 'color': CONTENT['pet']['colors'][0], 'hat': 'antenna', 'glasses': False}
 HATS = ('antenna', 'cap')
-pet_state = {'mode': False, 'lang': 'ko', 'last_need': 0.0, 'face': None, 'screen': None}
+pet_state = {'mode': False, 'lang': 'ko', 'last_need': 0.0, 'face': None, 'screen': None,
+             'last_talk': 0.0, 'idle_n': 0, 'say': {'t': 0.0, 'key': None}}   # say = 마지막 혼잣말(태블릿이 말풍선·흔들기)
 histories = {}            # {프로필 id: [[t, 배고픔, 기분, 졸림], ...]} — 메모리에만
 pet_lock = threading.Lock()
 
@@ -191,11 +204,18 @@ def pet_act(what, source='screen'):
     after = pet.to_dict()
     pet_save()
   pet_state['face'] = pet.face()
+  pet_state['last_talk'] = time.time()
   speak_async((PET_REACT.get(r), r, pet.face(), REACT_POSE.get(r)), pet_state['lang'])
   return {'reaction': r, 'before': before, 'after': after, 'source': source}
 
 
 last_input = {'act': None, 'reaction': None, 't': 0.0}
+
+
+def pet_talk(key, face):
+  """혼잣말 — 로봇이 말하고(파이보는 움직이며) 태블릿은 말풍선·흔들기(/api/pet 의 say)"""
+  pet_state['say'] = {'t': time.time(), 'key': key}
+  speak_async((None, key, face, None, TALK_MOTION.get(key)), pet_state['lang'])
 
 
 def pet_loop():
@@ -225,8 +245,13 @@ def pet_loop():
           speak_async((None, None, f), pet_state['lang'])
         need = pet.need()
         if need and now - pet_state['last_need'] >= NEED_GAP:
-          pet_state['last_need'] = now
-          speak_async((None, need, f), pet_state['lang'])
+          pet_state['last_need'] = pet_state['last_talk'] = now
+          pet_talk(need, f)
+        elif not need and not pet.sleeping and now - pet_state['last_talk'] >= IDLE_GAP:
+          pet_state['last_talk'] = now
+          key = IDLE_LINES[pet_state['idle_n'] % len(IDLE_LINES)]
+          pet_state['idle_n'] += 1
+          pet_talk(key, f)
         pet_state['face'] = f
       # 화면이 있는 제품(PiBrain LCD)은 [키우기] 화면일 때만 점수가 바뀌면 다시 그린다(261116 — 전엔 조건이 빠져
       # 앱에 들어가기만 해도 LCD 가 키우기 얼굴로 바뀌었다). 말하는 중(lock)이면 다음 점검에
@@ -585,12 +610,41 @@ async def api_art_delete(body: dict = Body(...)):
 
 
 # 키우기
+# ── 소리 크기(261130) — 상단바 [소리]. 카드 코딩 [설정]과 같은 settings.json 의 volume 을 같이 쓴다 ──────────
+@app.get('/api/volume')
+async def api_volume():
+  return {'volume': int(robot.volume)}
+
+
+@app.post('/api/volume')
+async def api_volume_set(body: dict = Body(...)):
+  try:
+    v = max(0, min(100, int(body.get('volume'))))
+  except (TypeError, ValueError):
+    return bad('bad volume')
+  robot.volume = v
+  s = read_json('settings.json', {})
+  s['volume'] = v
+  write_json('settings.json', s)
+  if body.get('test') and not busy():          # 바꾼 크기로 '딩' 한 번 — 잠금은 그 스레드에서 잡고 푼다(RLock)
+    def ding():
+      if not robot.lock.acquire(blocking=False):  # 말하는 중이면 건너뛴다
+        return
+      try:
+        robot.sound('ding')
+      finally:
+        robot.lock.release()
+    threading.Thread(target=ding, daemon=True).start()
+  return {'volume': v}
+
+
 @app.get('/api/pet')
 async def api_pet():
   if need_profile():
     return need_profile()
   v = pet_view()
   v['last_input'] = last_input
+  v['say'] = pet_state['say']
   return v
 
 
@@ -603,6 +657,7 @@ async def api_pet_mode(body: dict = Body(...)):
   was, pet_state['mode'] = pet_state['mode'], on
   if on:
     pet_state['face'] = pet.face()
+    pet_state['last_talk'] = time.time()
     speak_async((None, None, pet.face()), pet_state['lang'])
   elif was:
     pet_state['screen'] = None

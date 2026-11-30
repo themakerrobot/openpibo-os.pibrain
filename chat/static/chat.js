@@ -197,12 +197,16 @@
     var keys = !tool ? ['chat_try_hello', 'chat_try_dino', 'chat_try_school', 'chat_try_english']
       : pibrain ? ['chat_try_light_red', 'chat_try_look', 'chat_try_light_off']
       : ['chat_try_eye_red', 'chat_try_look', 'chat_try_wave'];
+    var ICON = { chat_try_eye_red: 'fa-lightbulb', chat_try_light_red: 'fa-lightbulb', chat_try_look: 'fa-eye',
+                 chat_try_wave: 'fa-hand', chat_try_light_off: 'fa-power-off' };
     keys.forEach(function (k) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'pb-btn pb-btn--sm';
-      b.textContent = tr(k);
+      var ic = document.createElement('i'); ic.className = 'fa-solid ' + (ICON[k] || 'fa-comment'); ic.setAttribute('aria-hidden', 'true');
+      var sp = document.createElement('span'); sp.textContent = tr(k);
+      b.appendChild(ic); b.appendChild(sp);
       b.disabled = st.warm !== 'ready';
-      b.addEventListener('click', function () { send(b.textContent); });
+      b.addEventListener('click', function () { send(sp.textContent); });
       box.appendChild(b);
     });
   }
@@ -288,7 +292,8 @@
     // 카드로 고르는 동안은 위 [대화 모델] 칸을 숨긴다(같은 것이 두 번 보였다, 261126). 고른 뒤에 나타나 거기서 바꾼다
     $('model_bar').hidden = cards;
     renderCards(cards);
-    $('try').hidden = !st.model;
+    $('try_box').hidden = !st.model;
+    document.querySelector('main.chat').classList.toggle('has-side', !!st.model);
     renderTry();   // 모델에 따라 예시가 바뀐다
   }
   function renderCards(show) {

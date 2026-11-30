@@ -314,3 +314,8 @@ body.pb-v2 .store-menu > .is-danger:hover { background: var(--v2-red-t) !importa
 .steps__chip > i { font-size: 10px; }
 .steps__chip.is-on { background: var(--v2-tint); color: var(--v2-tint-ink); }
 .steps > li:not([data-state="now"]) .steps__cls { display: none; }   /* 다 모으면 종류 칩은 접는다(오른쪽 칸 높이) */
+
+/* [점 표시](261130) — 켜면 옅은 파랑, 끄면 보통 단추 + 아이콘 흐리게 */
+#marks_toggle[aria-pressed="true"] { background: var(--v2-accent-t); color: var(--v2-accent-ink); border-color: var(--v2-accent); }
+#marks_toggle.is-off i { opacity: .45; }
+#marks_toggle[hidden] { display: none; }

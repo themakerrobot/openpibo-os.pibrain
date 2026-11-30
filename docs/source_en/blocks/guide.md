@@ -36,7 +36,7 @@ Everything runs **inside piBrain**. Only the [Collect] category needs the intern
 | Recognition | 33 |
 | Utilities | 12 |
 
-**Easy blocks** — 16 beginner blocks shown when you choose [Easy] in [Easy | All] on the editor bar (see 'Easy blocks' below)
+**Easy blocks** — 13 beginner blocks shown when you choose [Easy] in [Easy | All] on the editor bar (see 'Easy blocks' below)
 
 ## piBrain blocks
 
@@ -162,11 +162,11 @@ Clear the screen.
 
 <img src="img/speech_tts.png" alt="Save ([Hello]) with [Male 1 ▾] voice to [Select folder ▾] ([audio]) . [mp3 ▾]" width="884" class="blk">
 
-Make speech on the robot and save it to a file. Korean and English are detected automatically. The robot voice (espeak) reads English text only.
+Make speech on the robot and save it to a file. Korean and English are detected automatically.
 
 <img src="img/speech_tts_play.png" alt="Say ([Hello]) with [Male 1 ▾] voice at ([80]) volume" width="601" class="blk">
 
-Make speech on the robot and say it. Korean and English are detected automatically. The robot voice (espeak) reads English text only.
+Make speech on the robot and say it. Korean and English are detected automatically.
 
 <img src="img/speech_set_llm_model.png" alt="Choose chat model [TheMaker KO ▾]" width="418" class="blk">
 
@@ -216,7 +216,7 @@ Save as an image file.
 
 Show an image variable on the monitor (IDE run panel).
 
-<img src="img/vision_imshow_to_oled.png" alt="Show image ([item ▾]) on the robot screen" width="464" class="blk">
+<img src="img/vision_imshow_to_oled.png" alt="Show image ([item ▾]) on the device screen" width="476" class="blk">
 
 Show an image variable on the screen.
 
@@ -470,17 +470,17 @@ Stops the music that is playing.
 
 ### Easy · Screen
 
-<img src="img/ez_picture.png" alt="draw smile on robot screen" width="397" class="blk">
+<img src="img/ez_picture.png" alt="show smile on device screen" width="412" class="blk">
 
-Draws the picture you chose on the screen.
+Shows the picture you chose on the screen.
 
-<img src="img/ez_text.png" alt="write (“ Hello ”) on robot screen" width="401" class="blk">
+<img src="img/ez_text.png" alt="show (“ Hello ”) on device screen" width="416" class="blk">
 
-Writes text or a number on the robot screen.
+Shows text or a number on the device screen.
 
-<img src="img/ez_clear.png" alt="clear robot screen" width="232" class="blk">
+<img src="img/ez_clear.png" alt="clear device screen" width="244" class="blk">
 
-Clears the robot screen.
+Clears the device screen.
 
 ### Easy · Sensors
 
@@ -507,17 +507,3 @@ Takes one camera picture and looks. *returns a value*
 <img src="img/ez_emotion.png" alt="face is smiling ?" width="239" class="blk">
 
 Takes one camera picture and looks. *returns a value*
-
-### Easy · Score
-
-<img src="img/ez_score_add.png" alt="add 1 to score" width="195" class="blk">
-
-The score shows in the run output.
-
-<img src="img/ez_score_reset.png" alt="set score to 0" width="154" class="blk">
-
-Sets the score back to 0.
-
-<img src="img/ez_score.png" alt="score" width="85" class="blk">
-
-The score shows in the run output. *returns a value*

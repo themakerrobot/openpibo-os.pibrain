@@ -183,6 +183,16 @@ body.kids .kids-main { background-image: radial-gradient(var(--pb-grid, transpar
 .kids-pet { width: 320px; height: 320px; max-width: 80vw; max-height: 80vw; border: 0; background: transparent; padding: 0; }
 .kids-pet svg { width: 100%; height: 100%; overflow: visible; }
 .kids-pet.is-bounce .kids-face__body { animation: kids-bounce .5s ease-out; }
+.kids-pet { touch-action: none; cursor: pointer; }
+.kids-pethint { margin: 4px 0 0; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--v2-ink-3); }
+.kids-pethint i { color: #e2557b; }   /* 문지르기(261130) — 태블릿에서 화면이 밀리지 않게 */
+.kids-pet.is-wiggle .kids-face__body { animation: kids-wiggle .9s ease-in-out; }
+.kids-heart { position: absolute; z-index: 3; color: #e2557b; font-size: 22px; pointer-events: none; transform: translate(-50%, -50%);
+  animation: kids-heart 1.1s ease-out forwards; }
+@keyframes kids-heart { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); } 20% { opacity: 1; transform: translate(-50%, -80%) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -260%) scale(.9); } }
+@keyframes kids-wiggle { 20% { transform: rotate(-6deg); } 40% { transform: rotate(5deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .kids-pet.is-wiggle .kids-face__body, .kids-heart { animation: none; } }
 .kids-face__body { transform-origin: 120px 220px; animation: kids-idle 3s ease-in-out infinite; }
 .kids-face--sleep .kids-face__body { animation-duration: 5s; }
 .kids-face__shadow { fill: rgba(0,0,0,.12); }
@@ -323,3 +333,11 @@ body.kids[data-app="play"] .kids-head { --app: var(--app-play); --app-t: var(--a
 #v_home { justify-content: center; }
 #v_home > .kids-home { flex: 0 0 auto; margin-top: 14px; }   /* 머리말과 카드를 한 덩어리로 가운데에(261126) */
 @media (max-width: 900px) { #v_home { justify-content: flex-start; } }
+
+/* 소리 크기(261130) — 상단바 [소리] 아래로 뜨는 작은 판 */
+.kids-volpop { position: fixed; z-index: 60; display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  border: 1px solid var(--v2-line); border-radius: 12px; background: var(--v2-raise); box-shadow: 0 6px 18px var(--v2-shadow); }
+.kids-volpop[hidden] { display: none; }
+.kids-volpop i { color: var(--v2-ink-3); }
+.kids-volpop input { width: 160px; }
+.kids-volpop b { min-width: 2.4em; text-align: right; font-variant-numeric: tabular-nums; }
