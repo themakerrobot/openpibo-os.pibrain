@@ -469,7 +469,7 @@ Blockly.Msg["AUDIO_PLAY_TOOLTIP"] = "Enter music file name to play.";
 Blockly.Msg["AUDIO_STOP"] = "%1 %2 Stop audio";
 Blockly.Msg["AUDIO_STOP_TOOLTIP"] = "Stop the audio currently playing.";
 Blockly.Msg["AUDIO_RECORD"] = "%1 %2 Record for %6 seconds and save to %3 %4.%5";
-Blockly.Msg["AUDIO_RECORD_TOOLTIP"] = "Record for a set time and save as a file.";
+Blockly.Msg["AUDIO_RECORD_TOOLTIP"] = "Record for a set time and save as a file. On a board without a microphone this stops with an error.";
 
 Blockly.Msg["COLLECT_WIKIPEDIA"] = "%1 %2 %3 Search Wikipedia for %4";
 Blockly.Msg["COLLECT_WIKIPEDIA_TOOLTIP"] = "(Internet!) Search Wikipedia with the given keyword.";
@@ -621,7 +621,7 @@ Blockly.Msg["VOICE_F4"] = "Female 4";
 Blockly.Msg["VOICE_F5"] = "Female 5";
 Blockly.Msg["VOICE_ESPEAK"] = "Robot voice (espeak)";
 Blockly.Msg["SPEECH_STT"] = "%1 %2 Listen for up to %3 seconds and convert to text";
-Blockly.Msg["SPEECH_STT_TOOLTIP"] = "Listen with the robot microphone and turn speech into text when you stop talking. Runs on the robot; Korean and English are detected automatically. The first call takes a few extra seconds to get ready.";
+Blockly.Msg["SPEECH_STT_TOOLTIP"] = "Listen with the robot microphone and turn speech into text when you stop talking. Runs on the robot; Korean and English are detected automatically. The first call takes a few extra seconds to get ready. On a board without a microphone it gives empty text.";
 Blockly.Msg["SPEECH_TTS"] = "%1 %2 Save %3 with %4 voice to %5 %6.%7";
 Blockly.Msg["SPEECH_TTS_TOOLTIP"] = "Make speech on the robot and save it to a file. Korean and English are detected automatically.";
 Blockly.Msg["SPEECH_TTS_PLAY"] = "%1 %2 Say %3 with %4 voice at %5 volume";

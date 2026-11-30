@@ -469,7 +469,7 @@ Blockly.Msg["AUDIO_PLAY_TOOLTIP"] = "음악 파일 이름을 적어서 소리를
 Blockly.Msg["AUDIO_STOP"] = "%1 %2 오디오 멈추기";
 Blockly.Msg["AUDIO_STOP_TOOLTIP"] = "재생 중인 소리를 멈춥니다.";
 Blockly.Msg["AUDIO_RECORD"] = "%1 %2 %6 초 녹음하고 %3 %4.%5 (으)로 저장하기";
-Blockly.Msg["AUDIO_RECORD_TOOLTIP"] = "설정한 시간 동안 소리를 녹음하고 파일로 저장합니다.";
+Blockly.Msg["AUDIO_RECORD_TOOLTIP"] = "설정한 시간 동안 소리를 녹음하고 파일로 저장합니다. 마이크가 없는 보드에서는 오류가 납니다.";
 
 Blockly.Msg["COLLECT_WIKIPEDIA"] = "%1 %2 %3 위키피디아에서 %4 을(를) 찾아보기";
 Blockly.Msg["COLLECT_WIKIPEDIA_TOOLTIP"] = "(인터넷 필요!) 위키피디아에서 입력한 내용을 찾아줍니다.";
@@ -622,7 +622,7 @@ Blockly.Msg["VOICE_F4"] = "여성 4";
 Blockly.Msg["VOICE_F5"] = "여성 5";
 Blockly.Msg["VOICE_ESPEAK"] = "기계 목소리 (espeak)";
 Blockly.Msg["SPEECH_STT"] = "%1 %2 %3 초 동안 듣고 글자로 바꾸기";
-Blockly.Msg["SPEECH_STT_TOOLTIP"] = "로봇 마이크로 듣고, 말이 끝나면 글자로 바꿉니다. 기기 안에서 처리하고 한국어·영어는 자동으로 알아봅니다. 처음 한 번은 준비하느라 몇 초 더 걸립니다.";
+Blockly.Msg["SPEECH_STT_TOOLTIP"] = "로봇 마이크로 듣고, 말이 끝나면 글자로 바꿉니다. 기기 안에서 처리하고 한국어·영어는 자동으로 알아봅니다. 처음 한 번은 준비하느라 몇 초 더 걸립니다. 마이크가 없는 보드에서는 빈 글자가 나옵니다.";
 Blockly.Msg["SPEECH_TTS"] = "%1 %2 %3 을(를) %4 목소리로 %5 %6.%7 에 저장하기";
 Blockly.Msg["SPEECH_TTS_TOOLTIP"] = "입력한 글자를 목소리로 만들어 파일로 저장합니다. 로봇 안에서 만들고, 한국어·영어는 자동으로 알아봅니다.";
 Blockly.Msg["SPEECH_TTS_PLAY"] = "%1 %2 %3 을(를) %4 목소리 %5 크기로 말하기";

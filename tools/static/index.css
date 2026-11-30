@@ -353,3 +353,23 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .cam-sel { max-width: 220px; height: 40px; padding: 0 10px; border: 1px solid var(--v2-line-2, #c4cad6); border-radius: 8px;
   background: var(--v2-raise, #fff); color: var(--v2-ink, #1a1e29); font: inherit; font-size: 14px; text-overflow: ellipsis; }
 .cam-sel:disabled { opacity: .6; }
+
+/* ── 듣기·녹음 (261130) — 마이크가 있는 보드만. 꽉 찬 버튼은 [말해 보기] 하나, [녹음]은 옅은 파랑 ── */
+.btn-tint { background: var(--c-sel); color: var(--c-sel-ink); box-shadow: inset 0 0 0 1px var(--c-accent); }
+.btn-tint:hover:not(:disabled) { background: var(--c-sel); filter: brightness(.96); }
+#listen-card .title-row { margin-top: 16px; }
+#listen-card .card-title + .title-row { margin-top: 4px; }
+#stt-result { color: var(--c-ink); font-size: var(--fs-md); }
+#stt-result[data-empty] { color: var(--c-ink-3); font-size: var(--fs-sm); }
+.rec-sec { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--c-ink-2); }
+.tl .rec-sec input[type=number] { width: 64px; height: var(--ctl-md); padding: 0 8px; text-align: center; }
+.listen-none { display: flex; align-items: center; gap: 10px; color: var(--c-ink-2); font-size: var(--fs-sm); }
+.listen-none[hidden] { display: none; }
+.listen-none i { font-size: 18px; color: var(--c-ink-3); }
+
+/* 상태 글자(261130, 사용자 — '대기 중' 같은 글이 한 줄씩 차지하지 않게): 제목 줄 오른쪽 작은 글자. 쉴 때는 비어 있다 */
+.title-row { display: flex; align-items: baseline; gap: 12px; }
+.title-row > .card-title, .title-row > .form-label { flex: 0 0 auto; }
+.st-inline { margin-left: auto; min-width: 0; text-align: right; font-size: var(--fs-xs); color: var(--c-ink-3); }
+.st-inline[data-kind="ok"] { color: var(--c-sel-ink); }
+.st-inline[data-kind="err"] { color: var(--c-red); }

@@ -268,7 +268,13 @@ fetch(`http://${location.hostname}/tools?enable=off`, { keepalive: true })
 - `Audio.record` 는 파이보와 같은 처리(파이보 CLAUDE.md '음성 인식 · TTS · 메모리' 의 STT 절)
 - **`Audio.play` 음량은 카드 이름으로**(사용자 — 번호는 바뀔 수 있다): `/proc/asound/cards` 에서 `sndrpigooglevoi` → 없으면 `MAX98357A`(옛 overlay). 전엔 `MAX98357A` 고정이라 overlay 를 바꾼 보드에서 음량 조절이 안 먹었다
 - 옛 overlay 보드: 재생·TTS·대화 음성·체험 앱 소리는 그대로, 녹음은 '마이크를 찾지 못했어요', 음성 인식은 빈 글자
-- 아직 안 한 것: 도구 [음성]의 녹음·[말해 보기], 음성 인식 블록 열기 — 마이크 없는 보드를 어떻게 보일지 정한 뒤
+- **도구 [음성] [듣기] 카드(261130, 사용자 — 마이크가 있는 보드에서만)**: 도구가 켜질 때 `GET /mic_info` 가 소리 카드 `sndrpigooglevoi`(`/proc/asound/cards`) + `asound.conf` 의 `dmic_sv` 를 보고 `{mic, stt_ready}`.
+  있으면 파이보 도구와 같은 카드 — 받아쓰기 [말해 보기](`/stt_warm` 처음 한 번 → `GET /stt?sec=10`, 0.8초 조용하면 멈춤) · [말할 글자로 넣기](위 [말할 글자] 칸) · [녹음](`GET /record?sec=1~30` → `/home/pi/myaudio/mic.wav`, 끝나면 한 번 들려줌) · [다시 듣기](`/record_replay`).
+  받아쓰기·녹음은 같은 마이크라 같은 잠금(`mic_lock`, 겹치면 `mic_busy`). 없으면 카드를 숨기고 '이 보드에는 마이크가 없어요' 한 줄(`mic_none`). 문구는 도구 `ko2en.js` 끝(파이보 도구와 같은 글)
+  - **새 overlay 를 넣은 마이크 없는 보드는 장치가 보여 카드가 나온다**(IMAGE.md '소리 카드' — 이미지를 하나로 맞추므로). 그때는 받아쓰기가 '들은 말이 없어요' 로 끝난다. 소리가 안 들어오는 것으로 가르는 방법(무음·잡음 모양)은 **확인 필요**
+- **도구 상태 글자(261130, 사용자 — '대기 중'·'다 들었어요' 가 한 줄씩 차지했다)**: [음성]·[화면] 의 상태 칸(`result-box`)을 없애고 제목 줄 오른쪽 작은 글자(`.title-row` + `.st-inline`, `setSt(id, 키, busy|ok|err)`)로. 쉴 때는 비어 있고('대기 중' 키는 지웠다), 다 됐다는 글은 4초 뒤 지운다. 언어를 바꾸면 다시 그린다
+- **IDE 블록 열기(261130)**: 녹음 `audio_record`·음성 인식 `speech_stt` 의 생성기·툴박스를 풀었다(파이보와 같은 코드). 툴팁에 '마이크가 없는 보드에서는 오류(녹음)·빈 글자(음성 인식)'(`ko.js`·`en.js`, 두 리포 같은 파일)
+- 확인(컨테이너): 서버 9경우(가짜 STT·Audio — 장치 있음/없음, 처음 준비, 받아쓰기, 녹음·잘못된 초, 다시 듣기 없음, 겹치면 mic_busy), 화면(가로챈 응답) 1366·820 × 한/영 × 있음/없음 — 넘침·pageerror 0. **실기기 확인 필요** — 마이크 보드에서 [말해 보기]·[녹음], 옛 overlay 보드에서 한 줄 안내
 
 ## 한 로봇 한 사용자 — 사용권 (261129, 사용자)
 
@@ -388,7 +394,7 @@ fetch(`http://${location.hostname}/tools?enable=off`, { keepalive: true })
 남은 것:
 
 - `Speech.tts` 는 `voice="espeak"` 만. 다른 값은 raise.
-- `SpeechOnDevice` — 온디바이스 ONNX TTS(Supertonic 3, `m1`~`m5`/`f1`~`f5`). STT 는 `SpeechToText`(Pibo 와 같음, 블록은 마이크가 없어 막음).
+- `SpeechOnDevice` — 온디바이스 ONNX TTS(Supertonic 3, `m1`~`m5`/`f1`~`f5`). STT 는 `SpeechToText`(Pibo 와 같음, 마이크가 있는 보드에서 — 261130 에 블록을 풀었다).
 - `Dialog` 는 `start_llm`/`call_llm`/`stop_llm` 만. `call_llm` 은 localhost:50020.
 - `collect.py` — 위키·기상청·JTBC 등. 자사 서버가 아니라 그대로 둔다. 다만 **한국 전용이라
   `global` 에서는 툴박스에 안 나온다.**
@@ -691,7 +697,7 @@ Pibo 리포의 변경을 가져올 때 **항목마다 적용 여부를 먼저 �
 | 진입 UI | IDE v2 A안(261118 — 상단바 + 파일 서랍 + 오른쪽 실행 화면. 아래 상태 줄은 261123 에 뺐다) | 동일. 배터리 칸 없음. 랜딩 페이지는 쓰지 않는다 |
 | Tools | socket.io + 모션 편집기·시뮬레이터 | REST/SSE. 버튼·LED·카메라·TTS·LCD 5개 패널. 컨셉만 같다. 화면은 v2 색으로 따로 짰다(260924) |
 | Classifier | teach-lab 방식(260924) | 같다(260924~). 언어 저장 키만 `classifier_language` |
-| 마이크 | 2-mic HAT (`arecord -D plug:dmic_sv`) | **없음.** 녹음·STT 경로 전부 무관 |
+| 마이크 | 2-mic HAT (`arecord -D plug:dmic_sv`) | 보드에 따라(261130 — 있는 보드는 같은 `dmic_sv`, 도구 [듣기] 카드는 있을 때만) |
 | UART | 없음 | `system/uart_ctrl.py`, `openpibo/usb_uart.py` |
 | 라즈베리파이 보드 | Pi 4 · CYW43455 | **동일.** 무선·regdom 관련은 그대로 적용된다 |
 | 예제 | Pibo 구성 | 구성이 다르다. `collect.json` 은 `main` 에 있고 `global` 에서만 뺀다 |
@@ -781,7 +787,7 @@ docs 는 `CustomClassifier.load` 변경 뒤 다시 빌드했다(261001, 'docs' �
 - LCD: 개발용 문구(`network_disp.py 재시작`)를 [LCD 처음 화면으로] 로, 빨간 버튼 → 보통 버튼. 글자 칸은 Enter 로 줄바꿈(`\n` 도 그대로 된다)
 - IDE 쪽 다듬기(상태 칸·툴박스·블록 문구·인터넷 설정·초기화 확인창)는 파이보와 같다 — Pibo CLAUDE.md '다듬기 (260930)'
 
-### 마이크가 아직 없다 — 블록만 막아 둔다
+### 마이크 — 예전 기록(260930, 블록은 261130 에 풀었다 · 위 '마이크' 절)
 
 `openpibo/audio.py` 의 `Audio.record` 와 `openpibo/speech.py` 의 `Speech.stt` · `SpeechToText` 는
 `arecord -D plug:dmic_sv` 를 쓴다. Pibo 의 2-mic HAT 장치명이다. **PiBrain 에는 아직 마이크가 없어
@@ -810,16 +816,15 @@ docs 는 `CustomClassifier.load` 변경 뒤 다시 빌드했다(261001, 'docs' �
   - 마이크 전원 전압은 보드 데이터시트로 확인(I2S MEMS 마이크는 보통 3.3V 계열 — 5V 를 넣지 말 것)
 - sherpa-onnx 는 마이크 없이 먼저 깔아도 된다 — `SpeechToText().transcribe_file()` 은 마이크를 안 쓴다. 블록은 마이크가 될 때까지 막아 둔다
 
-지금 막혀 있는 것:
+예전에 막혀 있던 것:
 
-- `audio_record` 블록 — 정의(`customblock.js`)만 있고 생성기·툴박스는 주석 처리.
-  세 파일 모두에 이유를 주석으로 적어 뒀다.
-- 검수 보고서(`test/`)에 녹음 항목 없음. 스피커(`audio`)만 검사한다.
-- `tools` 에 녹음·STT 엔드포인트 없음.
+- ~~`audio_record` 블록 막음~~ — 261130 에 풀었다
+- 검수 보고서(`test/`)에 녹음 항목 없음. 스피커(`audio`)만 검사한다(마이크 검사 항목은 아직 없다)
+- ~~`tools` 에 녹음·STT 엔드포인트 없음~~ — 261130 에 `/mic_info`·`/stt`·`/record` 를 넣었다
 
 남은 음성 블록은 `speech_tts` `speech_tts_play`(261102 — 예전 `speech_otts*`·`speech_etts*` 를 합침, 목소리에 espeak 포함. Pibo CLAUDE.md '예제 주의사항'),
 `speech_start_llm` `speech_call_llm` `speech_stop_llm` 등이다.
-전부 출력 쪽이라 마이크와 무관하다.
+
 
 `speech_tts_play` 에는 `voice` 만 있고 `lang` 필드는 없다. 예제를 손볼 때 주의할 것.
 

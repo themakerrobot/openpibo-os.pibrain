@@ -409,7 +409,7 @@ woman1)는 제거됐습니다. 자연스러운 음성이 필요하면
 <dt class="sig sig-object py" id="openpibo.speech.Speech.stt">
 <span class="sig-name descname"><span class="pre">stt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'stream.wav'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/openpibo/speech.html#Speech.stt"><span class="viewcode-link"><span class="pre">[소스]</span></span></a><a class="headerlink" href="#openpibo.speech.Speech.stt" title="Link to this definition">¶</a></dt>
 <dd><p>STT(Speech to Text)</p>
-<p>파이보 마이크로 듣고, 말이 끝나면 글자로 바꿉니다. 기기 안에서 처리합니다
+<p>로봇 마이크로 듣고, 말이 끝나면 글자로 바꿉니다. 기기 안에서 처리합니다
 (<a class="reference internal" href="#openpibo.speech.SpeechToText" title="openpibo.speech.SpeechToText"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpeechToText</span></code></a>, 한국어·영어 자동 판별).</p>
 <p><code class="docutils literal notranslate"><span class="pre">timeout</span></code> 은 최대로 기다리는 시간입니다. 말이 끝나면(약 0.8초 조용하면) 그 전에 멈춥니다.
 처음 부를 때 모델을 올리느라 몇 초 더 걸립니다.</p>
@@ -553,7 +553,7 @@ woman1)는 제거됐습니다. 자연스러운 음성이 필요하면
 <dl class="py method">
 <dt class="sig sig-object py" id="openpibo.speech.SpeechToText.listen">
 <span class="sig-name descname"><span class="pre">listen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_silence</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.8</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/openpibo/speech.html#SpeechToText.listen"><span class="viewcode-link"><span class="pre">[소스]</span></span></a><a class="headerlink" href="#openpibo.speech.SpeechToText.listen" title="Link to this definition">¶</a></dt>
-<dd><p>파이보 마이크로 듣고, 말이 끝나면 글자로 바꿉니다.</p>
+<dd><p>로봇 마이크로 듣고, 말이 끝나면 글자로 바꿉니다. 마이크가 없는 보드에서는 빈 글자를 돌려줍니다.</p>
 <p>말이 끝나고 <code class="docutils literal notranslate"><span class="pre">end_silence</span></code> 초 동안 조용하면 멈춥니다. <code class="docutils literal notranslate"><span class="pre">timeout</span></code> 초가 지나면 말하는 중이어도 멈춥니다.</p>
 <p>example:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">text</span> <span class="o">=</span> <span class="n">stt</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>

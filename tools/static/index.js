@@ -56,16 +56,10 @@ function applyLang() {
   if (devScreen !== 'text') devDraw();   // 카메라 화면 글자는 언어를 따른다. 보낸 글자는 그대로
   syncConn();
 
-  const ts = document.getElementById('tts-status');
-  if (isPlaceholder(ts, ['waiting'])) ts.textContent = t('waiting');
-
-  const ls = document.getElementById('lcd-status');
-  if (isPlaceholder(ls, ['waiting'])) ls.textContent = t('waiting');
-
-  const ors = document.getElementById('oled-reset-status');
-  if (isPlaceholder(ors, ['waiting'])) ors.textContent = t('waiting');
+  ['tts-status', 'lcd-status', 'oled-reset-status'].forEach(paintSt);
 
   if (typeof paintFace === 'function' && document.getElementById('face_list')) paintFace();
+  if (typeof paintMic === 'function') paintMic();
 }
 
 function toggleLang() {
@@ -497,6 +491,22 @@ function updateMarkerLen() {
   fetch(`/vision_type?t=marker&ml=${document.getElementById('marker-len').value}`);
 }
 
+/* ── 상태 글자(261130) — 버튼 줄 오른쪽 작은 글자. 쉴 때('대기 중')는 비워 두고, 다 됐다는 글은 4초 뒤 지운다.
+   키를 기억해 언어를 바꾸면 다시 그린다. kind: busy | ok | err */
+const stState = {};
+function setSt(id, key, kind, detail) {
+  clearTimeout((stState[id] || {}).timer);
+  const st = stState[id] = key ? { key, kind: kind || '', detail: detail || '' } : {};
+  if (key && kind === 'ok') st.timer = setTimeout(() => setSt(id, null), 4000);
+  paintSt(id);
+}
+function paintSt(id) {
+  const el = document.getElementById(id), st = stState[id];
+  if (!el) return;
+  el.textContent = st && st.key ? (st.kind === 'err' && !T[st.key] ? t('error_prefix') : '') + t(st.key) + (st.detail || '') : '';
+  el.dataset.kind = (st && st.kind) || '';
+}
+
 /* ── TTS ─────────────────────────────────────────────────────*/
 let selectedVoice = 'm1';   // IDE 블록 라벨 k0. 첫 버튼이 active 인 것과 맞춘다
 
@@ -511,19 +521,79 @@ async function speakTTS() {
   if (!text) return;
   const ttsBtn = document.getElementById('tts-btn');
   ttsBtn.disabled = true;
-  document.getElementById('tts-status').textContent = t('tts_speaking');
+  setSt('tts-status', 'tts_speaking', 'busy');
   const no = devSay(text);
   const res = await fetch(`/tts?text=${encodeURIComponent(text)}&voice=${selectedVoice}`).then(r => r.json()).catch(() => ({ ok: false }));
   devSayEnd(no);
-  document.getElementById('tts-status').textContent =
-    res.ok ? t('tts_done') : `${t('error_prefix')}${t(res.error || '')}`;
+  if (res.ok) setSt('tts-status', 'tts_done', 'ok'); else setSt('tts-status', res.error || 'net_fail', 'err');
   ttsBtn.disabled = false;
 }
 
 function stopTTS() {
   fetch('/tts_stop');
   devSayEnd();
-  document.getElementById('tts-status').textContent = t('tts_stopped');
+  setSt('tts-status', 'tts_stopped', 'ok');
+}
+
+/* ── 듣기·녹음 (261130) ──────────────────────────────────────
+   마이크가 있는 보드만(/mic_info) 카드를 보인다. 받아쓰기와 녹음은 같은 마이크라 하나가 도는 동안 다른 것을 잠근다.
+   상태 줄은 키를 기억해 두었다가 언어를 바꾸면 다시 그린다 */
+let sttText = '';
+const MIC_ST = { stt: 'stt-status', rec: 'rec-status' };
+function setMicSt(which, key, kind) { setSt(MIC_ST[which], key, kind === 'load' ? 'busy' : kind); }
+function paintMic() {
+  paintSt('stt-status'); paintSt('rec-status');
+  const ri = document.getElementById('rec-sec');
+  if (ri) ri.setAttribute('aria-label', t('rec_sec_aria'));
+}
+function micBusy(on) {
+  ['stt-btn', 'rec-btn', 'rec-replay'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = on; });
+}
+async function initMic() {
+  const info = await fetch('/mic_info').then(r => r.json()).catch(() => null);
+  const has = !!(info && info.mic);
+  document.getElementById('listen-card').hidden = !has;
+  document.getElementById('listen-none').hidden = !info || has;   // 답이 없으면(옛 도구) 아무것도 안 보인다
+  window.micReady = info && info.stt_ready;
+}
+async function listenSTT() {
+  micBusy(true);
+  if (!window.micReady) {
+    setMicSt('stt', 'stt_loading', 'load');
+    const w = await fetch('/stt_warm').then(r => r.json()).catch(() => ({ ok: false }));
+    if (!w.ok) { setMicSt('stt', w.error || 'stt_error', 'err'); micBusy(false); return; }
+    window.micReady = true;
+  }
+  setMicSt('stt', 'stt_listening', 'load');
+  const res = await fetch('/stt?sec=10').then(r => r.json()).catch(() => ({ ok: false }));
+  micBusy(false);
+  if (!res.ok) { setMicSt('stt', res.error || 'stt_error', 'err'); return; }
+  sttText = res.text || '';
+  if (!sttText) { setMicSt('stt', 'stt_none', 'err'); return; }
+  const box = document.getElementById('stt-result');
+  box.textContent = sttText;
+  box.removeAttribute('data-empty');
+  document.getElementById('stt-to-tts').disabled = false;
+  setMicSt('stt', 'stt_done', 'ok');
+}
+function sttToTts() {
+  if (!sttText) return;
+  const ta = document.getElementById('tts-text');
+  ta.value = sttText.slice(0, 200);
+  ta.focus();
+}
+async function recordMic() {
+  const sec = Number(document.getElementById('rec-sec').value);
+  if (!(sec >= 1 && sec <= 30) || Math.round(sec) !== sec) { setMicSt('rec', 'audio_input_error', 'err'); return; }
+  micBusy(true);
+  setMicSt('rec', 'recording', 'load');
+  const res = await fetch(`/record?sec=${sec}`).then(r => r.json()).catch(() => ({ ok: false }));
+  micBusy(false);
+  setMicSt('rec', res.ok ? 'record_done' : (res.error || 'record_error'), res.ok ? 'ok' : 'err');
+}
+async function replayMic() {
+  const res = await fetch('/record_replay').then(r => r.json()).catch(() => ({ ok: false }));
+  if (!res.ok) setMicSt('rec', res.error || 'record_error', 'err');
 }
 
 /* ── LCD ─────────────────────────────────────────────────────*/
@@ -569,7 +639,7 @@ async function sendLcdText() {
   const fg   = hexToRgb(document.getElementById('lcd-fg').value);
   const bg   = hexToRgb(document.getElementById('lcd-bg').value);
 
-  document.getElementById('lcd-status').textContent = t('lcd_sending');
+  setSt('lcd-status', 'lcd_sending', 'busy');
 
   const encodedText = encodeURIComponent(text.replace(/\\n/g, '\n'));
   const url =
@@ -582,26 +652,23 @@ async function sendLcdText() {
     sentCanvas.getContext('2d').drawImage(lcdCanvas, 0, 0);
     lcdDirty = false; devSetScreen('text');
   }
-  document.getElementById('lcd-status').textContent =
-    res.ok ? t('lcd_done') : `${t('error_prefix')}${t(res.error || '')}`;
+  if (res.ok) setSt('lcd-status', 'lcd_done', 'ok'); else setSt('lcd-status', res.error || 'net_fail', 'err');
 }
 
 async function clearLcd() {
   const bg = hexToRgb(document.getElementById('lcd-bg').value);
-  document.getElementById('lcd-status').textContent = t('lcd_clearing');
+  setSt('lcd-status', 'lcd_clearing', 'busy');
   const res = await fetch(`/oled_clear?bg_r=${bg.r}&bg_g=${bg.g}&bg_b=${bg.b}`).then(r => r.json()).catch(() => ({ ok: false, error: 'net_fail' }));   // 연결이 끊겨도 '보내는 중…' 에 멈추지 않게(261126)
   if (res.ok) { devClearBg = document.getElementById('lcd-bg').value; lcdDirty = false; devSetScreen('clear'); }
-  document.getElementById('lcd-status').textContent =
-    res.ok ? t('lcd_cleared') : `${t('error_prefix')}${t(res.error || '')}`;
+  if (res.ok) setSt('lcd-status', 'lcd_cleared', 'ok'); else setSt('lcd-status', res.error || 'net_fail', 'err');
   updateLcdPreview();
 }
 
 async function resetOled() {
-  document.getElementById('oled-reset-status').textContent = t('lcd_resetting');
+  setSt('oled-reset-status', 'lcd_resetting', 'busy');
   const res = await fetch('/oled_reset').then(r => r.json()).catch(() => ({ ok: false, error: 'net_fail' }));   // 연결이 끊겨도 '보내는 중…' 에 멈추지 않게(261126)
   if (res.ok) { lcdDirty = false; devSetScreen('ip'); }
-  document.getElementById('oled-reset-status').textContent =
-    res.ok ? t('lcd_reset_done') : `${t('error_prefix')}${t(res.error || '')}`;
+  if (res.ok) setSt('oled-reset-status', 'lcd_reset_done', 'ok'); else setSt('oled-reset-status', res.error || 'net_fail', 'err');
 }
 
 /* 브라우저 탭을 바꾸거나 태블릿 화면이 꺼져도 카메라를 끈다(261001). 돌아와서 다시 켜려면 [카메라 켜기] */
@@ -678,6 +745,7 @@ function syncConn() {
 document.addEventListener('DOMContentLoaded', () => {
   applyLang();
   markSwatch();
+  initMic();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (devScreen !== 'text') devDraw(); });
 });
 /* ── [화면] 좌표(261130) ─────────────────────────────────────────

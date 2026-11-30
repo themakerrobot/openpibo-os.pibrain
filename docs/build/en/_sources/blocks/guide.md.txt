@@ -27,11 +27,11 @@ Everything runs **inside piBrain**. Only the [Collect] category needs the intern
 | Category | Blocks |
 |---|---|
 | Start | 1 |
-| Audio | 3 |
+| Audio | 4 |
 | Collect | 4 |
 | Device | 7 |
 | Display | 11 |
-| Speech | 6 |
+| Speech | 7 |
 | Vision | 17 |
 | Recognition | 33 |
 | Utilities | 12 |
@@ -59,6 +59,10 @@ Enter music file name to play.
 <img src="img/audio_stop.png" alt="Stop audio" width="161" class="blk">
 
 Stop the audio currently playing.
+
+<img src="img/audio_record.png" alt="Record for ([5]) seconds and save to [Select folder ▾] ([audio]) . [mp3 ▾]" width="817" class="blk">
+
+Record for a set time and save as a file. On a board without a microphone this stops with an error.
 
 ### Collect
 
@@ -159,6 +163,10 @@ Show what was saved to the screen.
 Clear the screen.
 
 ### Speech
+
+<img src="img/speech_stt.png" alt="Listen for up to ([5]) seconds and convert to text" width="534" class="blk">
+
+Listen with the robot microphone and turn speech into text when you stop talking. Runs on the robot; Korean and English are detected automatically. The first call takes a few extra seconds to get ready. On a board without a microphone it gives empty text. *returns a value*
 
 <img src="img/speech_tts.png" alt="Save ([Hello]) with [Male 1 ▾] voice to [Select folder ▾] ([audio]) . [mp3 ▾]" width="884" class="blk">
 

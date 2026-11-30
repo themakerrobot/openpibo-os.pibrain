@@ -408,7 +408,7 @@ the <strong>openpibo</strong> Python package. The [Python code] button shows the
 <td><p>1</p></td>
 </tr>
 <tr class="row-odd"><td><p>Audio</p></td>
-<td><p>3</p></td>
+<td><p>4</p></td>
 </tr>
 <tr class="row-even"><td><p>Collect</p></td>
 <td><p>4</p></td>
@@ -420,7 +420,7 @@ the <strong>openpibo</strong> Python package. The [Python code] button shows the
 <td><p>11</p></td>
 </tr>
 <tr class="row-odd"><td><p>Speech</p></td>
-<td><p>6</p></td>
+<td><p>7</p></td>
 </tr>
 <tr class="row-even"><td><p>Vision</p></td>
 <td><p>17</p></td>
@@ -455,6 +455,9 @@ the <strong>openpibo</strong> Python package. The [Python code] button shows the
 <a class="blk reference internal image-reference" href="../_images/audio_stop.png"><img alt="Stop audio" class="blk" src="../_images/audio_stop.png" width="161" />
 </a>
 <p>Stop the audio currently playing.</p>
+<a class="blk reference internal image-reference" href="../_images/audio_record.png"><img alt="Record for ([5]) seconds and save to [Select folder ▾] ([audio]) . [mp3 ▾]" class="blk" src="../_images/audio_record.png" width="817" />
+</a>
+<p>Record for a set time and save as a file. On a board without a microphone this stops with an error.</p>
 </section>
 <section id="collect">
 <h3>Collect<a class="headerlink" href="#collect" title="Link to this heading">¶</a></h3>
@@ -537,6 +540,9 @@ the <strong>openpibo</strong> Python package. The [Python code] button shows the
 </section>
 <section id="speech">
 <h3>Speech<a class="headerlink" href="#speech" title="Link to this heading">¶</a></h3>
+<a class="blk reference internal image-reference" href="../_images/speech_stt.png"><img alt="Listen for up to ([5]) seconds and convert to text" class="blk" src="../_images/speech_stt.png" width="534" />
+</a>
+<p>Listen with the robot microphone and turn speech into text when you stop talking. Runs on the robot; Korean and English are detected automatically. The first call takes a few extra seconds to get ready. On a board without a microphone it gives empty text. <em>returns a value</em></p>
 <a class="blk reference internal image-reference" href="../_images/speech_tts.png"><img alt="Save ([Hello]) with [Male 1 ▾] voice to [Select folder ▾] ([audio]) . [mp3 ▾]" class="blk" src="../_images/speech_tts.png" width="884" />
 </a>
 <p>Make speech on the robot and save it to a file. Korean and English are detected automatically.</p>

@@ -88,7 +88,7 @@ Functions:
     """
     STT(Speech to Text)
 
-    파이보 마이크로 듣고, 말이 끝나면 글자로 바꿉니다. 기기 안에서 처리합니다
+    로봇 마이크로 듣고, 말이 끝나면 글자로 바꿉니다. 기기 안에서 처리합니다
     (:obj:`~openpibo.speech.SpeechToText`, 한국어·영어 자동 판별).
 
     ``timeout`` 은 최대로 기다리는 시간입니다. 말이 끝나면(약 0.8초 조용하면) 그 전에 멈춥니다.
@@ -349,7 +349,7 @@ Functions:
 
   def listen(self, timeout=5, filename=None, end_silence=0.8):
     """
-    파이보 마이크로 듣고, 말이 끝나면 글자로 바꿉니다.
+    로봇 마이크로 듣고, 말이 끝나면 글자로 바꿉니다. 마이크가 없는 보드에서는 빈 글자를 돌려줍니다.
 
     말이 끝나고 ``end_silence`` 초 동안 조용하면 멈춥니다. ``timeout`` 초가 지나면 말하는 중이어도 멈춥니다.
 

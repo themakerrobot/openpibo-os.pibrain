@@ -835,30 +835,29 @@ let toolbox = (lang) => {
             "kind": "block",
             "type": "audio_stop",
           },
-          // {
-          //   "kind": "block",
-          //   "type": "audio_record",
-          //   "disabled":"true",
-          //   "inputs":{
-          //     "filename":{
-          //       "shadow": {
-          //         "type": "text",
-          //         "fields": {
-          //           "TEXT": "audio"
-          //           // "TEXT": translations['audio_filename'][lang]
-          //         }
-          //       }
-          //     },
-          //     "timeout": {
-          //       "shadow": {
-          //         "type": "math_number",
-          //         "fields": {
-          //           "NUM": "5"
-          //         }
-          //       }
-          //     }
-          //   }
-          // }
+          {
+            "kind": "block",
+            "type": "audio_record",
+            "inputs":{
+              "filename":{
+                "shadow": {
+                  "type": "text",
+                  "fields": {
+                    "TEXT": "audio"
+                    // "TEXT": translations['audio_filename'][lang]
+                  }
+                }
+              },
+              "timeout": {
+                "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                    "NUM": "5"
+                  }
+                }
+              }
+            }
+          }
         ],
         "colour": color_type["audio"],
         "cssConfig": {
@@ -1447,21 +1446,21 @@ let toolbox = (lang) => {
         "kind": "category",
         "name": translations['speech'][lang],
         "contents": [
-          // speech_stt — 마이크가 없어 막아 둔다(260930). 생성기(customblock_callback.js)와 같이 풀 것
-          // {
-          //   "kind": "block",
-          //   "type": "speech_stt",
-          //   "inputs":{
-          //     "timeout": {
-          //       "shadow": {
-          //         "type": "math_number",
-          //         "fields": {
-          //           "NUM": "5"
-          //         }
-          //       }
-          //     }
-          //   }
-          // },
+          // speech_stt — 마이크가 있는 보드에서만 소리가 들어온다(261130). 없는 보드는 빈 글자
+          {
+            "kind": "block",
+            "type": "speech_stt",
+            "inputs":{
+              "timeout": {
+                "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                    "NUM": "5"
+                  }
+                }
+              }
+            }
+          },
           {
             "kind": "block",
             "type": "speech_tts",

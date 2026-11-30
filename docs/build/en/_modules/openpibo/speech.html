@@ -440,7 +440,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    STT(Speech to Text)</span>
 
-<span class="sd">    파이보 마이크로 듣고, 말이 끝나면 글자로 바꿉니다. 기기 안에서 처리합니다</span>
+<span class="sd">    로봇 마이크로 듣고, 말이 끝나면 글자로 바꿉니다. 기기 안에서 처리합니다</span>
 <span class="sd">    (:obj:`~openpibo.speech.SpeechToText`, 한국어·영어 자동 판별).</span>
 
 <span class="sd">    ``timeout`` 은 최대로 기다리는 시간입니다. 말이 끝나면(약 0.8초 조용하면) 그 전에 멈춥니다.</span>
@@ -719,7 +719,7 @@
 <a class="viewcode-back" href="../../libraries/speech.html#openpibo.speech.SpeechToText.listen">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">listen</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">filename</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">end_silence</span><span class="o">=</span><span class="mf">0.8</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    파이보 마이크로 듣고, 말이 끝나면 글자로 바꿉니다.</span>
+<span class="sd">    로봇 마이크로 듣고, 말이 끝나면 글자로 바꿉니다. 마이크가 없는 보드에서는 빈 글자를 돌려줍니다.</span>
 
 <span class="sd">    말이 끝나고 ``end_silence`` 초 동안 조용하면 멈춥니다. ``timeout`` 초가 지나면 말하는 중이어도 멈춥니다.</span>
 
