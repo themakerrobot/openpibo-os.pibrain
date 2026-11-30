@@ -352,7 +352,7 @@
           <section id="module-openpibo.speech">
 <span id="speech-voice-speech-recognition-chat"></span><h1>speech · Voice, speech recognition, chat<a class="headerlink" href="#module-openpibo.speech" title="Link to this heading">¶</a></h1>
 <p>Provides speech synthesis (TTS), speech recognition (STT) and on-device LLM conversation.</p>
-<p>piBrain does not have a microphone yet. STT (<code class="docutils literal notranslate"><span class="pre">Speech.stt</span></code> · <code class="docutils literal notranslate"><span class="pre">SpeechToText</span></code>) is included for when the same microphone as piBo (2-mic HAT, <code class="docutils literal notranslate"><span class="pre">arecord</span> <span class="pre">-D</span> <span class="pre">plug:dmic_sv</span></code>) is attached, and its blocks are disabled.</p>
+<p>piBrain boards with a microphone use STT (<code class="docutils literal notranslate"><span class="pre">Speech.stt</span></code> · <code class="docutils literal notranslate"><span class="pre">SpeechToText</span></code>) with the same device as piBo (<code class="docutils literal notranslate"><span class="pre">arecord</span> <span class="pre">-D</span> <span class="pre">plug:dmic_sv</span></code>). Boards without a microphone return an empty string. The blocks are still disabled.</p>
 <p>Class:
 <a class="reference internal" href="#openpibo.speech.Speech" title="openpibo.speech.Speech"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Speech</span></code></a>
 <a class="reference internal" href="#openpibo.speech.SpeechOnDevice" title="openpibo.speech.SpeechOnDevice"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpeechOnDevice</span></code></a>

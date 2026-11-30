@@ -222,6 +222,51 @@ $PY -c "from openpibo.speech import SpeechOnDevice; SpeechOnDevice(); print('tts
 **검수 서버가 살아 있는 채로 카드를 뜨지 말 것.** 탭을 닫으면 내려가지만,
 확실히 하려면 `pgrep -f test/test.py` 가 비어 있는지 본다.
 
+### 소리 카드 — 마이크까지 여는 overlay (261130, 이미지당 1회)
+
+마이크(I2S MEMS)가 있는 보드는 파이보와 같은 overlay 로 스피커와 마이크를 같이 연다. **마이크가 없는 보드에 넣어도 된다** — 스피커(MAX98357A)는 같은 I2S 로 그대로 나오고,
+녹음 장치는 보이지만 소리가 없다(무음·잡음). 이미지는 이 하나로 맞춘다. 실측(fc1a8f31): 스피커 정상, 녹음 장치 `card 0: sndrpigooglevoi`, 음성 인식 받아 적음.
+
+- 이 overlay 는 앰프 켜기 핀을 GPIO 출력으로 잡는다(GPIO16 으로 알고 있음 — overlay README 에 핀이 안 적혀 있어 **확인 필요**). PiBrain 은 앰프 켜기 핀이 없고 GPIO16 을 다른 데 쓰지 않는다(리포 코드 기준 — 회로도로 **확인 필요**)
+- 소리는 채널 2(오른쪽)에만, 큰 DC(평균 약 -0.3)가 섞여 있다. 그래서 증폭(`Boost`)은 40% — 50% 에서도 최대 0.94 까지 갔다. 녹음 처리는 `Audio.record`, 음성 인식은 `SpeechToText.listen` 이 맡는다
+- 옛 overlay(`max98357a`) 보드도 코드는 돈다 — `Audio.play` 는 두 카드 이름(`sndrpigooglevoi`·`MAX98357A`) 중 있는 것으로 음량을 맞추고, 녹음은 '마이크를 찾지 못했어요' 오류, 음성 인식은 빈 글자
+
+```bash
+T=$(date +%y%m%d%H%M)
+sudo cp /boot/firmware/config.txt /boot/firmware/config.txt.bak-$T
+sudo cp /etc/asound.conf /etc/asound.conf.bak-$T
+sudo sed -i 's/^dtoverlay=max98357a$/dtoverlay=googlevoicehat-soundcard/' /boot/firmware/config.txt
+grep -nE "googlevoicehat|max98357a" /boot/firmware/config.txt      # 주석 아닌 googlevoicehat 줄이 하나
+grep -q "pcm.dmic_sv" /etc/asound.conf || sudo tee -a /etc/asound.conf >/dev/null <<'EOF'
+
+# 마이크(I2S MEMS) — 파이보와 같은 이름. openpibo Audio.record·SpeechToText 가 plug:dmic_sv 를 연다
+pcm.dmic_hw {
+    type hw
+    card sndrpigooglevoi
+    channels 2
+    format S32_LE
+}
+pcm.dmic_sv {
+    type softvol
+    slave.pcm dmic_hw
+    control {
+        name "Boost Capture Volume"
+        card sndrpigooglevoi
+    }
+    min_dB -3.0
+    max_dB 30.0
+}
+EOF
+sudo sed -i 's/card 0$/card sndrpigooglevoi/' /etc/asound.conf   # 스피커 쪽도 번호(0) 대신 이름으로
+grep -n "card " /etc/asound.conf                                 # 모두 sndrpigooglevoi
+sudo reboot
+# 재부팅 뒤
+amixer -q -c sndrpigooglevoi sset Boost 40% && sudo alsactl store
+arecord -l                                   # card 0: sndrpigooglevoi
+```
+
+`asound.conf` 는 카드를 **이름**(`sndrpigooglevoi`)으로 가리킨다 — 번호는 내장 오디오(`dtparam=audio`)·HDMI 오디오·USB 소리 장치를 켜거나 꽂으면 밀릴 수 있다(사용자, 261130). 옛 이미지는 스피커 쪽이 `card 0` 이었다
+
 ### USB 메모리 자동 마운트 — `/etc/fstab` (261102, 이미지당 1회)
 
 리포에는 USB 를 붙이는 코드가 없다(`system/init` 맨 위 복구용 `/media/usb/update.zip` 검사는 이미 붙어 있다는 전제). 260624 이미지부터 자동으로 안 붙었다.

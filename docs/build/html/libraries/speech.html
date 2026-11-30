@@ -352,8 +352,8 @@
           <section id="module-openpibo.speech">
 <span id="speech"></span><h1>speech · 목소리·대화·음성 인식<a class="headerlink" href="#module-openpibo.speech" title="Link to this heading">¶</a></h1>
 <p>음성 합성(TTS)·음성 인식(STT)과 온디바이스 LLM 대화 기능을 제공합니다.</p>
-<p>piBrain 은 아직 마이크가 없다. STT(<code class="docutils literal notranslate"><span class="pre">Speech.stt</span></code> · <code class="docutils literal notranslate"><span class="pre">SpeechToText</span></code>)는 Pibo 와 같은 마이크
-(2-mic HAT, <code class="docutils literal notranslate"><span class="pre">arecord</span> <span class="pre">-D</span> <span class="pre">plug:dmic_sv</span></code>)를 달 때를 위해 넣어 둔 것이고, 블록은 막혀 있다.</p>
+<p>마이크가 있는 piBrain 보드는 Pibo 와 같은 장치(<code class="docutils literal notranslate"><span class="pre">arecord</span> <span class="pre">-D</span> <span class="pre">plug:dmic_sv</span></code>)로 STT(<code class="docutils literal notranslate"><span class="pre">Speech.stt</span></code> · <code class="docutils literal notranslate"><span class="pre">SpeechToText</span></code>)를 쓴다.
+마이크가 없는 보드에서는 빈 글자를 돌려준다. 블록은 아직 막혀 있다.</p>
 <p>Class:
 <a class="reference internal" href="#openpibo.speech.Speech" title="openpibo.speech.Speech"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Speech</span></code></a>
 <a class="reference internal" href="#openpibo.speech.SpeechOnDevice" title="openpibo.speech.SpeechOnDevice"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SpeechOnDevice</span></code></a>

@@ -390,13 +390,17 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="openpibo.audio.Audio.record">
 <span class="sig-name descname"><span class="pre">record</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/openpibo/audio.html#Audio.record"><span class="viewcode-link"><span class="pre">[소스]</span></span></a><a class="headerlink" href="#openpibo.audio.Audio.record" title="Link to this definition">¶</a></dt>
-<dd><p>소리 녹음 (파이보 마이크 해당)</p>
+<dd><p>마이크로 소리를 녹음합니다.</p>
+<p>소리가 있는 채널만 쓰고, 켜질 때 튀는 앞부분을 버리고(그만큼 더 녹음), 웅웅거림·쉿 소리를 걷어 낸 뒤 크기를 맞춰 저장합니다.</p>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>filename</strong> (<em>str</em>) – 녹음한 파일 저장 경로. 확장자(<code class="docutils literal notranslate"><span class="pre">wav</span></code> · <code class="docutils literal notranslate"><span class="pre">mp3</span></code>)로 형식이 정해집니다</p></li>
 <li><p><strong>timeout</strong> (<em>int</em>) – 녹음 시간(s). 0보다 큰 숫자</p></li>
 </ul>
+</dd>
+<dt class="field-even">예외 발생<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>RuntimeError</strong> – 마이크를 찾지 못했거나 파일을 만들지 못했을 때</p>
 </dd>
 </dl>
 </dd></dl>

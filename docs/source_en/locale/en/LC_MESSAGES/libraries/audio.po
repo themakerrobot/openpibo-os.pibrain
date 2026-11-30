@@ -55,12 +55,24 @@ msgstr "Adjusts the individual volume. (ratio, 0.0~3.0)"
 msgid "재생 중인 오디오 정지"
 msgstr "Stops the audio being played"
 
-msgid "소리 녹음 (파이보 마이크 해당)"
-msgstr "Records sound (piBo microphone)"
+msgid "마이크로 소리를 녹음합니다."
+msgstr "Records sound from the microphone."
+
+msgid "소리가 있는 채널만 쓰고, 켜질 때 튀는 앞부분을 버리고(그만큼 더 녹음), 웅웅거림·쉿 소리를 걷어 낸 뒤 크기를 맞춰 저장합니다."
+msgstr "It uses only the channel that has sound, drops the noisy start of the recording (it records that much longer), removes hum and hiss, and normalizes the level before saving."
 
 msgid "녹음한 파일 저장 경로. 확장자(``wav`` · ``mp3``)로 형식이 정해집니다"
 msgstr "Path to save the recorded file. The extension (``wav`` · ``mp3``) sets the format"
 
 msgid "녹음 시간(s). 0보다 큰 숫자"
 msgstr "Recording time (s). A number greater than 0"
+
+msgid "Raises"
+msgstr ""
+
+msgid "마이크를 찾지 못했거나 파일을 만들지 못했을 때"
+msgstr "If no microphone is found or the file cannot be saved"
+
+#~ msgid "소리 녹음 (파이보 마이크 해당)"
+#~ msgstr "Records sound (piBo microphone)"
 

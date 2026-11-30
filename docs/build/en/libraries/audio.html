@@ -390,13 +390,17 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="openpibo.audio.Audio.record">
 <span class="sig-name descname"><span class="pre">record</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/openpibo/audio.html#Audio.record"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#openpibo.audio.Audio.record" title="Link to this definition">¶</a></dt>
-<dd><p>Records sound (piBo microphone)</p>
+<dd><p>Records sound from the microphone.</p>
+<p>It uses only the channel that has sound, drops the noisy start of the recording (it records that much longer), removes hum and hiss, and normalizes the level before saving.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>filename</strong> (<em>str</em>) – Path to save the recorded file. The extension (<code class="docutils literal notranslate"><span class="pre">wav</span></code> · <code class="docutils literal notranslate"><span class="pre">mp3</span></code>) sets the format</p></li>
 <li><p><strong>timeout</strong> (<em>int</em>) – Recording time (s). A number greater than 0</p></li>
 </ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>RuntimeError</strong> – If no microphone is found or the file cannot be saved</p>
 </dd>
 </dl>
 </dd></dl>
