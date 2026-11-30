@@ -134,7 +134,7 @@ body.kids .kids-main { background-image: radial-gradient(var(--pb-grid, transpar
 .kids-seg__b.is-on { background: var(--v2-raise); color: var(--v2-ink); box-shadow: 0 1px 3px var(--v2-shadow), 0 0 0 2px var(--app-play); }
 .kids-seg__b.is-on i { color: var(--app-play); }
 .kids-btn--tint { background: var(--app-play-t); color: var(--app-play); }
-.kids-btn:disabled { opacity: .6; cursor: default; transform: none; }
+.kids-btn:disabled { opacity: .45; cursor: default; transform: none; }
 .kids-art__where { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 10px 14px; border-radius: 10px;
   border-left: 4px solid var(--app-play); background: var(--app-play-t); color: var(--v2-ink); font-size: 15px; font-weight: 700; word-break: keep-all; }
 .kids-art__where i { color: var(--app-play); }

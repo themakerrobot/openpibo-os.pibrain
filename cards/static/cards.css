@@ -372,7 +372,3 @@ body.kids[data-app="play"] .kids-head { --app: var(--app-play); --app-t: var(--a
 #v_home { justify-content: center; }
 #v_home > .kids-home { flex: 0 0 auto; margin-top: 14px; }   /* 머리말과 카드를 한 덩어리로 가운데에(261126) */
 @media (max-width: 900px) { #v_home { justify-content: flex-start; } }
-
-/* 다듬기(261130) — 오른쪽 아래 버튼 셋(저장·비우기·블록으로 보기)에 이름(태블릿·아이는 마우스를 올려 볼 수 없다) */
-.kids-actions__row .kids-round { width: 76px; height: 68px; flex-basis: 76px; flex-direction: column; gap: 5px; border-radius: 16px; font-size: 20px; }
-.kids-round__t { display: block; font-size: 12px; font-weight: 700; line-height: 1.15; word-break: keep-all; text-align: center; }

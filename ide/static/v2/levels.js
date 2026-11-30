@@ -57,7 +57,7 @@
       CAT_START: '시작 · 반복', CAT_IF: '만약', CAT_MOTION: '동작', CAT_LIGHT: '불빛', CAT_SOUND: '말 · 소리',
       CAT_SCREEN: '화면', CAT_SENSOR: '센서', CAT_AI: 'AI 눈', CAT_SCORE: '점수',
       M: { stop: '멈추기 (처음 자세)', greeting: '인사', wave3: '춤', clapping1: '박수', cheer1: '만세', yes_h: '끄덕', no_h: '도리도리', bow: '꾸벅',
-           welcome: '어서 와', happy1: '기뻐', excite1: '신나', sad3: '슬퍼', think1: '생각하기',
+           welcome: '어서 와', happy1: '기뻐', excite1: '신나', sad3: '슬퍼', think1: '음…',
            forward1: '앞으로', backward1: '뒤로', left: '왼쪽으로 돌기', right: '오른쪽으로 돌기' },
       S: { ding: '딩동', boing: '띠용', drum: '둥둥', tada: '짜잔', oops: '이런', happy: '신나는 소리', shutter: '찰칵' },
       N: { do: '도', re: '레', mi: '미', fa: '파', sol: '솔', la: '라', si: '시', do2: '높은 도' },

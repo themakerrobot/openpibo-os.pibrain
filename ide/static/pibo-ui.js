@@ -850,57 +850,16 @@
   });
   window.addEventListener('pageshow', function (e) { if (e.persisted && LS.app && !LS.out) leaseStart(); });   // 뒤로-앞으로 캐시에서 돌아옴
 
-  /* ── 숫자 칸 [−] 값 [+] · 막대 채움 (261130, 사용자 — 고급스러운 디자인 검토) ──
-     숫자 칸: data-pb-step 이 붙은 input[type=number] 만 감싼다(모터 점 숫자 등은 그대로). 브라우저 위아래 화살표는 CSS 로 숨긴다.
-     누르면 step 만큼(없으면 1) 올리고 min~max 로 자른 뒤 input·change 를 보낸다 — 앱의 원래 처리가 그대로 돈다.
-     막대: 채운 쪽을 주 색으로 그리려고 --pb-fill(%) 을 단다. 코드가 값을 바꿔도 따라가게 0.4초마다 한 번 본다 */
-  function stepNum(inp, dir) {
-    if (inp.disabled) return;
-    var st = parseFloat(inp.getAttribute('data-pb-step')) || parseFloat(inp.step) || 1, v = parseFloat(inp.value);
-    if (isNaN(v)) v = parseFloat(inp.min) || 0;
-    v = Math.round((v + dir * st) / st) * st;
-    if (inp.min !== '' && v < parseFloat(inp.min)) v = parseFloat(inp.min);
-    if (inp.max !== '' && v > parseFloat(inp.max)) v = parseFloat(inp.max);
-    inp.value = String(+v.toFixed(3));
-    inp.dispatchEvent(new Event('input', { bubbles: true }));
-    inp.dispatchEvent(new Event('change', { bubbles: true }));
-  }
-  function initSteppers(root) {
-    Array.prototype.forEach.call((root || document).querySelectorAll('input[type=number][data-pb-step]'), function (inp) {
-      if (inp.parentNode && inp.parentNode.classList && inp.parentNode.classList.contains('pb-step')) return;
-      var w = document.createElement('span'); w.className = 'pb-step';
-      inp.parentNode.insertBefore(w, inp);
-      var mk = function (dir, txt) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'pb-step__b'; b.tabIndex = -1;
-        b.textContent = txt; b.setAttribute('aria-hidden', 'true');
-        b.addEventListener('click', function () { stepNum(inp, dir); });
-        return b;
-      };
-      w.appendChild(mk(-1, '\u2212')); w.appendChild(inp); w.appendChild(mk(1, '+'));
-    });
-  }
-  function paintRange(r) {
-    var mn = parseFloat(r.min) || 0, mx = r.max === '' ? 100 : parseFloat(r.max), v = parseFloat(r.value);
-    var f = mx > mn ? Math.max(0, Math.min(100, (v - mn) / (mx - mn) * 100)) : 0;
-    var s = f.toFixed(1) + '%';
-    if (r.style.getPropertyValue('--pb-fill') !== s) r.style.setProperty('--pb-fill', s);
-  }
-  function initRanges() {
-    var all = function () { Array.prototype.forEach.call(document.querySelectorAll('input[type=range]'), paintRange); };
-    document.addEventListener('input', function (e) { if (e.target && e.target.type === 'range') paintRange(e.target); }, true);
-    all(); setInterval(all, 400);
-  }
-
   window.PiboUI = {
     toast: toast, banner: banner, hideBanner: hideBanner, watchSocket: watchSocket,
     tabPrefix: tabPrefix, goHome: goHome, restartSelf: restartSelf, restartInPlace: restartInPlace, enterService: enterService,
     busy: busy, text: tr, lang: curLang,
     getTheme: getTheme, setTheme: setTheme, getStyle: getStyle, setStyle: setStyle, ui: UI, countTo: countTo,
-    fullscreen: fsToggle, screenReset: screenReset, initSteppers: initSteppers, leaseAsk: leaseAsk, onKicked: onKicked,
+    fullscreen: fsToggle, screenReset: screenReset, leaseAsk: leaseAsk, onKicked: onKicked,
     leaseOwn: function () { return LS.own; }   // 이 화면이 사용권을 쥐었나(묻는 창이 떠 있는 동안은 false)
   };
 
-  function initAll() { leaseStart(); initShell(); addThemeButton(); syncThemeButtons(); initFullscreen(); watchTitle(); markAlerts(); initBrand(); initHomeButton(); addHelpButton(); initNames(); initSteppers(); initRanges(); }
+  function initAll() { leaseStart(); initShell(); addThemeButton(); syncThemeButtons(); initFullscreen(); watchTitle(); markAlerts(); initBrand(); initHomeButton(); addHelpButton(); initNames(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
   else initAll();
 })();

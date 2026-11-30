@@ -49,7 +49,7 @@
       {"id": "happy2",      "icon": "fa-face-laugh-beam",      "ko": "기뻐",       "en": "Happy"},
       {"id": "excite1",     "icon": "fa-bolt",                 "ko": "신나",       "en": "Excited"},
       {"id": "sad3",        "icon": "fa-face-sad-tear",        "ko": "슬퍼",       "en": "Sad"},
-      {"id": "think1",      "icon": "fa-face-grin-beam-sweat", "ko": "생각하기",    "en": "Think"},
+      {"id": "think1",      "icon": "fa-face-grin-beam-sweat", "ko": "음…",        "en": "Think"},
       {"id": "hey1",        "icon": "fa-bullhorn",             "ko": "이봐",       "en": "Hey"},
       {"id": "boring1",     "icon": "fa-face-rolling-eyes",    "ko": "심심해",     "en": "Bored"},
       {"id": "head_h",      "icon": "fa-arrows-left-right",    "ko": "고개 돌리기", "en": "Head turn"},
