@@ -14,7 +14,6 @@ import urllib
 
 import RPi.GPIO as GPIO
 from rpi_ws281x import PixelStrip, Color
-from .modules import robot_view   # IDE [로봇 보기] 가 불빛 색을 본다(261130)
 
 
 def _field(raw, idx=None):
@@ -294,10 +293,8 @@ Functions:
     #  return False
 
     if self.api_mode == True: # RESTAPI 모드
-      robot_view.mcu(raw)
       return requests.get(f"http://0.0.0.0:{self.port}/device/{urllib.parse.quote(raw)}").json()
 
-    robot_view.mcu(raw)
     self.lock.acquire()
     self.dev.write(raw.encode('utf-8'))
 
@@ -549,7 +546,6 @@ Functions:
 
     self.strip.setPixelColor(0, Color(color[0], color[1], color[2]))
     self.strip.show()
-    robot_view.led([color])
  
   def led_on_s(self, colors):
     """
@@ -559,7 +555,6 @@ Functions:
     """
     self.strip.setPixelColor(0, Color(int(colors[1:3],16), int(colors[3:5],16), int(colors[5:7],16)))
     self.strip.show()
-    robot_view.led([[int(colors[1:3],16), int(colors[3:5],16), int(colors[5:7],16)]])
   
   def led_off(self): 
     """
@@ -569,4 +564,3 @@ Functions:
     
     self.strip.setPixelColor(0, Color(0,0,0))
     self.strip.show()
-    robot_view.led([[0,0,0]])
