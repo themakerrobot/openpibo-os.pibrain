@@ -214,34 +214,25 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .dev { position: relative; width: min(100%, calc((100vh - var(--header-h) - 90px) * 1.3077)); }
 .dev-svg { display: block; width: 100%; height: auto; }
 .dev-screen { position: absolute; left: 23.529%; top: 16.154%; width: 35.294%; height: 61.538%; background: #000; border-radius: 2px; }
-/* '미리보기' 표시는 화면 위 테두리에 걸쳐(글자를 가리지 않게) */
-.dev-badge { position: absolute; left: 41.176%; top: calc(16.154% - 30px); transform: translateX(-50%); padding: 2px 10px; white-space: nowrap; border-radius: var(--r-pill);
+/* '미리보기' 표시는 화면 아래 바깥에(위 바깥은 X 눈금 자리, 261130) */
+.dev-badge { position: absolute; left: 41.176%; top: calc(79.231% + 4px); transform: translateX(-50%); padding: 2px 10px; white-space: nowrap; border-radius: var(--r-pill);
   background: var(--v2-accent); color: #fff; font-size: var(--fs-xs); font-weight: var(--fw-b); line-height: 1.5; pointer-events: none; }
 .dev-badge[hidden] { display: none; }
-/* [화면] 좌표 눈금(261130) — 그림 속 화면 안쪽 위 가장자리가 X(가로), 왼쪽 가장자리가 Y(세로). 자리는 .dev-screen 과 같다 */
-.dev-axis { position: absolute; left: 23.529%; top: 16.154%; width: 35.294%; height: 61.538%; pointer-events: none; overflow: hidden; font-variant-numeric: tabular-nums; }
+/* [화면] 좌표 눈금(261130) — 그림 속 화면 **바깥**(파란 몸체 위)에: 위 줄이 X(가로), 왼쪽 줄이 Y(세로). 화면 안 글자는 가리지 않는다.
+   .dev-axis 는 .dev 전체를 덮고(누르기는 통과), 자리는 viewBox 680×520 의 % — 화면 160,84 / 240×320, 검은 테두리 152,76 */
+.dev-axis { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; font-variant-numeric: tabular-nums; }
 .dev-axis[hidden] { display: none; }
-.dev-ruler { position: absolute; background: rgba(255,255,255,.14); }
-.dev-ruler--x { left: 0; right: 0; top: 0; height: 18px; border-bottom: 1px solid rgba(255,255,255,.45); }
-.dev-ruler--y { top: 0; bottom: 0; left: 0; width: 26px; border-right: 1px solid rgba(255,255,255,.45); }
-.dev-ax { position: absolute; color: #fff; font-size: 11px; font-weight: var(--fw-b); line-height: 18px; white-space: nowrap; }
-.dev-ax--x { top: 0; transform: translateX(-50%); }
-.dev-ax--x::after { content: ""; position: absolute; left: 50%; top: 17px; width: 1px; height: 5px; background: rgba(255,255,255,.7); }
-.dev-ax--y { left: 3px; transform: translateY(-50%); }
-.dev-ax--y::after { content: ""; position: absolute; left: 23px; top: 50%; width: 5px; height: 1px; background: rgba(255,255,255,.7); }
-.dev-ax--o { left: 4px; top: 0; }
-.dev-ax--xend { right: 4px; top: 0; }
-.dev-ax--yend { left: 3px; bottom: 0; }
-/* 그림이 작을 때(화면 폭 1199px 이하)는 60·180 / 80·240 글자를 빼고 눈금 선만 남긴다 */
-@media (max-width: 1199px) { .dev-ax--minor { color: transparent; } }
-.dev-cross { position: absolute; background: rgba(255,214,0,.85); display: none; }
-.dev-cross--h { left: 0; right: 0; height: 1px; }
-.dev-cross--v { top: 0; bottom: 0; width: 1px; }
-.dev-axis.is-on .dev-cross { display: block; }
-.dev-pos { position: absolute; z-index: 1; padding: 0 6px; border-radius: 4px; background: #ffd600; color: #1a1e29; font-size: 11px; font-weight: var(--fw-b); line-height: 18px; white-space: nowrap; }
-.dev-pos--x { top: 0; transform: translateX(-50%); }
-.dev-pos--y { left: 0; transform: translateY(-50%); }
+.dev-ax, .dev-pos { position: absolute; padding: 0 5px; border-radius: 4px; font-size: 11px; font-weight: var(--fw-b); line-height: 17px; white-space: nowrap; }
+.dev-ax { background: rgba(20,23,28,.78); color: #fff; }
+.dev-ax--x, .dev-pos--x { top: calc(14.615% - 22px); transform: translateX(-50%); }
+.dev-ax--y, .dev-pos--y { right: calc(100% - 22.353% + 5px); transform: translateY(-50%); }
+.dev-ax-name { position: absolute; color: #fff; font-size: 12px; font-weight: var(--fw-b); text-shadow: 0 1px 2px rgba(0,0,0,.5); white-space: nowrap; }
+.dev-ax-name--x { top: calc(14.615% - 22px); margin-left: 16px; line-height: 17px; }
+.dev-ax-name--y { right: calc(100% - 22.353% + 5px); margin-top: 12px; }
+.dev-pos { z-index: 1; background: #ffd600; color: #1a1e29; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
 .dev-pos[hidden] { display: none; }
+/* 그림이 작을 때(화면 폭 1199px 이하)는 60·180 / 80·240 을 뺀다 */
+@media (max-width: 1199px) { .dev-ax--minor { display: none; } }
 .dev-screen.is-pick { cursor: crosshair; }
 /* 말풍선: 그림 오른쪽 위, 꼬리는 왼쪽 아래(기기 쪽). 글자는 두 줄까지 */
 .dev-say { position: absolute; right: 1%; top: -3%; max-width: 46%; display: flex; align-items: center; gap: 10px;

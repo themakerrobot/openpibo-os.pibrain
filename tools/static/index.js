@@ -681,28 +681,25 @@ document.addEventListener('DOMContentLoaded', () => {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (devScreen !== 'text') devDraw(); });
 });
 /* ── [화면] 좌표(261130) ─────────────────────────────────────────
-   그림 속 화면 위에서 마우스를 움직이면 십자선과 위 눈금에 X·왼쪽 눈금에 Y(화면 240x320 기준), 누르면 그 자리를 [X 위치]·[Y 위치] 칸에 넣는다 */
+   그림 속 화면 위에서 마우스를 움직이면 바깥 위 눈금 줄에 X, 왼쪽 눈금 줄에 Y(화면 240x320 기준). 화면 안에는 아무것도 그리지 않는다.
+   누르면 그 자리를 [X 위치]·[Y 위치] 칸에 넣는다 */
 (function () {
   const cv = document.getElementById('dev-screen'), ax = document.getElementById('dev-axis');
   if (!cv || !ax) return;
-  const px = document.getElementById('dev-pos-x'), py = document.getElementById('dev-pos-y'), ch = document.getElementById('dev-cross-h'), cvv = document.getElementById('dev-cross-v');
+  const px = document.getElementById('dev-pos-x'), py = document.getElementById('dev-pos-y');
   const at = (e) => {
     const r = cv.getBoundingClientRect();
     const fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), fy = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-    return { fx, fy, x: Math.min(239, Math.round(fx * 240)), y: Math.min(319, Math.round(fy * 320)) };
+    return { r, fx, fy, x: Math.min(239, Math.round(fx * 240)), y: Math.min(319, Math.round(fy * 320)) };
   };
   cv.addEventListener('pointermove', (e) => {
     if (curTab !== 'lcd') return;
-    const p = at(e);
-    ax.classList.add('is-on');
-    ch.style.top = (p.fy * 100) + '%'; cvv.style.left = (p.fx * 100) + '%';
-    // 위 눈금에 X, 왼쪽 눈금에 Y — 가장자리에서는 칸 안에 들어오게
+    const p = at(e), a = ax.getBoundingClientRect();
     px.textContent = 'X ' + p.x; py.textContent = 'Y ' + p.y; px.hidden = py.hidden = false;
-    const r = ax.getBoundingClientRect(), hw = px.offsetWidth / 2, hh = py.offsetHeight / 2;
-    px.style.left = Math.min(r.width - hw, Math.max(hw, p.fx * r.width)) + 'px';
-    py.style.top = Math.min(r.height - hh, Math.max(hh, p.fy * r.height)) + 'px';
+    px.style.left = (p.r.left - a.left + p.fx * p.r.width) + 'px';
+    py.style.top = (p.r.top - a.top + p.fy * p.r.height) + 'px';
   });
-  cv.addEventListener('pointerleave', () => { ax.classList.remove('is-on'); px.hidden = py.hidden = true; });
+  cv.addEventListener('pointerleave', () => { px.hidden = py.hidden = true; });
   cv.addEventListener('click', (e) => {
     if (curTab !== 'lcd') return;
     const p = at(e);
