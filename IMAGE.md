@@ -195,7 +195,7 @@ sudo rm -rf /home/pi/.pyenv.old                                  # 잘 되면 �
 '파이썬 패키지 · 모델 폴더'). PiBrain 코드가 읽는 경로는 Pibo 의 부분집합이라 그대로 맞는다:
 `tts/assets/{onnx,voice_styles}` · `object/ed-s-320.onnx` · `hand/*.task` · `face/{detection,age-gender,emotion,landmark,reid}`(261104 — 얼굴 찾기 0005·얼굴 구분 0095, `sudo bash system/fetch_models.sh` 로 넣는다(파이보와 같은 파일, 이미지 작업) **코드보다 먼저 넣을 것**) · `mask/mask.onnx`(261104 — 마스크 판별, HF `leeyunjai/edge-lab` 의 `mask/mask.onnx`).
 
-- `stt/`(약 230MB)는 마이크를 달면 쓴다(STT 소스는 이미 들어 있다, 블록만 막힘). **지우지 말고 그대로 둔다**
+- `stt/`(약 230MB)는 마이크가 있는 보드에서 쓴다(도구 [듣기]·음성 인식 블록, 261130). **지우지 말고 그대로 둔다**
 - `object/` 에는 `ed-s-320.onnx` 하나만 있어야 한다(261026 에 예전 사물 인식 가중치·고지 파일을 지웠다)
 - `llm/` 은 `general.gguf`·`themaker-ko.gguf`·`themaker-en.gguf`(**실제 파일**, 261106 — 판 이름은 `VERSION` 의 `llm/<이름>.gguf = …` 줄)를 템플릿 유닛 `llama-server@<이름>` 이 읽는다. 예전 `llm-model.gguf`·`llama-server.service` 는 261029 에 지웠다
 - **모델 고르기용 템플릿 유닛(261029)** `/etc/systemd/system/llama-server@.service` 와 모델 파일(`general.gguf`·`themaker-ko.gguf`·`themaker-en.gguf`, 실제 파일)은
@@ -439,5 +439,5 @@ dmesg | grep -iE "error|fail" | tail
 `/dev/ttyGS0` 는 USB gadget serial 이다 (`system/uart_ctrl.py` 가 1000000 baud 로 연다).
 `openpibo/usb_uart.py` 의 기본값 `/dev/ttyUSB0` 은 사용자가 USB 장치를 붙였을 때 쓰는 별개 경로다.
 
-LCD·LED·버튼·카메라는 파일 존재만으로는 알 수 없다(PiBrain 은 마이크가 없다).
+LCD·LED·버튼·카메라는 파일 존재만으로는 알 수 없다(마이크는 보드에 따라 — '소리 카드' 절).
 **1번 항목의 H/W 검수를 통과했는지로 판단한다.**

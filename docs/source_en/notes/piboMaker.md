@@ -71,7 +71,8 @@ The piBrain picture on the left follows along: a pressed button lights up, the w
   **Face ID** recognizes faces you have named and [Registered] (programs can use them too, with the `Load the face dictionary from code facedb` block).
   [Show on monitor] shows the current view in the browser too.
   If a USB camera is plugged in, switch between the **piBrain camera and USB cameras** in the picker next to [Show on monitor] (any USB camera that supports V4L2)
-- **Speech**: pick one of ten voices (Male 1–5, Female 1–5) or the robot voice (espeak) and press [Speak] to let piBrain say your text. Korean and English are detected automatically
+- **Speech**: pick one of ten voices (Male 1–5, Female 1–5) or the robot voice (espeak) and press [Speak] to let piBrain say your text. Korean and English are detected automatically.
+  Boards with a microphone also show a **Listen** card: press [Try speaking] and talk to get your words as text ([Use as text to speak] puts them in the box above to speak them), and [Record] records for the seconds you set and plays it back. Boards without a microphone show a single line saying so
 
 ![Tools: Screen](images/tools_lcd.png)
 

@@ -15,7 +15,7 @@
   <link rel="shortcut icon" href="/static/icon.png?ver=261124v1" type="image/png"/>
   <link rel="stylesheet" href="/static/all.min.css"/>
   <link rel="stylesheet" href="/static/pibo-ui.css?ver=261129v1"/>
-  <link rel="stylesheet" href="/static/index.css?ver=261130v5"/>
+  <link rel="stylesheet" href="/static/index.css?ver=261130v7"/>
   <title data-key="title">도구</title>
   <script>/* 화면 밝기를 첫 페인트 전에 (쿠키 pibo_theme, 기본 soft) */
     (function () { try { var m = document.cookie.match(/(?:^|;\s*)pibo_theme=(light|soft|dark)/);
@@ -225,20 +225,38 @@
     </div>
   </div>
   <div class="card">
-    <label class="card-title" for="tts-text" data-key="tts_label">말할 글자</label>
+    <div class="title-row"><label class="card-title" for="tts-text" data-key="tts_label">말할 글자</label><span class="st-inline" id="tts-status" role="status"></span></div>
     <textarea id="tts-text" data-key="tts_ph" placeholder="말할 글자를 적어 보세요"></textarea>
     <div class="btn-row">
       <button class="btn btn-primary btn-grow" id="tts-btn" onclick="speakTTS()"><i class="fa-solid fa-play"></i><span data-key="speak_btn">말하기</span></button>
       <button class="btn" onclick="stopTTS()"><i class="fa-solid fa-stop"></i><span data-key="stop_tts_btn">정지</span></button>
     </div>
-    <div class="result-box" id="tts-status" data-key="waiting">대기 중…</div>
+  </div>
+  <!-- 듣기(261130): 마이크가 있는 보드에서만 보인다(/mic_info). 없으면 아래 한 줄 -->
+  <div class="card" id="listen-card" hidden>
+    <h2 class="card-title" data-key="listen_title">듣기</h2>
+    <div class="title-row"><div class="form-label" data-key="stt_title">받아쓰기</div><span class="st-inline" id="stt-status" role="status"></span></div>
+    <div class="btn-row">
+      <button class="btn btn-primary btn-grow" id="stt-btn" onclick="listenSTT()"><i class="fa-solid fa-ear-listen"></i><span data-key="stt_listen">말해 보기</span></button>
+      <button class="btn" id="stt-to-tts" onclick="sttToTts()" disabled><i class="fa-solid fa-arrow-up"></i><span data-key="stt_to_tts">말할 글자로 넣기</span></button>
+    </div>
+    <div class="result-box" id="stt-result" data-empty><span data-key="stt_result_ph">[말해 보기]를 누르고 말하면 여기에 글자로 나와요.</span></div>
+    <div class="title-row"><div class="form-label" data-key="record">녹음</div><span class="st-inline" id="rec-status" role="status"></span></div>
+    <div class="btn-row">
+      <label class="rec-sec"><input type="number" id="rec-sec" value="5" min="1" max="30" inputmode="numeric" aria-label="녹음 시간(초)"><span data-key="second">초</span></label>
+      <button class="btn btn-tint btn-grow" id="rec-btn" onclick="recordMic()"><i class="fa-solid fa-microphone"></i><span data-key="record">녹음</span></button>
+      <button class="btn" id="rec-replay" onclick="replayMic()"><i class="fa-solid fa-repeat"></i><span data-key="replay">다시 듣기</span></button>
+    </div>
+  </div>
+  <div class="card listen-none" id="listen-none" hidden>
+    <i class="fa-solid fa-microphone-slash" aria-hidden="true"></i><span data-key="mic_none">이 보드에는 마이크가 없어요. 듣기·녹음은 마이크가 있는 보드에서 돼요.</span>
   </div>
 </section>
 
 <!-- ── LCD ──────────────────────────────────────────────────── -->
 <section class="tab" id="tab-lcd">
   <div class="card">
-    <h2 class="card-title" data-key="lcd_text_title">글자 출력</h2>
+    <div class="title-row"><h2 class="card-title" data-key="lcd_text_title">글자 출력</h2><span class="st-inline" id="lcd-status" role="status"></span></div>
     <label class="form-label" for="lcd-text" data-key="lcd_text_label">출력할 글자 (Enter로 줄바꿈)</label>
     <textarea id="lcd-text" data-key="lcd_ph" placeholder="화면에 보일 글자를 적어 보세요" oninput="updateLcdPreview()"></textarea>
 
@@ -254,16 +272,14 @@
       <button class="btn btn-primary btn-grow" onclick="sendLcdText()"><i class="fa-solid fa-paper-plane"></i><span data-key="lcd_send_btn">화면에 보내기</span></button>
       <button class="btn" onclick="clearLcd()"><i class="fa-solid fa-eraser"></i><span data-key="lcd_clear_btn">화면 지우기</span></button>
     </div>
-    <div class="result-box" id="lcd-status" data-key="waiting">대기 중…</div>
   </div>
 
   <div class="card">
-    <h2 class="card-title" data-key="system_title">시스템</h2>
+    <div class="title-row"><h2 class="card-title" data-key="system_title">시스템</h2><span class="st-inline" id="oled-reset-status" role="status"></span></div>
     <p class="card-desc" data-key="lcd_reset_desc" data-html>
       로봇 화면을 IP 주소가 보이는 처음 화면으로 되돌려요.<br>카메라가 꺼져 있을 때만 돼요.
     </p>
     <button class="btn" onclick="resetOled()"><i class="fa-solid fa-rotate"></i><span data-key="lcd_reset_btn">로봇 화면 처음으로</span></button>
-    <div class="result-box" id="oled-reset-status" data-key="waiting">대기 중…</div>
   </div>
 </section>
 
@@ -280,9 +296,9 @@
     </div>
   </div>
 </div>
-<script src="/static/ko2en.js?ver=261130v3"></script>
-<script src="/static/pibo-ui.js?ver=261129v1"></script>
-<script src="/static/index.js?ver=261130v5"></script>
+<script src="/static/ko2en.js?ver=261130v7"></script>
+<script src="/static/pibo-ui.js?ver=261130v7"></script>
+<script src="/static/index.js?ver=261130v7"></script>
 <script>/* 언어 select 를 지금 언어에 맞춘다(바꾸는 건 toggleLang → applyLang) */
   (function () { var sel = document.getElementById('lang_sel'); if (!sel) return;
     var sync = function () { sel.value = lang; }; sync();

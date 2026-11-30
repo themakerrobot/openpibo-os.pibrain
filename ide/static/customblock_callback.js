@@ -57,6 +57,17 @@ Blockly.Python.forBlock['audio_stop'] = function(block) {
 
   return 'audio.stop()\n'
 }
+// 녹음(261130): 마이크가 있는 보드에서 — 없으면 Audio.record 가 '마이크를 찾지 못했어요' 오류
+Blockly.Python.forBlock['audio_record'] = function(block) {
+  Blockly.Python.definitions_['from_audio_import_Audio'] = 'from openpibo.audio import Audio';
+  Blockly.Python.definitions_['assign_audio'] = 'audio = Audio()';
+
+  const dir = block.getFieldValue("dir");
+  const filename = Blockly.Python.valueToCode(block, 'filename', Blockly.Python.ORDER_ATOMIC);
+  const extension = block.getFieldValue("extension");
+  const timeout = Blockly.Python.valueToCode(block, 'timeout', Blockly.Python.ORDER_ATOMIC);
+  return `audio.record('${dir}'+${filename}+'${extension}', ${timeout}, False)\n`;
+}
 
 // collect
 Blockly.Python.forBlock['wikipedia_search'] = function(block) {
@@ -241,7 +252,14 @@ Blockly.Python.forBlock['oled_clear'] = function(block) {
 }
 
 // speech
-// speech_stt — 마이크가 없어 막아 둔다(260930). 마이크를 달면 주석을 걷어내고 툴박스도 같이 풀 것
+// speech_stt(261130): 마이크가 있는 보드에서 — 없으면 빈 글자
+Blockly.Python.forBlock['speech_stt'] = function(block) {
+  Blockly.Python.definitions_['from_speech_import_Speech'] = 'from openpibo.speech import Speech';
+  Blockly.Python.definitions_['assign_speech'] = 'speech = Speech()';
+
+  const timeout = Blockly.Python.valueToCode(block, 'timeout', Blockly.Python.ORDER_ATOMIC);
+  return [`speech.stt(timeout=${timeout}, verbose=False)`, Blockly.Python.ORDER_ATOMIC];
+}
 // 말하기 블록(261102): 목소리가 espeak 면 Speech.tts(espeak), 아니면 SpeechOnDevice.
 // 예전 speech_otts*·speech_etts* 는 불러올 때 이 두 블록으로 바뀐다(이 파일 끝)
 function ttsDefs(voice, play) {

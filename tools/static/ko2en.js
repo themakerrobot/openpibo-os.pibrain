@@ -114,7 +114,6 @@ const T = {
   voice_espeak: { ko: "기계 목소리 (espeak)", en: "Robot voice (espeak)" },
 
   /* ── Common ──────────────────────────────────────────────── */
-  waiting:           { ko: "대기 중…", en: "Waiting…" },
   error_prefix:      { ko: "오류: ",               en: "Error: " },
 
   /* ── 261028 — 말투·용어 정리 때 더한 키 ─────────────────────── */
@@ -185,6 +184,28 @@ const T = {
   cam_on_fail:        { ko: (e) => { const m = String(e).match(/^(.*[가-힣].*?) \/ ([^가-힣]+)$/); return `카메라를 켜지 못했어요. (${m ? m[1] : e})`; },
                         en: (e) => { const m = String(e).match(/^(.*[가-힣].*?) \/ ([^가-힣]+)$/); return `Could not turn on the camera. (${m ? m[2] : e})`; } },
   net_fail:          { ko: "로봇과 연결이 안 돼요.", en: "Cannot reach the robot." },   // 261126
+  // 듣기·녹음(261130) — 마이크가 있는 보드만. 문구는 파이보 도구와 같게
+  listen_title:      { ko: "듣기", en: "Listen" },
+  stt_title:         { ko: "받아쓰기", en: "Speech to text" },
+  stt_listen:        { ko: "말해 보기", en: "Try speaking" },
+  stt_loading:       { ko: "음성 인식 준비 중… (처음 한 번 몇 초 걸려요)", en: "Loading speech recognition… (a few seconds the first time)" },
+  stt_listening:     { ko: "듣는 중… 말해 보세요.", en: "Listening… say something." },
+  stt_done:          { ko: "다 들었어요.", en: "Done." },
+  stt_none:          { ko: "들은 말이 없어요. 조금 더 크게 말해 보세요.", en: "I didn't hear anything. Try speaking a little louder." },
+  stt_error:         { ko: "음성 인식을 하지 못했어요.", en: "Could not recognize speech." },
+  stt_result_ph:     { ko: "[말해 보기]를 누르고 말하면 여기에 글자로 나와요.", en: "Press [Try speaking] and talk. Your words show up here." },
+  stt_to_tts:        { ko: "말할 글자로 넣기", en: "Use as text to speak" },
+  record:            { ko: "녹음", en: "Record" },
+  second:            { ko: "초", en: "s" },
+  rec_sec_aria:      { ko: "녹음 시간(초)", en: "Recording time (s)" },
+  replay:            { ko: "다시 듣기", en: "Play again" },
+  recording:         { ko: "녹음 중…", en: "Recording…" },
+  record_done:       { ko: "녹음했어요. 로봇이 들려줘요.", en: "Recorded. The robot plays it back." },
+  record_error:      { ko: "녹음하지 못했어요. 마이크를 확인해 주세요.", en: "Could not record. Check the microphone." },
+  record_none:       { ko: "아직 녹음한 소리가 없어요.", en: "Nothing recorded yet." },
+  audio_input_error: { ko: "녹음 시간은 1~30초로 적어 주세요.", en: "Enter a recording time from 1 to 30 s." },
+  mic_busy:          { ko: "마이크를 쓰는 중이에요. 끝난 뒤에 다시 눌러 주세요.", en: "The microphone is busy. Try again when it finishes." },
+  mic_none:          { ko: "이 보드에는 마이크가 없어요. 듣기·녹음은 마이크가 있는 보드에서 돼요.", en: "This board has no microphone. Listening and recording work on boards with a microphone." },
 };
 
 /**

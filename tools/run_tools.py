@@ -681,6 +681,87 @@ async def tts_stop():
     except Exception as e:
         return JSONResponse({"ok": False, "error": str(e)})
 
+# ── 마이크: 듣기·녹음 (261130) ─────────────────────────────────
+# 마이크(I2S MEMS)가 있는 보드만 [듣기] 카드를 보인다. 녹음 장치는 overlay(googlevoicehat-soundcard)가 만드는
+# 소리 카드 sndrpigooglevoi + asound.conf 의 dmic_sv 로 안다(IMAGE.md '소리 카드'). 옛 overlay(max98357a) 보드는 둘 다 없다.
+# 새 overlay 를 넣은 마이크 없는 보드는 장치가 보이지만 소리가 안 들어온다 — 그때는 듣기가 '들은 말이 없어요' 로 끝난다
+MIC_FILE = '/home/pi/myaudio/mic.wav'
+stt_obj = None
+stt_load_lock = threading.Lock()
+mic_lock = asyncio.Lock()
+
+def has_mic():
+    try:
+        with open('/proc/asound/cards') as f:
+            if 'sndrpigooglevoi' not in f.read():
+                return False
+        with open('/etc/asound.conf') as f:
+            return 'dmic_sv' in f.read()
+    except OSError:
+        return False
+
+def stt_warm():
+    global stt_obj
+    with stt_load_lock:
+        if stt_obj is None:
+            from openpibo.speech import SpeechToText
+            stt_obj = SpeechToText()
+    return stt_obj
+
+@app.get('/mic_info')
+async def mic_info():
+    return JSONResponse({"mic": await asyncio.to_thread(has_mic), "stt_ready": stt_obj is not None})
+
+@app.get('/stt_warm')
+async def stt_warm_ep():
+    try:
+        await asyncio.to_thread(stt_warm)
+        return JSONResponse({"ok": True})
+    except Exception as e:
+        print(f'[stt] {e}')
+        return JSONResponse({"ok": False, "error": "stt_error"})
+
+@app.get('/stt')
+async def stt(sec: int = 10):
+    """말이 끝나면(0.8초 조용) 멈추고 최대 sec 초 듣는다. 녹음과 같은 마이크라 같은 잠금"""
+    if mic_lock.locked():
+        return JSONResponse({"ok": False, "error": "mic_busy"})
+    sec = max(1, min(30, sec))
+    async with mic_lock:
+        try:
+            sp = await asyncio.to_thread(stt_warm)
+            text = await asyncio.to_thread(sp.listen, timeout=sec)
+            return JSONResponse({"ok": True, "text": str(text or '').strip()})
+        except Exception as e:
+            print(f'[stt] {e}')
+            return JSONResponse({"ok": False, "error": "stt_error"})
+
+@app.get('/record')
+async def record(sec: int = 5, volume: int = 80):
+    """sec 초 녹음해 MIC_FILE 에 두고 한 번 들려준다(파이보 도구와 같다)"""
+    if mic_lock.locked():
+        return JSONResponse({"ok": False, "error": "mic_busy"})
+    if not 1 <= sec <= 30:
+        return JSONResponse({"ok": False, "error": "audio_input_error"})
+    async with mic_lock:
+        try:
+            au = await ensure_audio()
+            os.makedirs(os.path.dirname(MIC_FILE), exist_ok=True)
+            await asyncio.to_thread(au.record, MIC_FILE, sec, False)
+        except Exception as e:
+            print(f'[record] {e}')
+            return JSONResponse({"ok": False, "error": "record_error"})
+    await asyncio.to_thread(au.play, MIC_FILE, volume=max(0, min(100, volume)), background=True)
+    return JSONResponse({"ok": True})
+
+@app.get('/record_replay')
+async def record_replay(volume: int = 80):
+    if not os.path.exists(MIC_FILE):
+        return JSONResponse({"ok": False, "error": "record_none"})
+    au = await ensure_audio()
+    await asyncio.to_thread(au.play, MIC_FILE, volume=max(0, min(100, volume)), background=True)
+    return JSONResponse({"ok": True})
+
 # ── LCD 텍스트 ───────────────────────────────────────────────
 @app.get('/oled_text')
 async def oled_text(
