@@ -71,7 +71,7 @@
   }
   // 머리말 · 요약 띠(261126) — 오늘 차시 · 모은 별(지금 차시까지의 도전) · 내 재주
   function stat(ic, label, val) {
-    var d = el('div', 'kids-stat');
+    var d = el('div', 'kids-sumi');
     d.innerHTML = icon(ic) + '<span><small></small><b></b></span>';
     d.querySelector('small').textContent = label; d.querySelector('b').textContent = val; d.title = label + ' · ' + val;
     return d;
