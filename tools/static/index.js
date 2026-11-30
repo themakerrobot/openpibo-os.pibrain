@@ -681,11 +681,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (devScreen !== 'text') devDraw(); });
 });
 /* ── [화면] 좌표(261130) ─────────────────────────────────────────
-   그림 속 화면 위에서 마우스를 움직이면 X·Y(화면 240x320 기준)와 십자선, 누르면 그 자리를 [X 위치]·[Y 위치] 칸에 넣는다 */
+   그림 속 화면 위에서 마우스를 움직이면 십자선과 위 눈금에 X·왼쪽 눈금에 Y(화면 240x320 기준), 누르면 그 자리를 [X 위치]·[Y 위치] 칸에 넣는다 */
 (function () {
   const cv = document.getElementById('dev-screen'), ax = document.getElementById('dev-axis');
   if (!cv || !ax) return;
-  const pos = document.getElementById('dev-pos'), ch = document.getElementById('dev-cross-h'), cvv = document.getElementById('dev-cross-v');
+  const px = document.getElementById('dev-pos-x'), py = document.getElementById('dev-pos-y'), ch = document.getElementById('dev-cross-h'), cvv = document.getElementById('dev-cross-v');
   const at = (e) => {
     const r = cv.getBoundingClientRect();
     const fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), fy = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
@@ -696,10 +696,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const p = at(e);
     ax.classList.add('is-on');
     ch.style.top = (p.fy * 100) + '%'; cvv.style.left = (p.fx * 100) + '%';
-    pos.style.left = (p.fx * 100) + '%'; pos.style.top = (p.fy * 100) + '%';
-    pos.textContent = 'X ' + p.x + ' · Y ' + p.y; pos.hidden = false;
+    // 위 눈금에 X, 왼쪽 눈금에 Y — 가장자리에서는 칸 안에 들어오게
+    px.textContent = 'X ' + p.x; py.textContent = 'Y ' + p.y; px.hidden = py.hidden = false;
+    const r = ax.getBoundingClientRect(), hw = px.offsetWidth / 2, hh = py.offsetHeight / 2;
+    px.style.left = Math.min(r.width - hw, Math.max(hw, p.fx * r.width)) + 'px';
+    py.style.top = Math.min(r.height - hh, Math.max(hh, p.fy * r.height)) + 'px';
   });
-  cv.addEventListener('pointerleave', () => { ax.classList.remove('is-on'); pos.hidden = true; });
+  cv.addEventListener('pointerleave', () => { ax.classList.remove('is-on'); px.hidden = py.hidden = true; });
   cv.addEventListener('click', (e) => {
     if (curTab !== 'lcd') return;
     const p = at(e);
