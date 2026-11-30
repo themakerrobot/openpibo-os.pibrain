@@ -10,6 +10,7 @@ import json
 import subprocess
 
 import openpibo_models
+from .modules import robot_view   # IDE [로봇 보기] 가 보낸 모터 각도를 본다(261130)
 #current_path = os.path.dirname(os.path.abspath(__file__))
 
 def _to_int(x):
@@ -136,6 +137,7 @@ Functions:
       raise Exception(f'"{pos}" must be integer type')
 
     _servo('write', n, pos*10)
+    robot_view.motors({n: pos})
 
   def set_motors(self, positions, movetime=None):
     """
@@ -169,6 +171,7 @@ Functions:
       _servo('mwrite', *mpos)
     else:
       _servo('move', *mpos, _to_int(movetime))
+    robot_view.motors([p//10 for p in mpos])
 
   def set_speed(self, n, speed):
     """

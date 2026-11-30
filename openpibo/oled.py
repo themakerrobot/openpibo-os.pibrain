@@ -20,6 +20,7 @@ import numpy as np
 import openpibo_models
 import fcntl
 from contextlib import contextmanager
+from .modules import robot_view   # IDE [로봇 보기] 가 마지막 화면을 본다(261130)
 
 # 로봇 화면(SPI)은 한 번에 한 프로세스만 쓴다(261120). 도구·IP 화면(network_disp)·체험 앱·학생 프로그램이 따로 화면을 열어
 # 동시에 쓰면 D/C 핀이 섞여 그림 바이트가 명령으로 들어간다 — PiBrain LCD 가 반전(INVON)되거나 방향·색이 틀어졌다.
@@ -100,6 +101,7 @@ Functions:
     with _screen_lock():
       self.oled.image(self.image)
       self.oled.show()
+    robot_view.screen(self.image)
 
   def clear(self, image=True, fill=True, show=True):
     """
@@ -117,6 +119,8 @@ Functions:
         self.oled.fill(0)
       if show == True:
         self.oled.show()
+    if show == True:
+      robot_view.screen(Image.new("1", (self.width, self.height)) if fill == True else self.image)
 
   def set_font(self, filename=None, size=None):
     """
@@ -299,6 +303,7 @@ Functions:
 
     with _screen_lock():
       self.oled.image(self.image)
+    robot_view.screen(self.image)
 
   def clear(self, image=True, fill=True, show=True):
     """
@@ -316,6 +321,8 @@ Functions:
         self.oled.fill(0)
       if show == True:
         self.oled.image(self.image)
+    if show == True:
+      robot_view.screen(self.image)
 
   def set_font(self, filename=None, size=None):
     """
