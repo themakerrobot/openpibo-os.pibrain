@@ -143,7 +143,7 @@ body[data-tab="store"] .pb-resizer { display: none !important; }
   display: flex; flex-direction: column; align-items: center; gap: 3px;
 }
 .crop-box canvas { width: 96px; height: 96px; border-radius: 4px; display: block; }
-.crop-box figcaption { color: #fff; font-size: 12px; }
+.crop-box figcaption { color: #fff; font-size: 11px; }
 .stage-bar {
   width: min(100%, calc((100vh - 150px) * 4 / 3));
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
