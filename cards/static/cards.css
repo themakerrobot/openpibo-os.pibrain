@@ -361,12 +361,12 @@ body.is-running .kids-row .kcard, body.is-running .kids-loop__head, body.is-runn
 .kids-head__t { margin: 0; font-family: var(--serif, inherit); font-size: 28px; font-weight: 700; line-height: 1.25; color: var(--v2-ink); }
 .kids-head__d { margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--v2-ink-3); word-break: keep-all; }
 .kids-head__sum { display: flex; flex-wrap: wrap; gap: 8px; }
-.kids-stat { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 14px 8px 10px; border: 1px solid var(--v2-line); border-radius: 10px; background: var(--v2-surface); }
-.kids-stat > i { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; background: var(--app-t, var(--v2-sunken)); color: var(--app, var(--v2-accent)); flex: none; }
-.kids-stat > span { display: flex; flex-direction: column; min-width: 0; }
-.kids-stat small { font-size: 12px; color: var(--v2-ink-3); white-space: nowrap; }
-.kids-stat b { font-size: 15px; font-weight: 700; color: var(--v2-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
-@media (max-width: 600px) { .kids-head__t { font-size: 24px; } .kids-head__sum { width: 100%; } .kids-stat { flex: 1 1 140px; } }
+.kids-sumi { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 14px 8px 10px; border: 1px solid var(--v2-line); border-radius: 10px; background: var(--v2-surface); }
+.kids-sumi > i { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; background: var(--app-t, var(--v2-sunken)); color: var(--app, var(--v2-accent)); flex: none; }
+.kids-sumi > span { display: flex; flex-direction: column; min-width: 0; }
+.kids-sumi small { font-size: 12px; color: var(--v2-ink-3); white-space: nowrap; }
+.kids-sumi b { font-size: 15px; font-weight: 700; color: var(--v2-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+@media (max-width: 600px) { .kids-head__t { font-size: 24px; } .kids-head__sum { width: 100%; } .kids-sumi { flex: 1 1 140px; } }
 body.kids[data-app="cards"] .kids-head { --app: var(--app-kids); --app-t: var(--app-kids-t); }
 body.kids[data-app="play"] .kids-head { --app: var(--app-play); --app-t: var(--app-play-t); }
 #v_home { justify-content: center; }

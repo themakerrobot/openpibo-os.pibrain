@@ -52,7 +52,7 @@
   }
   // 머리말 · 요약 띠(261126) — 내 친구(이름 · 지금 기분) · 파이보 할 수 있는 동작 / piBrain 그림첩
   function stat(ic, label, val) {
-    var d = el('div', 'kids-stat');
+    var d = el('div', 'kids-sumi');
     d.innerHTML = icon(ic) + '<span><small></small><b></b></span>';
     d.querySelector('small').textContent = label; d.querySelector('b').textContent = val; d.title = label + ' · ' + val;
     return d;
