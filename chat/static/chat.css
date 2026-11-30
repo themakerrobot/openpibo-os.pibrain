@@ -35,7 +35,23 @@ main.chat {
 .chat-empty[hidden] { display: none; }
 .chat-empty > i { font-size: 32px; color: var(--v2-ink-3); }
 .chat-empty > p { margin: 10px 0 16px; font-weight: var(--fw-b); }
-.chat-try { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.chat-try { display: flex; flex-wrap: wrap; gap: 8px; }
+/* 해 볼 말(261130) — 대화 중에도 늘 보인다. 좁은 화면: 입력 위 한 줄(넘치면 가로로 밀기). 넓은 화면: 대화 칸 오른쪽 옆 세로 */
+main.chat { position: relative; }
+.chat-side { display: flex; align-items: center; gap: 10px; padding: 8px 0 0; min-width: 0; }
+.chat-side[hidden] { display: none; }
+.chat-side__h { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: var(--fw-b); color: var(--v2-ink-2); }
+.chat-side__h i { color: var(--app-llm, var(--v2-accent)); }
+.chat-side .chat-try { flex-wrap: nowrap; overflow-x: auto; min-width: 0; padding-bottom: 2px; }
+.chat-side .chat-try .pb-btn { flex: none; gap: 6px; }
+.chat-side .chat-try .pb-btn i { color: var(--v2-ink-3); }
+@media (min-width: 1180px) {
+  main.chat.has-side { max-width: 1120px; padding-right: 256px; }   /* 대화 칸 폭은 그대로(약 850px), 오른쪽 옆을 해 볼 말 칸에 */
+  .chat-side { position: absolute; right: 16px; top: 64px; width: 224px; box-sizing: border-box; flex-direction: column; align-items: stretch; padding: 14px;
+    border: 1px solid var(--v2-line); border-radius: var(--r-card); background: var(--v2-raise); box-shadow: 0 1px 2px rgba(16, 24, 40, .06); }
+  .chat-side .chat-try { flex-direction: column; overflow: visible; }
+  .chat-side .chat-try .pb-btn { justify-content: flex-start; text-align: left; white-space: normal; height: auto; min-height: var(--ctl-sm); padding: 6px 10px; }
+}
 
 /* 고르기 전 모델 카드(261120) — 작은 select 하나뿐이던 빈 화면. 누르면 그 모델을 켠다(chat.js renderCards).
    꽉 찬 버튼은 [보내기] 하나라 카드는 판. 없는 모델은 흐리게(고를 수 없음) */

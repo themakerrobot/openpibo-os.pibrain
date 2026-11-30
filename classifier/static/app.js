@@ -192,6 +192,17 @@ const overlay = $('overlay');
 const cropCv = $('crop');
 let lastVec = null;
 
+// 손·얼굴·포즈 점 표시 켜기/끄기(261130 — 처음엔 켬, 브라우저에 기억). 학습·추론과는 상관없이 그림만
+let showMarks = true;
+try { showMarks = localStorage.getItem('pibo_cls_marks') !== 'off'; } catch (e) {}
+const marksBtn = $('marks_toggle');
+function syncMarks() { marksBtn.setAttribute('aria-pressed', showMarks ? 'true' : 'false'); marksBtn.classList.toggle('is-off', !showMarks); }
+marksBtn.addEventListener('click', () => {
+  showMarks = !showMarks; syncMarks();
+  try { localStorage.setItem('pibo_cls_marks', showMarks ? 'on' : 'off'); } catch (e) {}
+});
+syncMarks();
+
 function onFrame() {
   S.lastFrameAt = performance.now();
   const a = activeSource();
@@ -200,6 +211,7 @@ function onFrame() {
     overlay.width = cam.naturalWidth; overlay.height = cam.naturalHeight;
   }
   ctx.clearRect(0, 0, overlay.width, overlay.height);
+  marksBtn.hidden = !a || a.src === 'image';
   if (!a || !EXT[a.src]) { lastVec = null; renderSeeHint(); return; }
 
   let vec = null;
@@ -210,7 +222,7 @@ function onFrame() {
     } else {
       const r = EXT[a.src].detect(cam, performance.now());
       vec = extract(a.src, r, a.variant);
-      drawResult(ctx, a.src, r, a.variant);
+      if (showMarks) drawResult(ctx, a.src, r, a.variant);
     }
   } catch (e) {
     console.warn('[frame]', e);

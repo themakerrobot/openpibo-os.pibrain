@@ -434,7 +434,7 @@ the <strong>openpibo</strong> Python package. The [Python code] button shows the
 </tbody>
 </table>
 </div>
-<p><strong>Easy blocks</strong> — 16 beginner blocks shown when you choose [Easy] in [Easy | All] on the editor bar (see ‘Easy blocks’ below)</p>
+<p><strong>Easy blocks</strong> — 13 beginner blocks shown when you choose [Easy] in [Easy | All] on the editor bar (see ‘Easy blocks’ below)</p>
 </section>
 <section id="pibrain-blocks">
 <h2>piBrain blocks<a class="headerlink" href="#pibrain-blocks" title="Link to this heading">¶</a></h2>
@@ -539,10 +539,10 @@ the <strong>openpibo</strong> Python package. The [Python code] button shows the
 <h3>Speech<a class="headerlink" href="#speech" title="Link to this heading">¶</a></h3>
 <a class="blk reference internal image-reference" href="../_images/speech_tts.png"><img alt="Save ([Hello]) with [Male 1 ▾] voice to [Select folder ▾] ([audio]) . [mp3 ▾]" class="blk" src="../_images/speech_tts.png" width="884" />
 </a>
-<p>Make speech on the robot and save it to a file. Korean and English are detected automatically. The robot voice (espeak) reads English text only.</p>
+<p>Make speech on the robot and save it to a file. Korean and English are detected automatically.</p>
 <a class="blk reference internal image-reference" href="../_images/speech_tts_play.png"><img alt="Say ([Hello]) with [Male 1 ▾] voice at ([80]) volume" class="blk" src="../_images/speech_tts_play.png" width="601" />
 </a>
-<p>Make speech on the robot and say it. Korean and English are detected automatically. The robot voice (espeak) reads English text only.</p>
+<p>Make speech on the robot and say it. Korean and English are detected automatically.</p>
 <a class="blk reference internal image-reference" href="../_images/speech_set_llm_model.png"><img alt="Choose chat model [TheMaker KO ▾]" class="blk" src="../_images/speech_set_llm_model.png" width="418" />
 </a>
 <p>Choose the model before starting the chat server. Without it, the general model starts.</p>
@@ -580,7 +580,7 @@ the <strong>openpibo</strong> Python package. The [Python code] button shows the
 <a class="blk reference internal image-reference" href="../_images/vision_imshow_to_ide.png"><img alt="Show image ([item ▾]) on the monitor" class="blk" src="../_images/vision_imshow_to_ide.png" width="416" />
 </a>
 <p>Show an image variable on the monitor (IDE run panel).</p>
-<a class="blk reference internal image-reference" href="../_images/vision_imshow_to_oled.png"><img alt="Show image ([item ▾]) on the robot screen" class="blk" src="../_images/vision_imshow_to_oled.png" width="464" />
+<a class="blk reference internal image-reference" href="../_images/vision_imshow_to_oled.png"><img alt="Show image ([item ▾]) on the device screen" class="blk" src="../_images/vision_imshow_to_oled.png" width="476" />
 </a>
 <p>Show an image variable on the screen.</p>
 <a class="blk reference internal image-reference" href="../_images/vision_rectangle.png"><img alt="On image ([item ▾]) , draw a rectangle at ([0]) ([0]) , ([0]) ([0]) with thickness ([2]) and color ([item ▾])" class="blk" src="../_images/vision_rectangle.png" width="1040" />
@@ -779,15 +779,15 @@ the <strong>openpibo</strong> Python package. The [Python code] button shows the
 </section>
 <section id="easy-screen">
 <h3>Easy · Screen<a class="headerlink" href="#easy-screen" title="Link to this heading">¶</a></h3>
-<a class="blk reference internal image-reference" href="../_images/ez_picture.png"><img alt="draw smile on robot screen" class="blk" src="../_images/ez_picture.png" width="397" />
+<a class="blk reference internal image-reference" href="../_images/ez_picture.png"><img alt="show smile on device screen" class="blk" src="../_images/ez_picture.png" width="412" />
 </a>
-<p>Draws the picture you chose on the screen.</p>
-<a class="blk reference internal image-reference" href="../_images/ez_text.png"><img alt="write (“ Hello ”) on robot screen" class="blk" src="../_images/ez_text.png" width="401" />
+<p>Shows the picture you chose on the screen.</p>
+<a class="blk reference internal image-reference" href="../_images/ez_text.png"><img alt="show (“ Hello ”) on device screen" class="blk" src="../_images/ez_text.png" width="416" />
 </a>
-<p>Writes text or a number on the robot screen.</p>
-<a class="blk reference internal image-reference" href="../_images/ez_clear.png"><img alt="clear robot screen" class="blk" src="../_images/ez_clear.png" width="232" />
+<p>Shows text or a number on the device screen.</p>
+<a class="blk reference internal image-reference" href="../_images/ez_clear.png"><img alt="clear device screen" class="blk" src="../_images/ez_clear.png" width="244" />
 </a>
-<p>Clears the robot screen.</p>
+<p>Clears the device screen.</p>
 </section>
 <section id="easy-sensors">
 <h3>Easy · Sensors<a class="headerlink" href="#easy-sensors" title="Link to this heading">¶</a></h3>
@@ -812,18 +812,6 @@ the <strong>openpibo</strong> Python package. The [Python code] button shows the
 <a class="blk reference internal image-reference" href="../_images/ez_emotion.png"><img alt="face is smiling ?" class="blk" src="../_images/ez_emotion.png" width="239" />
 </a>
 <p>Takes one camera picture and looks. <em>returns a value</em></p>
-</section>
-<section id="easy-score">
-<h3>Easy · Score<a class="headerlink" href="#easy-score" title="Link to this heading">¶</a></h3>
-<a class="blk reference internal image-reference" href="../_images/ez_score_add.png"><img alt="add 1 to score" class="blk" src="../_images/ez_score_add.png" width="195" />
-</a>
-<p>The score shows in the run output.</p>
-<a class="blk reference internal image-reference" href="../_images/ez_score_reset.png"><img alt="set score to 0" class="blk" src="../_images/ez_score_reset.png" width="154" />
-</a>
-<p>Sets the score back to 0.</p>
-<a class="blk reference internal image-reference" href="../_images/ez_score.png"><img alt="score" class="blk" src="../_images/ez_score.png" width="85" />
-</a>
-<p>The score shows in the run output. <em>returns a value</em></p>
 </section>
 </section>
 </section>
@@ -897,7 +885,6 @@ the <strong>openpibo</strong> Python package. The [Python code] button shows the
 <li><a class="reference internal" href="#easy-sensors">Easy · Sensors</a></li>
 <li><a class="reference internal" href="#easy-camera">Easy · Camera</a></li>
 <li><a class="reference internal" href="#easy-ai-eyes">Easy · AI Eyes</a></li>
-<li><a class="reference internal" href="#easy-score">Easy · Score</a></li>
 </ul>
 </li>
 </ul>

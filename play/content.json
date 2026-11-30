@@ -16,6 +16,8 @@
     "hungry":     {"ko": "배고파. 밥 줘.", "en": "I'm hungry. Feed me, please."},
     "sleepy":     {"ko": "하암, 졸려.", "en": "Yawn, I'm sleepy."},
     "sad":        {"ko": "심심해. 같이 놀자.", "en": "I'm bored. Let's play."},
+    "idle_play":  {"ko": "뭐 하고 놀까?", "en": "What shall we play?"},
+    "idle_pat":   {"ko": "나 쓰다듬어 줄래?", "en": "Will you pat me?"},
     "art_done":   {"ko": "우와, 멋진 그림이야!", "en": "Wow, what a great picture!"}
   },
 

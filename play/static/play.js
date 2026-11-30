@@ -131,6 +131,11 @@
         if (S.lastInputT) showInput(li);
         S.lastInputT = li.t;
       }
+      var say = p.say || {};
+      if (say.t && say.t !== S.lastSayT) {      // 혼잣말(261130) — 처음 받은 것(들어오기 전 것)은 건너뛴다
+        if (S.lastSayT !== undefined && C.guides[say.key]) { bubble(txt(C.guides[say.key])); wiggle(); }
+        S.lastSayT = say.t;
+      } else if (S.lastSayT === undefined) S.lastSayT = say.t || 0;
       applyPet(p, first);
     }).catch(function () {}).then(function () {
       if (S.view === 'pet') S.petTimer = setTimeout(petPoll, 1000);
@@ -232,7 +237,57 @@
       react(r.reaction);
     }).catch(function () { toast(tr('kids_err_conn'), 'error'); });
   }
-  $('pet_art').addEventListener('click', function () { doAct('pet'); });
+  /* 소리 크기(261130) — 상단바 [소리] → 막대. 놓으면 저장하고 '딩' 한 번(그 크기로) */
+  (function () {
+    var bt = $('vol_bt'), pop = $('vol_pop'), rg = $('vol'), v = $('vol_v');
+    if (!bt || !pop) return;
+    function show(n) { rg.value = n; v.textContent = n; }
+    function place() { var r = bt.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; }
+    function open(o) { pop.hidden = !o; bt.setAttribute('aria-expanded', o ? 'true' : 'false'); if (o) { place(); get('/api/volume').then(function (r) { if (r.volume != null) show(r.volume); }).catch(function () {}); } }
+    bt.addEventListener('click', function (e) { e.stopPropagation(); open(pop.hidden); });
+    document.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target) && e.target !== bt) open(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { open(false); bt.focus(); } });
+    window.addEventListener('resize', function () { if (!pop.hidden) place(); });
+    rg.addEventListener('input', function () { v.textContent = rg.value; });
+    rg.addEventListener('change', function () { post('/api/volume', { volume: +rg.value, test: true }).catch(function () {}); });
+  })();
+
+  /* 쓰다듬기(261130) — 누르기(예전 그대로) 또는 누른 채 문지르기(손가락·마우스). 문지르면 하트가 뜬다.
+     파이보는 머리 터치도 같다(서버 poll_inputs). 기분은 5초에 한 번만 오른다(pet.py PET_GAP) — 하트는 문지를 때마다 */
+  function wiggle() {
+    var art = $('pet_art');
+    art.classList.remove('is-wiggle'); void art.offsetWidth; art.classList.add('is-wiggle');
+  }
+  function heart(x, y) {
+    var st = $('pet_art').parentNode, r = st.getBoundingClientRect();
+    var h = el('i', 'fa-solid fa-heart kids-heart');
+    h.style.left = (x - r.left) + 'px'; h.style.top = (y - r.top) + 'px';
+    st.appendChild(h);
+    setTimeout(function () { if (h.parentNode) h.parentNode.removeChild(h); }, 1200);
+  }
+  var RUB = { down: false, x: 0, dir: 0, turns: 0, dist: 0, lastHeart: 0, lastAct: 0, rubbed: false };
+  var art0 = $('pet_art');
+  art0.addEventListener('pointerdown', function (e) { RUB.down = true; RUB.x = e.clientX; RUB.dir = 0; RUB.turns = 0; RUB.dist = 0; RUB.rubbed = false; });
+  art0.addEventListener('pointermove', function (e) {
+    if (!RUB.down) return;
+    var dx = e.clientX - RUB.x;
+    if (Math.abs(dx) < 4) return;
+    var d = dx > 0 ? 1 : -1;
+    if (RUB.dir && d !== RUB.dir) RUB.turns++;
+    RUB.dir = d; RUB.x = e.clientX; RUB.dist += Math.abs(dx);
+    var now = Date.now();
+    if (RUB.dist > 60 && now - RUB.lastHeart > 180) { RUB.lastHeart = now; heart(e.clientX, e.clientY); }
+    if ((RUB.turns >= 2 || RUB.dist > 260) && now - RUB.lastAct > 2500) {
+      RUB.lastAct = now; RUB.rubbed = true; RUB.turns = 0; RUB.dist = 0;
+      doAct('pet');
+    }
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { art0.addEventListener(n, function () { RUB.down = false; }); });
+  art0.addEventListener('click', function (e) {
+    if (RUB.rubbed) { RUB.rubbed = false; return; }   // 문질러서 이미 쓰다듬었다
+    heart(e.clientX, e.clientY);
+    doAct('pet');
+  });
 
   /* 꾸미기 — 이름·색·성격. 성격은 '수치가 바뀌는 빠르기' 를 보여 준다(학습 요소) */
   var CU = {};

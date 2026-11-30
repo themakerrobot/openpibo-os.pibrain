@@ -660,7 +660,7 @@ async def tts(text: str, voice: str = 'f1'):
         return JSONResponse({"ok": False, "error": "tts_err_voice"})
     try:
         if voice == 'espeak':
-            # 기계 목소리(261102, 파이보 도구·IDE 블록과 같다). 목소리 모델(약 330MB)을 올리지 않는다. 영어 글자만 제대로 읽는다
+            # 기계 목소리(261102, 파이보 도구·IDE 블록과 같다). 목소리 모델(약 330MB)을 올리지 않는다.
             from openpibo.speech import Speech
             await asyncio.to_thread(Speech().tts, text, filename=TTS_FILE, voice='espeak')
         else:

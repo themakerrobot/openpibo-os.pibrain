@@ -1175,7 +1175,7 @@ const setLanguage = (langCode) => {
     }
   });
 
-  const langFileVersion = '261120v2';
+  const langFileVersion = '261130v3';
   const langFile = `../static/${langCode}.js?ver=${langFileVersion}`;
   const prevKoScript = document.querySelector(`script[src*="../static/ko.js?ver=${langFileVersion}"]`);
   if (prevKoScript) {
@@ -1319,8 +1319,8 @@ function onSaveFailed() {
   let t0 = 0, timer = null, running = false;
   window.PiboRunChip = { refresh: () => { if (running) { t0 = Date.now(); tick(); } } };
   const mmss = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
-  const set = (kind, text) => { chip.className = "pb-runstat pb-runstat--" + kind; chip.textContent = text; chip.hidden = false; };
-  const tick = () => runPreparing ? set("running", t("run_preparing"))
+  const set = (kind, text, tip) => { chip.className = "pb-runstat pb-runstat--" + kind; chip.textContent = text; chip.title = tip || ""; chip.hidden = false; };
+  const tick = () => runPreparing ? set("running", t("run_preparing"), t("run_preparing_tip"))
     : set("running", t("run_running") + " " + mmss(Math.floor((Date.now() - t0) / 1000)));
   function begin() {
     running = true; t0 = Date.now();

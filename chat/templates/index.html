@@ -9,11 +9,11 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="stylesheet" href="../static/all.min.css" type="text/css" />
   <link rel="stylesheet" href="../static/pibo-ui.css?ver=261129v1" />
-  <link rel="stylesheet" href="../static/chat.css?ver=261126v1" />
+  <link rel="stylesheet" href="../static/chat.css?ver=261130v3" />
   <link rel="shortcut icon" href="../static/icon.png?ver=261124v1" type="image/png" />
   <!-- 문구는 IDE 의 ko2en.js 를 같이 쓴다(영문판 델타 파일을 늘리지 않으려고). IDE(80)는 늘 떠 있다 -->
   <script>(function () { var p = new URLSearchParams(location.search).get('ide') || 80;   /* ?ide= 는 시험용 */
-    document.write('<script src="http://' + location.hostname + ':' + p + '/static/ko2en.js?ver=261129v1"><\/script>'); })();</script>
+    document.write('<script src="http://' + location.hostname + ':' + p + '/static/ko2en.js?ver=261130v3"><\/script>'); })();</script>
 </head>
 
 <body data-pb-help="llm" class="pb pb-shell pb-refresh pb-v2">
@@ -49,9 +49,10 @@
         <i class="fa-solid fa-comments"></i>
         <p id="empty_txt"></p>
         <div class="chat-cards" id="model_cards" hidden></div>
-        <div class="chat-try" id="try"></div>
       </div>
     </div>
+    <!-- 해 볼 말(261130) — 대화 중에도 늘 보인다. 넓은 화면은 오른쪽 옆 세로, 좁은 화면은 입력 위 한 줄 -->
+    <aside class="chat-side" id="try_box" hidden><b class="chat-side__h"><i class="fa-solid fa-lightbulb"></i><span data-key="chat_try_title"></span></b><div class="chat-try" id="try"></div></aside>
     <div class="chat-voice">
       <label class="chat-speak"><input type="checkbox" id="speak"><i class="fa-solid fa-volume-high"></i><span data-key="chat_speak"></span></label>
       <select class="pb-field pb-field--sm" id="voice" aria-label="Voice" data-aria-key="chat_voice_label"></select>
@@ -67,6 +68,6 @@
 
 
   <script src="../static/pibo-ui.js?ver=261129v1"></script>
-  <script src="../static/chat.js?ver=261126v4"></script>
+  <script src="../static/chat.js?ver=261130v3"></script>
 </body>
 </html>

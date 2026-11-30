@@ -48,7 +48,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-title-key]'), function (el) { el.title = t(el.getAttribute('data-title-key')); });
     var sel = $('language'); if (sel) sel.value = curLang();
     // 개발자 스타일이면 제목도 개발 도구처럼(261126) — '안녕! 무엇을 해 볼까요?' 대신 'piBo 개발 환경'
-    var hl = document.querySelector('.sheet__title h1 .hl');
+    var hl = document.querySelector('.sheet__title h1 [data-key]');
     if (hl && window.PiboUI && PiboUI.getStyle && PiboUI.getStyle() === 'dev') hl.textContent = t('home_hello_dev', PRODUCT);
   }
 
@@ -468,27 +468,6 @@
     if (!modal.hidden) closeModal();
     render();
   });
-
-  /* 캐릭터 — 실제 로봇 얼굴을 펜 선으로(261123, 사용자): 파이보는 도구 [동작] 사진(pibo_body)처럼 둥근 머리 · 테 두른 눈 · 반달 입 · 고리 안테나,
-     PiBrain 은 도구 화면 그림처럼 보드 · 화면 · 카메라 · 버튼 넷. 눈 깜빡임·안테나 흔들기는 home.css. SVG 로 직접 그렸다 */
-  var PAL = {
-    pibo: '<svg viewBox="0 0 120 120" class="pen">' +
-      '<g class="ant"><path class="ln" d="M60 30 V17"/><circle class="ac" cx="60" cy="11" r="6"/></g>' +
-      '<rect class="ln" x="14" y="28" width="92" height="70" rx="34"/>' +
-      '<g class="eye"><circle class="ac" cx="42" cy="58" r="10"/><circle class="dot" cx="42" cy="58" r="4.5"/></g>' +
-      '<g class="eye"><circle class="ac" cx="78" cy="58" r="10"/><circle class="dot" cx="78" cy="58" r="4.5"/></g>' +
-      '<path class="ln" d="M50 75 H70 Q70 88 60 88 Q50 88 50 75 Z"/>' +
-      '<path class="red" d="M22 76 h9 M89 76 h9"/></svg>',
-    pibrain: '<svg viewBox="0 0 120 120" class="pen">' +
-      '<rect class="ln" x="48" y="94" width="24" height="12" rx="3"/>' +
-      '<rect class="ln" x="9" y="28" width="102" height="66" rx="14"/>' +
-      '<rect class="ln" x="17" y="36" width="50" height="50" rx="6"/>' +
-      '<g class="eye"><ellipse class="ac" cx="32" cy="57" rx="5" ry="6"/></g><g class="eye"><ellipse class="ac" cx="52" cy="57" rx="5" ry="6"/></g>' +
-      '<path class="ac" d="M37 70 Q42 75 47 70"/><circle class="ln" cx="86" cy="43" r="4"/>' +
-      '<g class="ln"><circle cx="80" cy="66" r="4.5"/><circle cx="91" cy="58" r="4.5"/><circle cx="102" cy="66" r="4.5"/><circle cx="91" cy="74" r="4.5"/></g></svg>'
-  };
-  var pal = $('home_pal');
-  if (pal) pal.innerHTML = (window.PiboArt && PiboArt.face) ? PiboArt.face(PRODUCT) : PAL[PIBRAIN ? 'pibrain' : 'pibo'];
 
   render();
 })();

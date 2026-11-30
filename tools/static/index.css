@@ -218,6 +218,22 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .dev-badge { position: absolute; left: 41.176%; top: calc(16.154% - 30px); transform: translateX(-50%); padding: 2px 10px; white-space: nowrap; border-radius: var(--r-pill);
   background: var(--v2-accent); color: #fff; font-size: var(--fs-xs); font-weight: var(--fw-b); line-height: 1.5; pointer-events: none; }
 .dev-badge[hidden] { display: none; }
+/* [화면] 좌표 눈금(261130). 자리는 .dev-screen 과 같다. 눈금 글자는 화면 바깥(위·왼쪽) — 파랑 몸체 위라 어두운 알약 */
+.dev-axis { position: absolute; left: 23.529%; top: 16.154%; width: 35.294%; height: 61.538%; pointer-events: none; }
+.dev-axis[hidden] { display: none; }
+.dev-ax { position: absolute; padding: 0 4px; border-radius: 4px; background: rgba(20,23,28,.82); color: #fff; font-size: 11px; font-weight: var(--fw-b); line-height: 16px; white-space: nowrap; }
+.dev-ax--x { top: -20px; transform: translateX(-50%); }
+.dev-ax--y { left: -6px; transform: translate(-100%, -50%); }
+.dev-ax-name { position: absolute; color: #fff; font-size: 12px; font-weight: var(--fw-b); text-shadow: 0 1px 2px rgba(0,0,0,.6); white-space: nowrap; }
+.dev-ax-name--x { right: 0; top: -40px; }
+.dev-ax-name--y { left: -6px; bottom: 0; transform: translateX(-100%); }
+.dev-cross { position: absolute; background: rgba(255,214,0,.85); display: none; }
+.dev-cross--h { left: 0; right: 0; height: 1px; }
+.dev-cross--v { top: 0; bottom: 0; width: 1px; }
+.dev-axis.is-on .dev-cross { display: block; }
+.dev-pos { position: absolute; padding: 2px 8px; border-radius: var(--r-pill); background: #ffd600; color: #1a1e29; font-size: var(--fs-xs); font-weight: var(--fw-b); line-height: 1.5; white-space: nowrap; transform: translate(10px, -130%); }
+.dev-pos[hidden] { display: none; }
+.dev-screen.is-pick { cursor: crosshair; }
 /* 말풍선: 그림 오른쪽 위, 꼬리는 왼쪽 아래(기기 쪽). 글자는 두 줄까지 */
 .dev-say { position: absolute; right: 1%; top: -3%; max-width: 46%; display: flex; align-items: center; gap: 10px;
   padding: 10px 14px; border-radius: 16px; background: #fff; color: #1a1e29; box-shadow: 0 4px 14px rgba(0,0,0,.18);
