@@ -141,3 +141,11 @@ main.chat { position: relative; }
   .msg, .dots > i { animation: none; }
   .chat-card { transition: none; } .chat-card:hover:not(:disabled) { transform: none; }
 }
+
+/* 다듬기(261130) — 파일이 없는 모델 카드도 글은 읽히게(흐린 건 아이콘·꼬리표만), 누르는 칸 32px 이상 */
+body.pb-v2 .chat-card:disabled { opacity: 1; background: var(--v2-sunken) !important; border-style: dashed !important; box-shadow: none !important; }
+body.pb-v2 .chat-card:disabled .chat-card__ic { opacity: .5; }
+body.pb-v2 .chat-card:disabled .chat-card__tag { color: var(--v2-ink-3); }
+.chat-speak { min-height: 36px; padding: 0 4px; }
+.chat-speak input { width: 20px; height: 20px; }
+.chat-vol { min-height: 36px; }

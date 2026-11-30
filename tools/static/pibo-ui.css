@@ -1843,3 +1843,51 @@ html[data-style="dev"] .pb-btn, html[data-style="dev"] .v2-btn, html[data-style=
 .pb-lease__body .pb-lease__note { font-size: 13.5px; color: var(--v2-ink-2); }
 .pb-lease .pb-modal__foot .pb-btn { height: var(--ctl-md); }
 .pb-lease .pb-modal__foot .pb-btn > i { margin-right: 6px; }
+
+/* ==========================================================================
+   다듬기 (261130, 사용자 — 시인성 · 고급스러운 디자인 검토, 시안 보고 '전부 반영')
+   ========================================================================== */
+/* 쓸 수 없는 버튼: 있는 줄은 보이게(.45 는 거의 안 보였다) */
+body.pb-v2 button.disabled, body.pb-v2 button:disabled { opacity: .6; }
+
+/* 막대 — 4px 줄, 채운 쪽은 주 색(--pb-fill 은 pibo-ui.js initRanges), 흰 손잡이 + 주 색 테두리 */
+body.pb-refresh input[type="range"] { height: 32px; }
+body.pb-refresh input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--v2-accent) 0, var(--v2-accent) var(--pb-fill, 0%), var(--v2-line-2) var(--pb-fill, 0%), var(--v2-line-2) 100%);
+}
+body.pb-refresh input[type="range"]::-webkit-slider-thumb {
+  width: 18px; height: 18px; margin-top: -7px; background: #fff; border: 2px solid var(--v2-accent); box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+}
+body.pb-refresh input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--v2-accent); }
+body.pb-refresh input[type="range"]::-moz-range-thumb { background: #fff; border: 2px solid var(--v2-accent); }
+
+/* 숫자 칸 — 브라우저 위아래 화살표를 숨기고, data-pb-step 칸은 [−] 값 [+](pibo-ui.js initSteppers) */
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }
+.pb-step { flex: none !important; width: auto; display: inline-flex; align-items: stretch; height: var(--ctl-md); border: 1px solid var(--v2-line-2); border-radius: var(--r-ctl);
+  background: var(--v2-raise); overflow: hidden; vertical-align: middle; flex: none; }
+.pb-step .pb-step__b { -webkit-appearance: none; appearance: none; flex: none !important; width: 36px !important; min-width: 36px !important; max-width: 36px; height: auto; padding: 0 !important; margin: 0; border: 0 !important;
+  border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--v2-ink-2); font: 700 18px/1 var(--font-ui); cursor: pointer; }
+.pb-step .pb-step__b:hover { background: var(--v2-hover) !important; color: var(--v2-ink); }
+.pb-step .pb-step__b:active { background: var(--v2-press) !important; }
+.pb-step input[type="number"] { width: 56px !important; min-width: 0 !important; height: auto !important; margin: 0 !important; padding: 0 4px !important;
+  border: 0 !important; border-left: 1px solid var(--v2-line) !important; border-right: 1px solid var(--v2-line) !important; border-radius: 0 !important;
+  box-shadow: none !important; background: transparent !important; text-align: center !important; font-weight: 700; color: var(--v2-ink); }
+.pb-step:focus-within { border-color: var(--v2-accent); box-shadow: 0 0 0 3px var(--v2-ring); }
+
+/* 카메라 칸 — 꺾쇠·스캔선(HUD)을 빼고 짙은 회색 칸 + 가운데 안내만(게임 화면처럼 보였다) */
+body.pb-v2 .v-stage::after, body.pb-v2 .stage::after, body.pb-v2 .v-stage::before, body.pb-v2 .stage::before { display: none !important; content: none !important; }
+body.pb-v2 .v-stage, body.pb-v2 .stage { background: #24262b; }
+
+/* 결과 칸 — 베이지 덩어리 대신 테두리만. 비어 있으면(자리표시 글이 보이면) 점선 */
+.pb-result { background: transparent !important; border: 1px solid var(--v2-line) !important; box-shadow: none !important; }
+.pb-result:placeholder-shown { border-style: dashed !important; color: var(--v2-ink-3); }
+
+/* 개발자 스타일 — VS Code 처럼(배치·버튼 글자는 그대로, 겉모습만): 각진 모서리 */
+html[data-style="dev"], html[data-style="dev"][data-theme="dark"], html[data-style="dev"][data-theme="light"], html[data-style="dev"][data-theme="soft"] {
+  --r-chip: 2px; --r-ctl: 2px; --r-card: 3px; --r-dlg: 4px;
+}
+html[data-style="dev"] .pb-step { border-radius: 2px; }
+html[data-style="dev"] body.pb-v2 .v-stage, html[data-style="dev"] body.pb-v2 .stage { border-radius: 2px; background: #1e1e1e; }
+.pb-header .pb-seg { height: 38px; }   /* 안 버튼이 32px 이 되게(태블릿) */

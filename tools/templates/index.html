@@ -14,8 +14,8 @@
   <meta name="description" content="piBrain — 블록·파이썬 코딩 · 도구 · AI 가르치기 / Block and Python coding, tools, teach AI" />
   <link rel="shortcut icon" href="/static/icon.png?ver=261124v1" type="image/png"/>
   <link rel="stylesheet" href="/static/all.min.css"/>
-  <link rel="stylesheet" href="/static/pibo-ui.css?ver=261129v1"/>
-  <link rel="stylesheet" href="/static/index.css?ver=261130v7"/>
+  <link rel="stylesheet" href="/static/pibo-ui.css?ver=261130v10"/>
+  <link rel="stylesheet" href="/static/index.css?ver=261130v10"/>
   <title data-key="title">도구</title>
   <script>/* 화면 밝기를 첫 페인트 전에 (쿠키 pibo_theme, 기본 soft) */
     (function () { try { var m = document.cookie.match(/(?:^|;\s*)pibo_theme=(light|soft|dark)/);
@@ -48,25 +48,41 @@
 <aside class="tl-device" aria-label="piBrain">
   <div class="dev">
     <svg class="dev-svg" viewBox="0 0 680 520" role="img" aria-hidden="true">
+      <!-- 261130 다시 그림(사용자 승인 시안): 그림자·나사 구멍·입체 버튼·CAMERA/LED 이름표. 화면 자리(152,76 · 256x336)·버튼 id 는 그대로 -->
       <defs>
         <filter id="dev-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="14"/></filter>
+        <linearGradient id="mb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa3dc"/><stop offset="1" stop-color="#2f84bd"/></linearGradient>
+        <linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7fb5"/><stop offset="1" stop-color="#22679a"/></linearGradient>
+        <radialGradient id="mk" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe4ea"/></radialGradient>
+        <radialGradient id="ml" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#3b4a5e"/><stop offset=".6" stop-color="#151b24"/><stop offset="1" stop-color="#0b0e13"/></radialGradient>
+        <filter id="msh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0b2a44" flood-opacity=".28"/></filter>
+        <filter id="mks" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0b2a44" flood-opacity=".35"/></filter>
       </defs>
-      <rect x="250" y="436" width="154" height="80" rx="6" fill="#3a91cb"/>
-      <rect x="262" y="414" width="130" height="30" rx="4" fill="#3187c0"/>
-      <rect x="4" y="4" width="672" height="440" rx="20" fill="#41a0dc" stroke="#2f86c1" stroke-width="3"/>
-      <text x="30" y="56" class="dev-logo">piBrain</text>
-      <rect x="152" y="76" width="256" height="336" rx="8" fill="#14171c"/>
-      <circle cx="515" cy="130" r="23" fill="#14171c"/><circle cx="515" cy="130" r="10" fill="#2a3442"/><circle cx="511" cy="126" r="3" fill="#6b7a8f"/>
+      <rect x="262" y="430" width="130" height="86" rx="10" fill="url(#ms)"/>
+      <rect x="250" y="508" width="154" height="10" rx="5" fill="#1d5a87" opacity=".5"/>
+      <rect x="8" y="12" width="664" height="438" rx="28" fill="#0b2a44" opacity=".18"/><rect x="4" y="4" width="672" height="440" rx="28" fill="url(#mb)"/>
+      <rect x="12" y="12" width="656" height="424" rx="22" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="2"/>
+      <g fill="#2a73a8" stroke="#6bb6e6" stroke-width="2"><circle cx="40" cy="40" r="7"/><circle cx="640" cy="40" r="7"/><circle cx="40" cy="408" r="7"/><circle cx="640" cy="408" r="7"/></g>
+      <text x="74" y="50" font-family="Pretendard,sans-serif" font-size="20" font-weight="700" letter-spacing="1" fill="#ffffff" fill-opacity=".9">piBrain</text>
+      <rect x="140" y="64" width="280" height="360" rx="16" fill="#0e1116"/>
+      <rect x="152" y="76" width="256" height="336" rx="4" fill="#14171c"/>
+      <g filter="url(#mks)"><circle cx="515" cy="128" r="26" fill="#0e1116"/></g>
+      <circle cx="515" cy="128" r="17" fill="url(#ml)" stroke="#2d3746" stroke-width="2"/>
+      <circle cx="509" cy="122" r="4" fill="#9fb3c8" opacity=".8"/>
+      <text x="515" y="172" text-anchor="middle" font-family="Pretendard,sans-serif" font-size="11" font-weight="700" fill="#ffffff" fill-opacity=".6" letter-spacing="1">CAMERA</text>
       <rect id="dev-led-glow" x="592" y="192" width="60" height="60" rx="8" fill="#000" opacity="0" filter="url(#dev-glow)"/>
-      <rect id="dev-led" x="596" y="196" width="52" height="52" rx="6" fill="#f2f3f4" stroke="#d4d8dc" stroke-width="2"/>
-      <g class="dev-btn" id="dev-btn-4"><circle cx="505" cy="296" r="26"/><text x="505" y="304">4</text></g>
-      <g class="dev-btn" id="dev-btn-1"><circle cx="447" cy="350" r="26"/><text x="447" y="358">1</text></g>
-      <g class="dev-btn" id="dev-btn-2"><circle cx="505" cy="404" r="26"/><text x="505" y="412">2</text></g>
-      <g class="dev-btn" id="dev-btn-3"><circle cx="563" cy="350" r="26"/><text x="563" y="358">3</text></g>
+      <rect x="590" y="190" width="64" height="64" rx="14" fill="#2a73a8"/>
+      <rect id="dev-led" x="598" y="198" width="48" height="48" rx="10" fill="#f6f7f8" stroke="#ffffff" stroke-width="2"/>
+      <text x="622" y="274" text-anchor="middle" font-family="Pretendard,sans-serif" font-size="11" font-weight="700" fill="#ffffff" fill-opacity=".6" letter-spacing="1">LED</text>
+      <circle cx="505" cy="350" r="92" fill="#2a73a8" opacity=".55"/>
+      <g class="dev-btn" id="dev-btn-4" filter="url(#mks)"><circle cx="505" cy="296" r="25" fill="url(#mk)" stroke="#c9d1da" stroke-width="1.5"/><text x="505" y="303" text-anchor="middle" font-family="Pretendard,sans-serif" font-size="18" font-weight="700" fill="#5a6573">4</text></g>
+      <g class="dev-btn" id="dev-btn-1" filter="url(#mks)"><circle cx="447" cy="350" r="25" fill="url(#mk)" stroke="#c9d1da" stroke-width="1.5"/><text x="447" y="357" text-anchor="middle" font-family="Pretendard,sans-serif" font-size="18" font-weight="700" fill="#5a6573">1</text></g>
+      <g class="dev-btn" id="dev-btn-2" filter="url(#mks)"><circle cx="505" cy="404" r="25" fill="url(#mk)" stroke="#c9d1da" stroke-width="1.5"/><text x="505" y="411" text-anchor="middle" font-family="Pretendard,sans-serif" font-size="18" font-weight="700" fill="#5a6573">2</text></g>
+      <g class="dev-btn" id="dev-btn-3" filter="url(#mks)"><circle cx="563" cy="350" r="25" fill="url(#mk)" stroke="#c9d1da" stroke-width="1.5"/><text x="563" y="357" text-anchor="middle" font-family="Pretendard,sans-serif" font-size="18" font-weight="700" fill="#5a6573">3</text></g>
     </svg>
     <canvas class="dev-screen" id="dev-screen" width="240" height="320"></canvas>
     <!-- [화면] 탭에서만: 그림 속 화면 바깥 위(X)·왼쪽(Y)에 눈금 — 화면 안 글자는 가리지 않는다. 마우스 자리의 X·Y 를 그 눈금 줄에 표시, 누르면 X·Y 칸에 넣는다(261130 — 아이들이 x·y 를 잘 몰라서) -->
-    <div class="dev-axis" id="dev-axis" hidden aria-hidden="true"><span class="dev-ax-name dev-ax-name--x" style="left:58.824%">X →</span><span class="dev-ax-name dev-ax-name--y" style="top:77.692%">Y ↓</span><span class="dev-ax dev-ax--x" style="left:23.529%">0</span><span class="dev-ax dev-ax--x dev-ax--minor" style="left:32.353%">60</span><span class="dev-ax dev-ax--x" style="left:41.176%">120</span><span class="dev-ax dev-ax--x dev-ax--minor" style="left:50.000%">180</span><span class="dev-ax dev-ax--x" style="left:58.824%">240</span><span class="dev-ax dev-ax--y" style="top:16.154%">0</span><span class="dev-ax dev-ax--y dev-ax--minor" style="top:31.538%">80</span><span class="dev-ax dev-ax--y" style="top:46.923%">160</span><span class="dev-ax dev-ax--y dev-ax--minor" style="top:62.308%">240</span><span class="dev-ax dev-ax--y" style="top:77.692%">320</span><span class="dev-pos dev-pos--x" id="dev-pos-x" hidden></span><span class="dev-pos dev-pos--y" id="dev-pos-y" hidden></span></div>
+    <div class="dev-axis" id="dev-axis" hidden aria-hidden="true"><span class="dev-ax-name dev-ax-name--x" style="left:23.529%">X →</span><span class="dev-ax-name dev-ax-name--y" style="top:16.154%">Y ↓</span><span class="dev-ax dev-ax--x" style="left:23.529%">0</span><span class="dev-ax dev-ax--x" style="left:41.176%">120</span><span class="dev-ax dev-ax--x" style="left:58.824%">240</span><span class="dev-ax dev-ax--y" style="top:16.154%">0</span><span class="dev-ax dev-ax--y" style="top:46.923%">160</span><span class="dev-ax dev-ax--y" style="top:77.692%">320</span><span class="dev-pos dev-pos--x" id="dev-pos-x" hidden></span><span class="dev-pos dev-pos--y" id="dev-pos-y" hidden></span></div>
     <span class="dev-badge" id="dev-badge" data-key="dev_preview" hidden>미리보기</span>
     <!-- [음성] 말하는 동안만 뜨는 말풍선(261102). 스피커 자리는 확인 전이라 그리지 않고 기기 전체에서 나오는 것처럼 둔다 -->
     <div class="dev-say" id="dev-say" hidden><span class="dev-say__wave" aria-hidden="true"><i></i><i></i><i></i></span><span class="dev-say__text" id="dev-say-text"></span></div>
@@ -243,7 +259,7 @@
     <div class="result-box" id="stt-result" data-empty><span data-key="stt_result_ph">[말해 보기]를 누르고 말하면 여기에 글자로 나와요.</span></div>
     <div class="title-row"><div class="form-label" data-key="record">녹음</div><span class="st-inline" id="rec-status" role="status"></span></div>
     <div class="btn-row">
-      <label class="rec-sec"><input type="number" id="rec-sec" value="5" min="1" max="30" inputmode="numeric" aria-label="녹음 시간(초)"><span data-key="second">초</span></label>
+      <label class="rec-sec"><input type="number" id="rec-sec" value="5" min="1" max="30" inputmode="numeric" aria-label="녹음 시간(초)" data-pb-step="1"><span data-key="second">초</span></label>
       <button class="btn btn-tint btn-grow" id="rec-btn" onclick="recordMic()"><i class="fa-solid fa-microphone"></i><span data-key="record">녹음</span></button>
       <button class="btn" id="rec-replay" onclick="replayMic()"><i class="fa-solid fa-repeat"></i><span data-key="replay">다시 듣기</span></button>
     </div>
@@ -261,9 +277,9 @@
     <textarea id="lcd-text" data-key="lcd_ph" placeholder="화면에 보일 글자를 적어 보세요" oninput="updateLcdPreview()"></textarea>
 
     <div class="field-grid">
-      <label><span data-key="font_size">글자 크기</span><input type="number" id="lcd-size" value="24" min="8" max="80" step="2" oninput="updateLcdPreview()"/></label>
-      <label><span data-key="x_pos">X 위치</span><input type="number" id="lcd-x" value="10" min="0" max="230" oninput="updateLcdPreview()"/></label>
-      <label><span data-key="y_pos">Y 위치</span><input type="number" id="lcd-y" value="10" min="0" max="310" oninput="updateLcdPreview()"/></label>
+      <label><span data-key="font_size">글자 크기</span><input type="number" id="lcd-size" value="24" min="8" max="80" step="2" data-pb-step="2" oninput="updateLcdPreview()"/></label>
+      <label><span data-key="x_pos">X 위치</span><input type="number" id="lcd-x" value="10" min="0" max="230" data-pb-step="10" oninput="updateLcdPreview()"/></label>
+      <label><span data-key="y_pos">Y 위치</span><input type="number" id="lcd-y" value="10" min="0" max="310" data-pb-step="10" oninput="updateLcdPreview()"/></label>
       <label><span data-key="text_color">글자색</span><input type="color" id="lcd-fg" value="#ffffff" oninput="updateLcdPreview()"/></label>
       <label><span data-key="bg_color">배경색</span><input type="color" id="lcd-bg" value="#000000" oninput="updateLcdPreview()"/></label>
     </div>
@@ -297,7 +313,7 @@
   </div>
 </div>
 <script src="/static/ko2en.js?ver=261130v7"></script>
-<script src="/static/pibo-ui.js?ver=261130v7"></script>
+<script src="/static/pibo-ui.js?ver=261130v10"></script>
 <script src="/static/index.js?ver=261130v7"></script>
 <script>/* 언어 select 를 지금 언어에 맞춘다(바꾸는 건 toggleLang → applyLang) */
   (function () { var sel = document.getElementById('lang_sel'); if (!sel) return;
