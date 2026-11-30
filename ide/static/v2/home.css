@@ -72,7 +72,7 @@ html[data-theme="dark"] .act__no { color: #17140f; }
 .home-app__tx b { font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; }
 .home-app__d { font-size: 13px; color: var(--v2-ink-3); line-height: 1.45; }
 .home-app__go { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--pen-ink);
-  padding-top: 10px; border-top: 1px dashed var(--v2-line); width: 100%; }
+  padding-top: 10px; border-top: 1px solid var(--v2-line); width: 100%; }
 .home-app__go i { font-size: 12px; transition: transform .16s ease; }
 .home-app:hover .home-app__go i { transform: translateX(4px); }
 /* 앱 색(키트 --app-*, 261123 B안) — 그림 바탕 · 그림자 · 이름 앞 아이콘. 상단바·대기 페이지의 같은 아이콘과 같은 색 */
@@ -107,7 +107,7 @@ html[data-theme="dark"] .act__no { color: #17140f; }
 .home-run { position: absolute; top: 12px; right: 12px; padding: 3px 9px; border: 2px solid var(--v2-red); border-radius: 6px; color: var(--v2-red);
   font-size: 12.5px; font-weight: 700; letter-spacing: .02em;
   box-shadow: inset 0 0 0 2px var(--v2-surface), inset 0 0 0 3px var(--v2-red); background: var(--v2-surface); opacity: .92; }
-.home-tag { position: absolute; top: -1px; right: 18px; padding: 6px 8px 7px; background: var(--hl); color: var(--v2-ink); font-size: 11.5px; font-weight: 700;
+.home-tag { position: absolute; top: -1px; right: 18px; padding: 6px 8px 7px; background: var(--hl); color: var(--v2-ink); font-size: 12px; font-weight: 700;
   border-radius: 0 0 6px 6px; line-height: 1; }
 .act__grid--list .home-run { top: 50%; right: 60px; transform: translateY(-50%); }
 .home[data-going] .home-app, .home[data-going] .home-side, .home[data-going] .sheet__head { transition: opacity .18s ease; opacity: .4; }
@@ -121,7 +121,7 @@ html[data-theme="dark"] .act__no { color: #17140f; }
 .card-st h2, .memo h2 { margin: 0 0 6px; padding-bottom: 10px; border-bottom: 2px solid var(--v2-frame-line); font-family: var(--serif); font-size: 17px; font-weight: 700;
   color: var(--v2-ink); display: flex; align-items: center; gap: 9px; }
 .card-st h2 > i { color: var(--v2-red); font-size: 15px; }
-.card-st h2 em { margin-left: auto; font-style: normal; font-weight: 400; font-size: 11.5px; color: var(--v2-ink-3); font-family: var(--font-ui); white-space: nowrap; }
+.card-st h2 em { margin-left: auto; font-style: normal; font-weight: 400; font-size: 12px; color: var(--v2-ink-3); font-family: var(--font-ui); white-space: nowrap; }
 .home-row { display: flex; align-items: center; gap: 10px; font-size: 13.5px; padding: 9px 2px; color: var(--v2-ink-2); border-bottom: 1px solid var(--v2-line); }
 .home-row:last-child { border-bottom: 0; }
 .home-row > i { width: 18px; text-align: center; color: var(--v2-ink-3); font-size: 13px; flex: none; }
@@ -280,3 +280,12 @@ html[data-style="dev"] .home-run { border-radius: 3px; }
 html[data-style="dev"] .memo { border-radius: 6px; box-shadow: none; }
 html[data-style="dev"] .home-side > * { border-radius: 6px; box-shadow: none; }
 html[data-style="dev"] .home-app__ic, html[data-style="dev"] .act__grid--list .home-app__ic { border-radius: 6px; box-shadow: none; }
+
+/* 다듬기(261130, 사용자 시안 승인) — 카드 이름 앞 색 아이콘은 캐릭터 그림과 겹쳐서 뺀다(개발자 스타일은 그림이 없어 아이콘을 남긴다),
+   작은 글자 12px 이상, 꼬리말 링크는 누르기 쉽게, 낮은 화면(학교 노트북 768)은 그림 칸을 줄여 꼬리말까지 한 화면에 */
+html:not([data-style="dev"]) .home-app__nic { display: none; }
+.home-li > span small { font-size: 12px; }
+.home-foot a { min-height: 32px; padding: 0 4px; }
+@media (min-width: 1001px) and (max-height: 820px) {
+  .act__grid:not(.act__grid--list) .home-app__art { height: 72px; }
+}
