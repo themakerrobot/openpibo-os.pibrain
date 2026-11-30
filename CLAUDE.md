@@ -259,6 +259,15 @@ fetch(`http://${location.hostname}/tools?enable=off`, { keepalive: true })
 
 ---
 
+## 마이크 (261130, 사용자 — 마이크가 있는 보드)
+
+- **overlay 를 파이보와 같은 `googlevoicehat-soundcard` 로**(예전 `max98357a` 는 재생 전용이라 녹음 장치가 안 생겼다). 스피커는 그대로, 녹음 장치 `sndrpigooglevoi`, `asound.conf` 에 파이보와 같은 `dmic_sv`. 작업 명령은 IMAGE.md '소리 카드'. 마이크 없는 보드에 넣어도 된다
+- 실측(fc1a8f31): 소리는 채널 2 에만, DC 평균 약 -0.3 → 증폭 `Boost` 40%. `SpeechToText.listen` 이 그대로 받아 적음('안녕하세요 파이버입니다' — '파이보' 를 잘못 듣는 건 모델 한계, 파이보도 같음)
+- `Audio.record` 는 파이보와 같은 처리(파이보 CLAUDE.md '음성 인식 · TTS · 메모리' 의 STT 절)
+- **`Audio.play` 음량은 카드 이름으로**(사용자 — 번호는 바뀔 수 있다): `/proc/asound/cards` 에서 `sndrpigooglevoi` → 없으면 `MAX98357A`(옛 overlay). 전엔 `MAX98357A` 고정이라 overlay 를 바꾼 보드에서 음량 조절이 안 먹었다
+- 옛 overlay 보드: 재생·TTS·대화 음성·체험 앱 소리는 그대로, 녹음은 '마이크를 찾지 못했어요', 음성 인식은 빈 글자
+- 아직 안 한 것: 도구 [음성]의 녹음·[말해 보기], 음성 인식 블록 열기 — 마이크 없는 보드를 어떻게 보일지 정한 뒤
+
 ## 한 로봇 한 사용자 — 사용권 (261129, 사용자)
 
 **파이보와 같은 코드다** — 규칙·흐름·확인은 **파이보 리포 CLAUDE.md '한 로봇 한 사용자'**. IDE `run_ide.py` `/lease`(같은 블록) · 키트 `pibo-ui.js` '사용권' 절 · `launch.html`(종료 페이지 `?ended=`) · `v2/home.js` · `v2/ide.js` 14(저장 안 한 작업). 템플릿에서 `pibo-ui.js` 를 앱 스크립트 뒤로 옮기지 말 것(끊긴 화면이 `enable=off`·`stop` 을 못 막는다). **PiBrain 실기기 확인 필요**
