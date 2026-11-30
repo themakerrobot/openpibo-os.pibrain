@@ -75,7 +75,7 @@ The piBrain picture on the left follows along: a pressed button lights up, the w
 
 ![Tools: Screen](images/tools_lcd.png)
 
-- **Screen**: choose the text, size, position and color and show it on the screen (LCD, 240×320). The screen in the picture on the left has an X (across) scale along its top edge and a Y (down) scale along its left edge; move the mouse over it to see X and Y on the scales, and click to put that spot into [X position] and [Y position]. [Home screen] goes back to the first screen with the IP address
+- **Screen**: choose the text, size, position and color and show it on the screen (LCD, 240×320). The screen in the picture on the left has an X (across) scale above it and a Y (down) scale to its left; move the mouse over the screen to see X and Y on the scales, and click to put that spot into [X position] and [Y position]. [Home screen] goes back to the first screen with the IP address
 
 (app-classifier)=
 ## Teach AI (classifier)
