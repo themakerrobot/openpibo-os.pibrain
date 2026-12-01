@@ -39,7 +39,12 @@
   $id('v2_file').addEventListener('click', function () { setSide(true); });
   // 편집기·실행 화면을 누르면 서랍을 닫는다(Blockly 가 전파를 막으므로 캡처 단계에서 받는다)
   Array.prototype.forEach.call(document.querySelectorAll('.v2-editor__stage, .v2-stage'), function (el) {
-    el.addEventListener('pointerdown', function () { if (document.body.getAttribute('data-side') === 'open') setSide(false); }, true);
+    el.addEventListener('pointerdown', function (e) {
+      // 빈 작업판 카드([새 파일]·[예제 열기]·[내 파일 열기])는 빼고 — 여기서 서랍을 닫으면 카드가 옆으로 옮겨져(placeStart)
+      // 누른 자리에서 손을 뗄 때 카드가 없어 클릭이 안 됐다. 두 번 눌러야 했다(261201 기기). 카드는 제 할 일로 서랍을 다룬다
+      if (e.target && e.target.closest && e.target.closest('.v2-start__card')) return;
+      if (document.body.getAttribute('data-side') === 'open') setSide(false);
+    }, true);
   });
   // 파일을 열면(#codepath 가 바뀌면) 닫는다
   new MutationObserver(function () { if (($id('codepath').textContent || '').trim()) setSide(false); })
