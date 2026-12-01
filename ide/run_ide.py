@@ -1255,12 +1255,16 @@ async def handle_save(sid, d):
       return
     codeText = d['codetext']
     codePath = d['codepath']
+    created = not os.path.exists(codePath)
     os.makedirs(os.path.dirname(codePath), exist_ok=True)
     with open(codePath, 'w') as f:
       f.write(codeText)
     shutil.chown(os.path.dirname(codePath), user='pi', group='pi')
     # 다 썼다는 확인. 클라이언트는 이걸 받아야 미저장 표시를 지운다
     await app.sio.emit('update', {'saved': codePath}, to=sid)
+    # 처음 생긴 파일(예제 갤러리로 연 사본 등)이면 서랍 목록도 다시 보낸다 — 전엔 새로 고쳐야 목록에 보였다(261201 기기)
+    if created and os.path.dirname(codePath) == PATH.rstrip('/'):
+      await app.sio.emit('update_file_manager', {'data': read_directory(PATH), 'path': PATH}, to=sid)
   except Exception as err:
     await app.sio.emit('update', {'dialog': 'err_save', 'detail': str(err)}, to=sid)
 

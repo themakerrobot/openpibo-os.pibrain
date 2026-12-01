@@ -728,7 +728,10 @@ function renderBars(box, clf, vec, threshold, answerEl) {
   const probs = predict(clf, vec);
   let best = 0;
   for (let i = 1; i < probs.length; i++) if (probs[i] > probs[best]) best = i;
-  if (box.childElementCount !== clf.classes.length) {
+  // 종류 이름이 바뀌어도(이름을 고쳐 다시 가르침) 다시 그린다 — 전엔 개수만 봐서 예전 이름이 남았다(261201 기기)
+  const key = clf.classes.join('\u0001');
+  if (box.childElementCount !== clf.classes.length || box.getAttribute('data-cls') !== key) {
+    box.setAttribute('data-cls', key);
     box.innerHTML = clf.classes.map(c =>
       `<div class="bar"><span class="bar-name" title="${esc(c)}">${esc(c)}</span><span class="bar-track"><span class="bar-fill"></span></span><span class="bar-val"></span></div>`).join('');
   }
