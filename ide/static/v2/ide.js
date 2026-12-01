@@ -489,6 +489,24 @@
     });
   })();
 
+  /* 11-1) 개발자 스타일(고등 이상)은 코딩을 파이썬으로 연다 (261201, 사용자) ─────────────── */
+  /* 서버 init 이 지난번 파일을 확장자대로 연 뒤, 열린 파일이 없을 때만 파이썬 모드로 바꾼다(파일이 있으면 그 모드 그대로).
+     빈 작업판의 [새 파일] 카드도 '새 파이썬 파일' 로 — 새 파일은 지금 모드로 .py 가 붙는다 */
+  (function devPython() {
+    if (document.documentElement.getAttribute('data-style') !== 'dev') return;
+    var nb = document.querySelector('[data-start="new"] b'), ns = document.querySelector('[data-start="new"] small');
+    if (nb) nb.setAttribute('data-key', 'v2_start_new_py');
+    if (ns) ns.setAttribute('data-key', 'v2_start_new_py_d');
+    if (typeof setLanguage === 'function' && typeof lang !== 'undefined') { try { setLanguage(lang); } catch (e) { /* 무시 */ } }
+    function toPy() {
+      if ($('#codepath').text()) return;
+      var py = document.querySelector('div[name=codetype] button[name=python]');
+      if (py && !py.classList.contains('checked')) py.click();
+    }
+    if (typeof socket !== 'undefined') socket.on('init', function () { setTimeout(toPy, 0); });
+    setTimeout(toPy, 2500);   // init 을 놓쳤을 때
+  })();
+
   /* 12) [처음 화면] (261123) ────────────────────────────────────────────────── */
   /* 같은 탭으로 대문에 간다. 저장 안 한 게 있으면 묻는다(떠나면 실행 중인 프로그램도 멈춘다 — index.js beforeunload) */
   var leavingOk = false;   // [처음 화면] 에서 이미 물었으면 브라우저가 또 묻지 않게(13)
