@@ -2,7 +2,7 @@
    쉬움: 초등 저학년용. 카메라·변수·이미지를 블록 안에 숨기고 고르기만 하면 되는 블록(ez_*)으로 툴박스를 새로 짠다.
    전체: 지금 툴박스 그대로.
    - customblock.js(수정 금지)·customblock_toolbox.js(영문판 델타)는 건드리지 않는다. 툴박스는 updateToolbox 를 감싸 바꿔 낀다
-   - 고른 수준은 브라우저에 기억(localStorage 'pibo_block_level'). 파일에는 넣지 않는다 — 툴박스만 바뀌고,
+   - 고른 수준은 브라우저에 기억(localStorage 'pibo_block_level'). 고른 적 없으면 기본 스타일은 쉬움·개발자 스타일은 전체(261201). 파일에는 넣지 않는다 — 툴박스만 바뀌고,
      쉬움에서 전체 수준 파일을 열어도 블록은 그대로 다 보인다
    - 쉬움 블록이 만드는 파이썬은 기존 블록과 같은 객체 이름(camera·_face·detect·oled·device·motion·audio)을 쓴다 — 섞어 써도 하나씩만 만든다
    - 화면 그림은 ide/static/ez/<그림>_<가로>x<세로>.png(kids/screen.py 로 미리 그림), 효과음은 kids/sounds/*.wav
@@ -12,7 +12,9 @@
   if (!window.Blockly) return;
   var PIBRAIN = /brain/i.test(document.documentElement.getAttribute('data-product') || '');
   var KEY = 'pibo_block_level';
-  var LEVEL = 'all';
+  // 처음 값(고른 적 없을 때): 기본 스타일(초·중)은 쉬움, 개발자 스타일(고등 이상)은 전체(261201, 사용자)
+  var DEV = document.documentElement.getAttribute('data-style') === 'dev' || /(?:^|;\s*)pibo_style=dev(?:;|$)/.test(document.cookie);
+  var LEVEL = DEV ? 'all' : 'easy';
   try { var v = localStorage.getItem(KEY); if (v === 'easy' || v === 'all') LEVEL = v; } catch (e) { /* 사생활 모드 */ }
   var ROOT = '/home/pi/openpibo-os';
   var W = PIBRAIN ? 240 : 128, H = PIBRAIN ? 320 : 64;

@@ -1845,6 +1845,8 @@ input[type="number"] { -moz-appearance: textfield; }
   box-shadow: none !important; background: transparent !important; text-align: center !important; font-weight: 700; color: var(--v2-ink); }
 .pb-step:focus-within { border-color: var(--v2-accent); box-shadow: 0 0 0 3px var(--v2-ring); }
 html[data-style="dev"] .pb-step { border-radius: 2px; }
+/* 개발자 스타일(고등 이상, 261201): 카드 제목 앞 노란 띠(학습지 시절 장식)는 뺀다 */
+html[data-style="dev"] .pb-title::before, html[data-style="dev"] body.pb-v2 .mark::before, html[data-style="dev"] .card-title::before { display: none; }
 /* 앱 메뉴 — 상단바 [앱] 버튼과 펼친 판 */
 .pb-apps-bt { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; margin-left: 12px; margin-right: auto;
   border: 1px solid var(--v2-line-2); border-radius: var(--r-ctl); background: var(--v2-surface); color: var(--v2-ink);
