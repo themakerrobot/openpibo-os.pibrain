@@ -14,8 +14,8 @@
   <meta name="description" content="piBrain — 블록·파이썬 코딩 · 도구 · AI 가르치기 / Block and Python coding, tools, teach AI" />
   <link rel="shortcut icon" href="/static/icon.png?ver=261124v1" type="image/png"/>
   <link rel="stylesheet" href="/static/all.min.css"/>
-  <link rel="stylesheet" href="/static/pibo-ui.css?ver=261130v12"/>
-  <link rel="stylesheet" href="/static/index.css?ver=261130v12"/>
+  <link rel="stylesheet" href="/static/pibo-ui.css?ver=261201v2"/>
+  <link rel="stylesheet" href="/static/index.css?ver=261201v2"/>
   <title data-key="title">도구</title>
   <script>/* 화면 밝기를 첫 페인트 전에 (쿠키 pibo_theme, 기본 soft) */
     (function () { try { var m = document.cookie.match(/(?:^|;\s*)pibo_theme=(light|soft|dark)/);
@@ -243,7 +243,7 @@
     <div class="result-box" id="stt-result" data-empty><span data-key="stt_result_ph">[말해 보기]를 누르고 말하면 여기에 글자로 나와요.</span></div>
     <div class="title-row"><div class="form-label" data-key="record">녹음</div><span class="st-inline" id="rec-status" role="status"></span></div>
     <div class="btn-row">
-      <label class="rec-sec"><input type="number" id="rec-sec" value="5" min="1" max="30" inputmode="numeric" aria-label="녹음 시간(초)"><span data-key="second">초</span></label>
+      <label class="rec-sec"><input type="number" id="rec-sec" value="5" min="1" max="30" inputmode="numeric" aria-label="녹음 시간(초)" data-pb-step="1"><span data-key="second">초</span></label>
       <button class="btn btn-tint btn-grow" id="rec-btn" onclick="recordMic()"><i class="fa-solid fa-microphone"></i><span data-key="record">녹음</span></button>
       <button class="btn" id="rec-replay" onclick="replayMic()"><i class="fa-solid fa-repeat"></i><span data-key="replay">다시 듣기</span></button>
     </div>
@@ -261,9 +261,9 @@
     <textarea id="lcd-text" data-key="lcd_ph" placeholder="화면에 보일 글자를 적어 보세요" oninput="updateLcdPreview()"></textarea>
 
     <div class="field-grid">
-      <label><span data-key="font_size">글자 크기</span><input type="number" id="lcd-size" value="24" min="8" max="80" step="2" oninput="updateLcdPreview()"/></label>
-      <label><span data-key="x_pos">X 위치</span><input type="number" id="lcd-x" value="10" min="0" max="230" oninput="updateLcdPreview()"/></label>
-      <label><span data-key="y_pos">Y 위치</span><input type="number" id="lcd-y" value="10" min="0" max="310" oninput="updateLcdPreview()"/></label>
+      <label><span data-key="font_size">글자 크기</span><input type="number" id="lcd-size" value="24" min="8" max="80" step="2" data-pb-step="2" oninput="updateLcdPreview()"/></label>
+      <label><span data-key="x_pos">X 위치</span><input type="number" id="lcd-x" value="10" min="0" max="230" data-pb-step="10" oninput="updateLcdPreview()"/></label>
+      <label><span data-key="y_pos">Y 위치</span><input type="number" id="lcd-y" value="10" min="0" max="310" data-pb-step="10" oninput="updateLcdPreview()"/></label>
       <label><span data-key="text_color">글자색</span><input type="color" id="lcd-fg" value="#ffffff" oninput="updateLcdPreview()"/></label>
       <label><span data-key="bg_color">배경색</span><input type="color" id="lcd-bg" value="#000000" oninput="updateLcdPreview()"/></label>
     </div>
@@ -297,7 +297,7 @@
   </div>
 </div>
 <script src="/static/ko2en.js?ver=261130v7"></script>
-<script src="/static/pibo-ui.js?ver=261130v12"></script>
+<script src="/static/pibo-ui.js?ver=261201v2"></script>
 <script src="/static/index.js?ver=261130v7"></script>
 <script>/* 언어 select 를 지금 언어에 맞춘다(바꾸는 건 toggleLang → applyLang) */
   (function () { var sel = document.getElementById('lang_sel'); if (!sel) return;

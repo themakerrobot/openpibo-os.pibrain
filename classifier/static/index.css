@@ -70,9 +70,9 @@ body[data-tab="store"] .pb-resizer { display: none !important; }
 
 /* ── 종류 카드 ────────────────────────────────────────────── */
 #cls_list { display: flex; flex-direction: column; gap: 10px; }
-.cls-card {
-  background: var(--pb-bg);
-  border: 1px solid var(--pb-border);
+.cls-card {   /* 판 안 카드는 선 대신 면(통합 솔루션 261201) */
+  background: var(--v2-sunken);
+  border: 1px solid transparent;
   border-radius: var(--pb-radius);
   padding: 10px;
   display: flex; flex-direction: column; gap: 8px;
@@ -143,7 +143,7 @@ body[data-tab="store"] .pb-resizer { display: none !important; }
   display: flex; flex-direction: column; align-items: center; gap: 3px;
 }
 .crop-box canvas { width: 96px; height: 96px; border-radius: 4px; display: block; }
-.crop-box figcaption { color: #fff; font-size: 11px; }
+.crop-box figcaption { color: #fff; font-size: 12px; }
 .stage-bar {
   width: min(100%, calc((100vh - 150px) * 4 / 3));
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -302,7 +302,7 @@ body.pb-v2 .store-menu > .is-danger:hover { background: var(--v2-red-t) !importa
 .steps > li[data-state="now"] .steps__body > small { color: var(--v2-ink-2); }
 .steps > li[data-state="done"] .steps__n { background: var(--v2-tint); color: var(--v2-tint-ink); font-size: 0; }
 .steps > li[data-state="done"] .steps__n::before { content: "\f00c"; font: var(--fa-font-solid, 900 12px "Font Awesome 6 Free"); font-size: 12px; }
-.steps > li[data-state="todo"] { background: transparent; border-style: dashed; }
+.steps > li[data-state="todo"] { background: var(--v2-sunken); border-color: transparent; }
 .steps__cls { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .steps__cls:empty { display: none; }
 .steps__chip {

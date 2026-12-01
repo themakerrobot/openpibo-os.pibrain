@@ -470,4 +470,11 @@
   });
 
   render();
+  // 앱 화면의 앱 메뉴 [설정](261201, 키트 addAppMenu)은 /?settings=1 로 온다 — 설정 창을 열고 주소에서 지운다
+  try {
+    if (new URLSearchParams(location.search).get('settings') === '1') {
+      history.replaceState(null, '', location.pathname);
+      setTimeout(openSettings, 0);
+    }
+  } catch (e) { /* 옛 브라우저 */ }
 })();

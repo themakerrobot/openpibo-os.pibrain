@@ -493,12 +493,15 @@
   /* 같은 탭으로 대문에 간다. 저장 안 한 게 있으면 묻는다(떠나면 실행 중인 프로그램도 멈춘다 — index.js beforeunload) */
   var leavingOk = false;   // [처음 화면] 에서 이미 물었으면 브라우저가 또 묻지 않게(13)
   var homeBt = document.getElementById('home_bt');
-  if (homeBt) homeBt.addEventListener('click', function () {
-    var go = function () { leavingOk = true; location.href = location.origin + '/'; };
+  // 떠나기 전에 저장 안 한 것을 묻는다 — [처음 화면] 과 키트 앱 메뉴(261201, PiboUI addAppMenu → PiboIDE.leave)가 같이 쓴다
+  function leave(next) {
+    var go = function () { leavingOk = true; next(); };
     var dirty = !!$('#codecheck').html();
     if (!dirty) { go(); return; }
     Promise.resolve(confirm_popup(t('home_unsaved'), { okLabel: t('home_go') })).then(function (ok) { if (ok) go(); });
-  });
+  }
+  if (window.PiboIDE) window.PiboIDE.leave = leave;
+  if (homeBt) homeBt.addEventListener('click', function () { leave(function () { location.href = location.origin + '/'; }); });
 
 
   /* 14) 한 로봇 한 사용자(261129) ─────────────────────────────────────────── */
