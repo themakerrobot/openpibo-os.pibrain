@@ -855,11 +855,153 @@
     tabPrefix: tabPrefix, goHome: goHome, restartSelf: restartSelf, restartInPlace: restartInPlace, enterService: enterService,
     busy: busy, text: tr, lang: curLang,
     getTheme: getTheme, setTheme: setTheme, getStyle: getStyle, setStyle: setStyle, ui: UI, countTo: countTo,
-    fullscreen: fsToggle, screenReset: screenReset, leaseAsk: leaseAsk, onKicked: onKicked,
+    fullscreen: fsToggle, screenReset: screenReset, initSteppers: initSteppers, leaseAsk: leaseAsk, onKicked: onKicked,
     leaseOwn: function () { return LS.own; }   // 이 화면이 사용권을 쥐었나(묻는 창이 떠 있는 동안은 false)
   };
 
-  function initAll() { leaseStart(); initShell(); addThemeButton(); syncThemeButtons(); initFullscreen(); watchTitle(); markAlerts(); initBrand(); initHomeButton(); addHelpButton(); initNames(); }
+  /* ── 숫자 칸 [−] 값 [+] (261130 — 되돌린 디자인 커밋에서 기능만 다시, 261201) ──
+     data-pb-step 이 붙은 input[type=number] 만 감싼다(모터 점 숫자 등은 그대로). 누르면 step 만큼 올리고 min~max 로 자른 뒤 input·change 를 보낸다 */
+  function stepNum(inp, dir) {
+    if (inp.disabled) return;
+    var st = parseFloat(inp.getAttribute('data-pb-step')) || parseFloat(inp.step) || 1, v = parseFloat(inp.value);
+    if (isNaN(v)) v = parseFloat(inp.min) || 0;
+    v = Math.round((v + dir * st) / st) * st;
+    if (inp.min !== '' && v < parseFloat(inp.min)) v = parseFloat(inp.min);
+    if (inp.max !== '' && v > parseFloat(inp.max)) v = parseFloat(inp.max);
+    inp.value = String(+v.toFixed(3));
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function initSteppers(root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll('input[type=number][data-pb-step]'), function (inp) {
+      if (inp.parentNode && inp.parentNode.classList && inp.parentNode.classList.contains('pb-step')) return;
+      var w = document.createElement('span'); w.className = 'pb-step';
+      inp.parentNode.insertBefore(w, inp);
+      var mk = function (dir, txt) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'pb-step__b'; b.tabIndex = -1;
+        b.textContent = txt; b.setAttribute('aria-hidden', 'true');
+        b.addEventListener('click', function () { stepNum(inp, dir); });
+        return b;
+      };
+      w.appendChild(mk(-1, '\u2212')); w.appendChild(inp); w.appendChild(mk(1, '+'));
+    });
+  }
+
+  /* ── 앱 메뉴 (261201, 사용자 — '통합 솔루션 느낌') ─────────────────────────
+     상단바 제품 이름 옆 [앱] → 앱 여덟 개(색 아이콘 · 이름 · 한 줄)를 고르면 처음 화면을 거치지 않고 바로 옮긴다.
+     body[data-pb-help] 가 있는 앱 화면(코딩·도구·AI 가르치기·대화·카드 코딩·로봇 놀이)에만. 대문은 그 자체가 앱 고르는 곳이라 없다.
+     옮기는 길은 대문과 같다: 코딩은 /ide, 서비스 앱은 대기 페이지(enterService — 사용권·켜기는 대기 페이지가 한다), 설정은 대문 창(/?settings=1),
+     도움말은 8080. 코딩은 저장 안 한 게 있으면 먼저 묻는다(PiboIDE.leave). 문구는 아래 APP_TEXT(두 제품 같은 파일 — piBrain 은 *_pb) */
+  var APP_LIST = [
+    { id: 'code', icon: 'fa-code', col: '#2f72d6' },
+    { id: 'tools', svc: 'tools', icon: 'fa-screwdriver-wrench', col: '#d4502a' },
+    { id: 'classifier', svc: 'classifier', icon: 'fa-graduation-cap', col: '#7454d0' },
+    { id: 'llm', svc: 'llm', icon: 'fa-comments', col: '#2a8a55' },
+    { id: 'cards', svc: 'cards', icon: 'fa-shapes', col: '#c96506' },
+    { id: 'play', svc: 'play', icon: 'fa-gamepad', col: '#127f86' },
+    { id: 'settings', icon: 'fa-gear', col: '#68737f' },
+    { id: 'guide', icon: 'fa-circle-question', col: '#b07d08' }
+  ];
+  var APP_TEXT = {
+    apps:       { ko: '앱', en: 'Apps' },
+    apps_title: { ko: '{0} 앱', en: '{0} apps' },
+    apps_now:   { ko: '지금 쓰는 앱', en: 'Current app' },
+    code:       { ko: ['코딩', '블록 · 파이썬'], en: ['Coding', 'Blocks · Python'] },
+    tools:      { ko: ['도구', '동작 · 카메라 · 음성'], en: ['Tools', 'Motion · Camera · Voice'] },
+    tools_pb:   { ko: ['도구', '버튼 · LED · 카메라 · 음성'], en: ['Tools', 'Buttons · LED · Camera · Voice'] },
+    classifier: { ko: ['AI 가르치기', '사진 · 손 · 얼굴 · 몸'], en: ['Teach AI', 'Photos · Hands · Faces · Bodies'] },
+    llm:        { ko: ['대화', '글로 이야기해요'], en: ['Chat', 'Talk in text'] },
+    cards:      { ko: ['카드 코딩', '순서 · 반복 익히기'], en: ['Card coding', 'Steps and loops'] },
+    play:       { ko: ['로봇 놀이', '키우기 · 조종하기'], en: ['Robot play', 'Pet · Remote control'] },
+    play_pb:    { ko: ['로봇 놀이', '키우기 · 픽셀 그림'], en: ['Robot play', 'Pet · Pixel art'] },
+    settings:   { ko: ['설정', '밝기 · WiFi · 전원'], en: ['Settings', 'Brightness · WiFi · Power'] },
+    guide:      { ko: ['도움말', '사용법 · 블록 가이드'], en: ['Help', 'How-to · Block guide'] }
+  };
+  function appTx(k) { var l = curLang() === 'en' ? 'en' : 'ko', v = APP_TEXT[k]; return v ? v[l] : k; }
+  var appPop = null, appBtn = null;
+  function isBrain() { return /brain/i.test(document.documentElement.getAttribute('data-product') || ''); }
+  function appGo(a) {
+    var host = location.hostname;
+    var go = function () {
+      fsLeaving = Date.now();
+      if (a.id === 'code') location.href = 'http://' + host + '/ide';
+      else if (a.id === 'settings') location.href = 'http://' + host + '/?settings=1';
+      else if (a.id === 'guide') location.href = 'http://' + host + ':8080/?lang=' + curLang();
+      else if (a.id === 'home') location.href = 'http://' + host + '/';
+      else enterService(a.svc);
+    };
+    if (window.PiboIDE && typeof PiboIDE.leave === 'function') PiboIDE.leave(go); else go();
+  }
+  function appClose() {
+    if (!appPop) return;
+    appPop.parentNode && appPop.parentNode.removeChild(appPop); appPop = null;
+    if (appBtn) appBtn.setAttribute('aria-expanded', 'false');
+  }
+  function appOpen() {
+    appClose();
+    var cur = document.body.getAttribute('data-pb-help') || '', brain = isBrain();
+    var prod = brain ? 'piBrain' : 'piBo';
+    var pop = document.createElement('div');
+    pop.className = 'pb-apps'; pop.id = 'pb_apps'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', fmt(appTx('apps_title'), [prod]));
+    var h = '<div class="pb-apps__head">' + esc(fmt(appTx('apps_title'), [prod])) + '</div><div class="pb-apps__grid">';
+    APP_LIST.forEach(function (a) {
+      var t = appTx(brain && APP_TEXT[a.id + '_pb'] ? a.id + '_pb' : a.id), now = a.id === cur;
+      h += '<button type="button" class="pb-apps__item' + (now ? ' is-now' : '') + '" data-app="' + a.id + '"' + (now ? ' aria-current="page"' : '') + '>' +
+           '<span class="pb-apps__ic" style="background:' + a.col + '"><i class="fa-solid ' + a.icon + '" aria-hidden="true"></i></span>' +
+           '<span class="pb-apps__tx"><b>' + esc(t[0]) + '</b><small>' + esc(now ? appTx('apps_now') : t[1]) + '</small></span></button>';
+    });
+    h += '</div><div class="pb-apps__foot"><button type="button" class="pb-apps__home" data-app="home"><i class="fa-solid fa-house" aria-hidden="true"></i><span>' + esc(tr('home')) + '</span></button>' +
+         '<span class="pb-apps__host">' + esc(prod + ' · ' + location.hostname) + '</span></div>';
+    pop.innerHTML = h;
+    document.body.appendChild(pop);
+    var r = appBtn.getBoundingClientRect(), vw = document.documentElement.clientWidth || window.innerWidth;
+    pop.style.top = Math.round(r.bottom + 8) + 'px';
+    pop.style.left = Math.round(Math.max(8, Math.min(vw - pop.offsetWidth - 8, r.left))) + 'px';
+    pop.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-app]') : null;
+      if (!b) return;
+      var id = b.getAttribute('data-app');
+      if (id === cur) { appClose(); appBtn.focus(); return; }
+      var a = id === 'home' ? { id: 'home' } : APP_LIST.filter(function (x) { return x.id === id; })[0];
+      appClose(); appGo(a);
+    });
+    appBtn.setAttribute('aria-expanded', 'true');
+    appPop = pop;
+    var first = pop.querySelector('.pb-apps__item.is-now') || pop.querySelector('.pb-apps__item');
+    if (first) first.focus();
+  }
+  function fmt(s, a) { return String(s).replace(/\{(\d)\}/g, function (m, i) { return a[i] == null ? '' : a[i]; }); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function addAppMenu() {
+    if (!document.body.getAttribute('data-pb-help') || document.getElementById('pb_apps_bt')) return;
+    var brand = document.querySelector('.pb-header__brand, .v2-brand');
+    if (!brand || !brand.parentNode) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'pb_apps_bt'; b.className = 'pb-apps-bt';
+    b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'pb_apps');
+    b.innerHTML = '<i class="fa-solid fa-grip" aria-hidden="true"></i><span></span>';
+    function label() { b.lastChild.textContent = appTx('apps'); b.title = appTx('apps'); }
+    label();
+    brand.parentNode.insertBefore(b, brand.nextSibling);
+    appBtn = b;
+    b.addEventListener('click', function (e) { e.stopPropagation(); if (appPop) appClose(); else appOpen(); });
+    document.addEventListener('click', function (e) { if (appPop && !appPop.contains(e.target)) appClose(); });
+    document.addEventListener('keydown', function (e) {
+      if (!appPop) return;
+      if (e.key === 'Escape') { appClose(); b.focus(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        var items = Array.prototype.slice.call(appPop.querySelectorAll('.pb-apps__item')), i = items.indexOf(document.activeElement);
+        if (i < 0) return;
+        var d = e.key === 'ArrowDown' ? 2 : e.key === 'ArrowUp' ? -2 : e.key === 'ArrowRight' ? 1 : -1;
+        var n = items[Math.max(0, Math.min(items.length - 1, i + d))]; if (n) { n.focus(); e.preventDefault(); }
+      }
+    });
+    window.addEventListener('resize', appClose);
+    var sel = document.getElementById('language') || document.getElementById('lang_sel');
+    if (sel) sel.addEventListener('change', function () { setTimeout(function () { label(); if (appPop) appOpen(); }, 0); });
+  }
+
+  function initAll() { leaseStart(); initShell(); addThemeButton(); syncThemeButtons(); initFullscreen(); watchTitle(); markAlerts(); initBrand(); initHomeButton(); addHelpButton(); initNames(); initSteppers(); addAppMenu(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
   else initAll();
 })();

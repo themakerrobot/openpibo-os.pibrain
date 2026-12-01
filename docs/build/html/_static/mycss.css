@@ -191,3 +191,13 @@ code.literal { border-radius: 5px; padding: .1em .35em; font-size: .88em; }
 
 /* API 페이지: 클래스·메서드 이름 칸 */
 dl.py > dt { border-radius: 8px; }
+
+/* 통합 솔루션 층(261201) — 키트 .pb-header 와 같게: 흰 막대 + 옅은 선, 고딕 제품 이름, 앱 이름은 세로 구분선 */
+.pb-topbar { --pb-frame: #ffffff; --pb-frame-2: rgba(17, 24, 39, .06); --pb-frame-3: rgba(17, 24, 39, .10);
+  --pb-frame-line: rgba(17, 24, 39, .10); --pb-frame-ink: #1d232e; }
+html[data-pb-theme="dark"] .pb-topbar { --pb-frame: #1b1e24; --pb-frame-2: rgba(255, 255, 255, .07); --pb-frame-3: rgba(255, 255, 255, .12);
+  --pb-frame-line: rgba(255, 255, 255, .10); --pb-frame-ink: #e8eaee; }
+.pb-topbar__brand b { font-family: var(--font-stack); font-weight: 800; font-size: 17px; letter-spacing: -.02em; }
+.pb-topbar__app, html[data-pb-theme="dark"] .pb-topbar__app { border: 0; border-left: 1px solid rgba(17, 24, 39, .22); border-radius: 0;
+  background: none; color: #4b5363; padding: 2px 0 2px 10px; margin-left: 4px; font-size: 13px; font-weight: 600; }
+html[data-pb-theme="dark"] .pb-topbar__app { border-left-color: rgba(255, 255, 255, .22); color: #c1c6cf; }

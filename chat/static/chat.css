@@ -80,7 +80,7 @@ main.chat { position: relative; }
 .chat-card__tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 6px; }
 .chat-card__tag { padding: 1px 8px; border-radius: var(--r-pill); background: var(--v2-sunken); color: var(--v2-ink-3); font-size: 12px; font-weight: var(--fw-b); font-variant-numeric: tabular-nums; }
 .chat-card__tag.is-tool { background: var(--v2-tint); color: var(--v2-tint-ink); }
-.chat-card__tag.is-off { background: transparent; border: 1px dashed var(--v2-line-2); }
+.chat-card__tag.is-off { background: transparent; border: 1px solid var(--v2-line-2); }
 .chat-cards__hint { flex: 1 0 100%; margin: 6px 0 0; font-size: 12.5px; color: var(--v2-ink-3); font-weight: 400; }
 
 .msg { display: flex; flex-direction: column; max-width: 78%; animation: pb-rise .18s ease-out both; }
@@ -141,3 +141,11 @@ main.chat { position: relative; }
   .msg, .dots > i { animation: none; }
   .chat-card { transition: none; } .chat-card:hover:not(:disabled) { transform: none; }
 }
+
+/* 다듬기(261130) — 파일이 없는 모델 카드도 글은 읽히게(흐린 건 아이콘·꼬리표만), 누르는 칸 32px 이상 */
+body.pb-v2 .chat-card:disabled { opacity: 1; background: var(--v2-sunken) !important; border-style: solid !important; box-shadow: none !important; }
+body.pb-v2 .chat-card:disabled .chat-card__ic { opacity: .5; }
+body.pb-v2 .chat-card:disabled .chat-card__tag { color: var(--v2-ink-3); }
+.chat-speak { min-height: 36px; padding: 0 4px; }
+.chat-speak input { width: 20px; height: 20px; }
+.chat-vol { min-height: 36px; }

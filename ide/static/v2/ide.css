@@ -244,7 +244,7 @@ body.v2-app a { color: inherit; text-decoration: none; cursor: pointer; }
    첫 그림이 오면 ide.js 가 data-has 를 달고, 그때부터 사진 바탕(--c-live)이 된다 */
 .v2-live:not([data-has]) { background: var(--c-bg); }
 .v2-live:not([data-has])::before {
-  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 1.5px dashed var(--c-line-2); border-radius: inherit; pointer-events: none;
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 1px solid var(--c-line); border-radius: inherit; pointer-events: none;
 }
 .v2-live:not([data-has]) .v2-live__empty { color: var(--c-ink-3); }
 /* 그림이 한 장도 안 왔으면 한 줄로 접는다(260930). 4:3 빈 칸이 약 240px 을 차지해 768 높이에서 출력 칸이 좁았다 */
@@ -694,6 +694,9 @@ body[data-stage="closed"] .pb-resizer[data-target="v2_stage"] { display: none; }
 }
 .v2-start__ic--ex { background: var(--v2-yellow-t); color: var(--v2-yellow-ink); }
 .v2-start__ic--open { background: var(--c-press); color: var(--c-ink-2); }
+/* 통합 솔루션(261201): 색 상자 없이 선 아이콘, 비활성 [정지]는 칠하지 않음 */
+.v2-start__ic, .v2-start__ic--ex, .v2-start__ic--open { background: none; color: var(--c-accent); font-size: 26px; margin-bottom: 2px; }
+.v2-btn--stop.disabled, .v2-btn--stop:disabled { background: transparent; }
 @media (max-width: 700px), (max-height: 560px) {
   .v2-start { gap: 12px; }
   .v2-start__title { font-size: 17px; }
@@ -731,14 +734,12 @@ body[data-stage="closed"] .pb-resizer[data-target="v2_stage"] { display: none; }
    서랍·실행 화면은 종이색, 그 안의 칸은 흰 종이에 옅은 테두리, 제목은 명조. 블록 작업판은 흰 바탕 그대로
    ========================================================================== */
 .v2-drawer, .v2-stage.pb-pane { background: var(--c-side); }
-.v2-files, .v2-preview, .v2-term { border: 1px solid var(--c-line); border-radius: 12px; box-shadow: 0 1px 3px rgba(74, 63, 46, .06); }
+.v2-files, .v2-preview, .v2-term { border: 1px solid var(--c-line); border-radius: 12px; box-shadow: var(--pb-sheet-sh); }
 .v2-drawer__head, .v2-start__title, .v2-brand b { font-family: var(--serif); }
-.v2-start__card { border-radius: 14px; border-width: 1.5px; }
-/* 대문 활동 카드와 같은 말투 — 아이콘 딱지에 판화처럼 어긋난 그림자, 누르면 종이가 들린다 */
-.v2-start__ic { border-radius: 14px; box-shadow: 3px 3px 0 var(--v2-accent-t2); }
-.v2-start__ic--ex { box-shadow: 3px 3px 0 rgba(214, 170, 60, .35); }
-.v2-start__ic--open { box-shadow: 3px 3px 0 var(--v2-line); }
-.v2-start__card:hover { box-shadow: 4px 5px 0 var(--v2-accent-t2); }
+.v2-start__card { border-radius: 14px; box-shadow: var(--pb-sheet-sh); }
+/* 통합 솔루션(261201): 아이콘은 상자·판화 그림자 없이 선 아이콘, 누르면 옅은 깊이 */
+.v2-start__ic, .v2-start__ic--ex, .v2-start__ic--open { box-shadow: none; }
+.v2-start__card:hover { box-shadow: 0 2px 4px rgba(16, 24, 40, .06), 0 10px 24px rgba(16, 24, 40, .08); }
 .v2-btn--run, .v2-btn--stop { border-radius: 10px; }
 .v2-app .blocklyTreeRow .customIcon { border-radius: 6px; }
 
@@ -775,7 +776,7 @@ body[data-stage="closed"] .pb-resizer[data-target="v2_stage"] { display: none; }
 .v2-ex__learn > em { font-style: normal; font-size: var(--fs-xs); color: var(--c-ink-3); margin-right: 2px; }
 .v2-ex__learn > span { padding: 1px 7px; border-radius: 999px; background: var(--ex-t); color: var(--c-ink); font-size: var(--fs-xs); }
 .v2-ex__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: auto; padding-top: 8px;
-  border-top: 1px dashed var(--c-line); font-size: var(--fs-xs); color: var(--c-ink-3); }
+  border-top: 1px solid var(--c-line); font-size: var(--fs-xs); color: var(--c-ink-3); }
 .v2-ex__foot i { margin-right: 4px; }
 .v2-ex__min { white-space: nowrap; }
 .v2-ex__need { display: flex; flex-wrap: wrap; gap: 2px 10px; }

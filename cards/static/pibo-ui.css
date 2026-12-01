@@ -1788,6 +1788,94 @@ body.kids[data-app="cards"] #start_bt > i { color: var(--app-kids); }
 }
 
 /* ==========================================================================
+   통합 솔루션 층 (261201, 사용자 — '통합솔루션 느낌', 시안 승인)
+   앱 여덟 개가 한 제품의 화면으로 보이게: 흰 상단바 + [앱] 메뉴(pibo-ui.js addAppMenu) · 중립 회색 바탕 · 같은 판(옅은 선 + 깊이) ·
+   판 안 카드는 선 대신 면 · 점선 없음 · 비활성은 칠하지 않음 · 제목도 고딕(--serif 를 고딕으로). 배치·버튼 글자·크기는 그대로.
+   학습지 층 토큰을 덮는다(색은 여기만). 개발자 스타일은 이 아래에서 다시 덮는다
+   ========================================================================== */
+:root, html[data-theme="soft"] {
+  --serif: var(--font-ui);
+  --v2-frame: #ffffff; --v2-frame-2: rgba(17, 24, 39, .06); --v2-frame-3: rgba(17, 24, 39, .10); --v2-frame-line: rgba(17, 24, 39, .10);
+  --v2-frame-ink: #1d232e; --v2-frame-dim: #4b5363;
+  --v2-seg-on: #ffffff; --v2-seg-on-ink: #12455c; --v2-seg-on-sh: 0 0 0 1px rgba(17, 24, 39, .14), 0 1px 2px rgba(16, 24, 40, .06); --v2-seg-sh: 0 0 0 1px rgba(17, 24, 39, .10);
+  --v2-rail: #ffffff;
+  --v2-canvas: #f3f4f6; --v2-top: #ffffff; --v2-surface: #ffffff; --v2-raise: #ffffff; --v2-sunken: #f5f6f8;
+  --v2-hover: #f1f3f6; --v2-press: #e7eaef; --v2-line: rgba(17, 24, 39, .10); --v2-line-2: rgba(17, 24, 39, .22);
+  --v2-ink: #1d232e; --v2-ink-2: #4b5363; --v2-ink-3: #636b7b;
+  --v2-meter: #d5d9e0; --v2-shadow: rgba(16, 24, 40, .14);
+  --pb-sheet-sh: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .04); --pb-grid: transparent;
+}
+html[data-theme="light"] {
+  --v2-frame: #ffffff; --v2-canvas: #f8f9fb; --v2-rail: #ffffff; --v2-sunken: #f7f8fa; --v2-hover: #f2f4f7;
+}
+html[data-theme="dark"] {
+  --v2-frame: #1b1e24; --v2-frame-2: rgba(255, 255, 255, .07); --v2-frame-3: rgba(255, 255, 255, .12); --v2-frame-line: rgba(255, 255, 255, .10);
+  --v2-frame-ink: #e8eaee; --v2-frame-dim: #c1c6cf; --v2-rail: #1b1e24;
+  --v2-seg-on: #2a2f37; --v2-seg-on-ink: #e8eaee; --v2-seg-on-sh: 0 0 0 1px rgba(255, 255, 255, .12); --v2-seg-sh: 0 0 0 1px rgba(255, 255, 255, .08);
+  --v2-canvas: #14161a; --v2-top: #1b1e24; --v2-surface: #1b1e24; --v2-raise: #22262d; --v2-sunken: #181b20;
+  --v2-hover: #262a31; --v2-press: #2e333b; --v2-line: rgba(255, 255, 255, .09); --v2-line-2: rgba(255, 255, 255, .22);
+  --v2-ink: #e8eaee; --v2-ink-2: #c1c6cf; --v2-ink-3: #9aa1ad;
+  --v2-meter: #3a3f48; --v2-shadow: rgba(0, 0, 0, .5);
+  --pb-sheet-sh: 0 1px 2px rgba(0, 0, 0, .3); --pb-grid: transparent;
+}
+/* 상단바 — 흰 띠, 아래 옅은 선 한 줄. 제품 이름 굵은 고딕, 앱 이름은 얇은 세로선 뒤 보조 글자 */
+.pb-header, .v2-top { background: var(--v2-frame) !important; border-bottom: 1px solid var(--v2-frame-line) !important; }
+.pb-header__brand b, .v2-brand b { font-family: var(--font-ui); font-weight: 800; font-size: 17px; letter-spacing: -.02em; }
+.pb-header__app, .v2-app .v2-brand > span { border: 0; border-left: 1px solid var(--v2-line-2); border-radius: 0; background: none;
+  padding: 0 0 0 12px; margin-left: 10px; color: var(--v2-ink-2); font-weight: 600; font-size: 13px; }
+/* 바탕 · 판 — 고른 회색 위 흰 판(옅은 선 + 아주 옅은 깊이), 모눈 점 없음 */
+body.pb-v2 .pb-panes { background-image: none; }
+body.pb-v2 .pb-pane, body.pb-v2 article > section, .pb-panel { border-color: var(--v2-line); box-shadow: var(--pb-sheet-sh); }
+body.tl .card { border-color: var(--v2-line); }
+/* 비활성 — 칠하지 않고 글자만 옅게 */
+body.pb-v2 button:disabled, body.pb-v2 .btn:disabled, body.tl .btn:disabled { background: transparent !important; box-shadow: none !important; }
+/* 빈 화면 · 메뉴의 점선 → 실선 */
+.pb-help__more { border-top-style: solid; }
+/* 숫자 칸 [−] 값 [+] (261130 기능, 261201 다시) */
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }
+.pb-step { flex: none !important; width: auto; display: inline-flex; align-items: stretch; height: var(--ctl-md); border: 1px solid var(--v2-line-2); border-radius: var(--r-ctl);
+  background: var(--v2-raise); overflow: hidden; vertical-align: middle; flex: none; }
+.pb-step .pb-step__b { -webkit-appearance: none; appearance: none; flex: none !important; width: 36px !important; min-width: 36px !important; max-width: 36px; height: auto; padding: 0 !important; margin: 0; border: 0 !important;
+  border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--v2-ink-2); font: 700 18px/1 var(--font-ui); cursor: pointer; }
+.pb-step .pb-step__b:hover { background: var(--v2-hover) !important; color: var(--v2-ink); }
+.pb-step .pb-step__b:active { background: var(--v2-press) !important; }
+.pb-step input[type="number"] { width: 56px !important; min-width: 0 !important; height: auto !important; margin: 0 !important; padding: 0 4px !important;
+  border: 0 !important; border-left: 1px solid var(--v2-line) !important; border-right: 1px solid var(--v2-line) !important; border-radius: 0 !important;
+  box-shadow: none !important; background: transparent !important; text-align: center !important; font-weight: 700; color: var(--v2-ink); }
+.pb-step:focus-within { border-color: var(--v2-accent); box-shadow: 0 0 0 3px var(--v2-ring); }
+html[data-style="dev"] .pb-step { border-radius: 2px; }
+/* 앱 메뉴 — 상단바 [앱] 버튼과 펼친 판 */
+.pb-apps-bt { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; margin-left: 12px; margin-right: auto;
+  border: 1px solid var(--v2-line-2); border-radius: var(--r-ctl); background: var(--v2-surface); color: var(--v2-ink);
+  font: 600 13px/1 var(--font-ui); cursor: pointer; white-space: nowrap; }
+.pb-apps-bt > i { color: var(--v2-ink-2); font-size: 13px; }
+.pb-apps-bt:hover, .pb-apps-bt[aria-expanded="true"] { background: var(--v2-hover); }
+.pb-apps-bt:focus { outline: 3px solid var(--v2-focus); outline-offset: 1px; }
+.pb-apps { position: fixed; z-index: 1200; width: 440px; max-width: calc(100vw - 16px); padding: 12px;
+  background: var(--v2-raise); color: var(--v2-ink); border: 1px solid var(--v2-line); border-radius: 14px;
+  box-shadow: 0 16px 40px var(--v2-shadow); font-family: var(--font-ui); animation: pb-pop .14s ease-out; }
+.pb-apps__head { margin: 2px 6px 8px; font-size: 12px; font-weight: 700; color: var(--v2-ink-3); }
+.pb-apps__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.pb-apps__item { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 10px; border: 0; border-radius: 10px;
+  background: none; color: var(--v2-ink); font: inherit; text-align: left; cursor: pointer; }
+.pb-apps__item:hover, .pb-apps__item:focus { background: var(--v2-hover); outline: none; }
+.pb-apps__item:focus { box-shadow: inset 0 0 0 2px var(--v2-focus); }
+.pb-apps__item.is-now { background: var(--v2-accent-t); }
+.pb-apps__ic { flex: none; width: 34px; height: 34px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; }
+.pb-apps__tx { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pb-apps__tx b { font-size: 14px; font-weight: 700; line-height: 1.25; }
+.pb-apps__tx small { font-size: 12px; color: var(--v2-ink-3); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-apps__item.is-now small { color: var(--v2-accent-ink); font-weight: 600; }
+.pb-apps__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 4px 0; border-top: 1px solid var(--v2-line); }
+.pb-apps__home { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: none;
+  color: var(--v2-ink-2); font: 600 13px var(--font-ui); cursor: pointer; }
+.pb-apps__home:hover, .pb-apps__home:focus { background: var(--v2-hover); outline: none; }
+.pb-apps__host { font-size: 12px; color: var(--v2-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 999px) { .pb-apps-bt > span { display: none; } .pb-apps-bt { padding: 0 9px; } }
+@media (prefers-reduced-motion: reduce) { .pb-apps { animation: none; } }
+
+/* ==========================================================================
    개발자 스타일 (261126, 사용자 — 특성화고 납품용, '누가 봐도 개발자가 쓰는 툴'. 배치는 그대로, 색·모서리·장식만)
    html[data-style="dev"] — 대문 [설정] → 화면 스타일(학습지 · 개발자). 로봇에 저장(/home/pi/.pibo_style)하고 IDE(80)가 쿠키 pibo_style 로 내려 준다.
    각 화면 첫머리 스크립트가 쿠키를 읽어 붙인다. 밝기는 그대로 브라우저마다: 어둡게 = 어두운 판, 밝게·부드럽게 = 밝은 판.

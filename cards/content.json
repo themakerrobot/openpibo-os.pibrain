@@ -13,7 +13,7 @@
     "m:happy1":     {"kind": "motion", "arg": "happy1", "icon": "fa-face-laugh-beam", "device": ["pibo"], "ko": "기뻐", "en": "Happy"},
     "m:excite1":    {"kind": "motion", "arg": "excite1", "icon": "fa-bolt", "device": ["pibo"], "ko": "신나", "en": "Excited"},
     "m:sad3":       {"kind": "motion", "arg": "sad3", "icon": "fa-face-sad-tear", "device": ["pibo"], "ko": "슬퍼", "en": "Sad"},
-    "m:think1":     {"kind": "motion", "arg": "think1", "icon": "fa-face-grin-beam-sweat", "device": ["pibo"], "ko": "음…", "en": "Think"},
+    "m:think1":     {"kind": "motion", "arg": "think1", "icon": "fa-face-grin-beam-sweat", "device": ["pibo"], "ko": "생각하기", "en": "Think"},
     "m:hey1":       {"kind": "motion", "arg": "hey1", "icon": "fa-bullhorn", "device": ["pibo"], "ko": "이봐", "en": "Hey"},
     "m:boring1":    {"kind": "motion", "arg": "boring1", "icon": "fa-face-rolling-eyes", "device": ["pibo"], "ko": "심심해", "en": "Bored"},
     "m:wave1":      {"kind": "motion", "arg": "wave1", "icon": "fa-music", "device": ["pibo"], "ko": "흔들흔들", "en": "Wiggle"},
