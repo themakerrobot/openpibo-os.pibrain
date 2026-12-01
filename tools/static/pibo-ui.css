@@ -1873,6 +1873,10 @@ html[data-style="dev"] .pb-step { border-radius: 2px; }
 .pb-apps__home:hover, .pb-apps__home:focus { background: var(--v2-hover); outline: none; }
 .pb-apps__host { font-size: 12px; color: var(--v2-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 999px) { .pb-apps-bt > span { display: none; } .pb-apps-bt { padding: 0 9px; } }
+.pb-apps-bt.has-status { margin-right: 0; }
+.pb-header__status { display: flex; align-items: center; gap: 8px; margin-left: -4px; margin-right: auto; min-width: 0; white-space: nowrap; }   /* 상단바 간격 12 - 4 = [앱]과 8px */
+.pb-header__status > * { margin-left: 0 !important; }
+.pb-header__status > #state:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .pb-apps { animation: none; } }
 
 /* ==========================================================================

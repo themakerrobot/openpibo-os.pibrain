@@ -983,6 +983,15 @@
     function label() { b.lastChild.textContent = appTx('apps'); b.title = appTx('apps'); }
     label();
     brand.parentNode.insertBefore(b, brand.nextSibling);
+    // 제품 이름 칸 안의 상태 칩(도구 '로봇 준비 중' 등)은 [앱] 뒤로 꺼낸다 — [앱] 자리가 칩 길이로 흔들리지 않게,
+    // 칩을 눌러도 로봇 화면 초기화(screenReset)가 안 돌게(261201, 사용자 b안). 앱 코드는 칩을 id 로 찾으니 그대로
+    var app = brand.querySelector('.pb-header__app');
+    if (app && app.nextSibling) {
+      var st = document.createElement('span'); st.className = 'pb-header__status';
+      var n = app.nextSibling;
+      while (n) { var nx = n.nextSibling; if (n.nodeType === 1) st.appendChild(n); else brand.removeChild(n); n = nx; }
+      if (st.firstChild) { b.parentNode.insertBefore(st, b.nextSibling); b.classList.add('has-status'); }
+    }
     appBtn = b;
     b.addEventListener('click', function (e) { e.stopPropagation(); if (appPop) appClose(); else appOpen(); });
     document.addEventListener('click', function (e) { if (appPop && !appPop.contains(e.target)) appClose(); });
