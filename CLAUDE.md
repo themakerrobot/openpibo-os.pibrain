@@ -889,7 +889,7 @@ classifier 언어 토글, 검수 보고서 구조, Tools 서비스.
 
 - **기본 소리 크기**: 대문 [설정] → '기본 소리 크기'(0~100, 10씩) + [들어 보기](그 크기로 '딩'). 로봇에 저장 `/home/pi/.pibo_volume`(80 이면 파일을 지운다 — 없으면 80). IDE `GET/POST /ui_volume {volume[, test]}`
   - **앱은 바꾼 적이 없으면 이 값으로 시작하고, 앱 안에서 바꾸면 바꾼 값을 쓴다(사용자 '바꾸면 바꾼값')**: 대화(`localStorage chat_volume` 이 없을 때만 `GET /api/volume`) · 파이보 도구(`tools_volume`, 없으면 `GET /volume_default`, 서버 `volume_of` 기본도) ·
-    카드 코딩·로봇 놀이(`settings.json` 의 `volume` 이 있을 때만 — 카드 코딩 [설정]은 값이 바뀌었을 때만 저장(`vol_mine`), 없으면 `kids/robot.py` `robot_volume()`. 전엔 60) · piBrain 도구(막대가 없어 늘 이 값 — 전엔 말하기 100 · 녹음 80)
+    카드 코딩·로봇 놀이(`settings.json` 의 `volume` 이 있을 때만 — 카드 코딩 [설정]은 값이 바뀌었을 때만 저장(`vol_mine`), 없으면 `kids/robot.py` `robot_volume()`. 전엔 60 — 예전 판은 [설정]을 저장할 때마다 60 을 같이 적어서, 새 판은 바꾼 값에 `vol_set: true` 를 붙이고 표시 없는 60 은 안 바꾼 것으로 본다(`saved_volume`)) · piBrain 도구(막대가 없어 늘 이 값 — 전엔 말하기 100 · 녹음 80)
   - **코딩은 코드에 적은 값(사용자)** — `Audio.play(volume=80)` 기본은 그대로. 이 설정을 따르지 않는다
   - **공장 초기화 → 80**(`reset_extra` 가 파일을 지운다). 납품 기본값을 바꾸려면 이미지에 `echo 60 > /home/pi/.pibo_volume`(IMAGE.md)
   - 파일을 읽는 곳이 다섯(IDE · 대화 · 파이보 도구 · piBrain 도구 · `kids/robot.py`) — 경로를 바꾸면 같이

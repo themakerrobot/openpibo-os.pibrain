@@ -42,7 +42,7 @@ sys.path.insert(0, BASE_DIR)
 sys.path.insert(1, SHARED_DIR)
 
 import blocks                     # noqa: E402
-from robot import make_robot, robot_volume, SOUND_DIR  # noqa: E402
+from robot import make_robot, robot_volume, saved_volume, SOUND_DIR  # noqa: E402
 
 with open(os.path.join(BASE_DIR, 'content.json'), encoding='utf-8') as f:
   CONTENT = json.load(f)
@@ -106,7 +106,9 @@ vol_mine = [False]        # settings.json 에 volume 이 있다 = 카드 코딩�
 
 def save_settings():
   s = dict(settings)
-  if not vol_mine[0]:
+  if vol_mine[0]:
+    s['vol_set'] = True       # 바꾼 값 표시 — 예전 판이 적어 둔 기본값 60 과 가르려고(kids/robot.py saved_volume)
+  else:
     s.pop('volume', None)
   write_json('settings.json', s)
 profiles = {}             # {'7': {'icon': 'fa-cat', 'made': 시각}}
@@ -993,9 +995,9 @@ def main():
 
   saved = read_json('settings.json', {})
   settings = dict(DEFAULT_SETTINGS, **{k: v for k, v in saved.items() if k in DEFAULT_SETTINGS})
-  vol_mine[0] = 'volume' in saved
-  if not vol_mine[0]:
-    settings['volume'] = robot_volume()
+  v = saved_volume(saved)
+  vol_mine[0] = v is not None
+  settings['volume'] = v if vol_mine[0] else robot_volume()
   profiles = {k: v for k, v in read_json('profiles.json', {}).items() if isinstance(v, dict)}
 
   kw = {'volume': settings['volume'], 'voice': settings['voice']}
