@@ -453,6 +453,18 @@ def robot_volume():
     return 80
 
 
+def saved_volume(s):
+  """settings.json 의 volume — 카드 코딩·로봇 놀이에서 바꾼 값일 때만, 아니면 None(261202).
+  예전 판은 카드 코딩 [설정]을 저장할 때마다 그때 기본값 60 을 같이 적었다. 그래서 표시(vol_set)가 없는 60 은 바꾼 적 없는 것으로 본다"""
+  v = (s or {}).get('volume')
+  if v is None or (v == 60 and not s.get('vol_set')):
+    return None
+  try:
+    return max(0, min(100, int(v)))
+  except (TypeError, ValueError):
+    return None
+
+
 def make_robot(device, cache_dir, fake=False, **kw):
   if fake:
     return FakeRobot(cache_dir, device=device, **kw)
