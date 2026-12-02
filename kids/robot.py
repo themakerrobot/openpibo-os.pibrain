@@ -441,6 +441,18 @@ class PiBrainRobot(BaseRobot):
     pass
 
 
+VOLUME_FILE = '/home/pi/.pibo_volume'   # 대문 [설정] 기본 소리 크기(261202) — 없으면 80
+
+
+def robot_volume():
+  """로봇 기본 소리 크기. 카드 코딩 [설정]·로봇 놀이 [소리]에서 바꾼 적이 없으면 이 값(바꾸면 settings.json 의 volume)"""
+  try:
+    with open(VOLUME_FILE) as f:
+      return max(0, min(100, int(f.read().strip())))
+  except (OSError, ValueError):
+    return 80
+
+
 def make_robot(device, cache_dir, fake=False, **kw):
   if fake:
     return FakeRobot(cache_dir, device=device, **kw)

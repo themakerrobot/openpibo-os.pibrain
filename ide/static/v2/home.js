@@ -230,6 +230,11 @@
         var cur = (window.PiboUI && PiboUI.getStyle) ? PiboUI.getStyle() : 'paper';
         return '<button type="button" data-style-pick="' + x[0] + '" aria-checked="' + (cur === x[0]) + '"><i class="fa-solid ' + x[1] + '"></i>' + esc(t('home_style_' + x[0])) + '</button>';
       }).join('') + '</div><small class="home-set__note">' + esc(t('home_style_note')) + '</small></div>' +
+      // 기본 소리 크기(261202) — 로봇에 저장(POST /ui_volume). 대화·도구·로봇 놀이·카드 코딩이 이 값으로 시작한다(코딩은 코드에 적은 값)
+      '<div class="home-set"><div class="home-set__lbl"><label for="set_vol">' + esc(t('home_set_volume')) + '</label></div><div class="home-vol">' +
+      '<i class="fa-solid fa-volume-low" aria-hidden="true"></i><input type="range" id="set_vol" min="0" max="100" step="10" value="80">' +
+      '<output id="set_vol_val" for="set_vol">80</output><button type="button" id="set_vol_test"><i class="fa-solid fa-play" aria-hidden="true"></i>' + esc(t('home_volume_test')) + '</button>' +
+      '</div><small class="home-set__note">' + esc(t('home_volume_note')) + '</small></div>' +
       '<button type="button" class="home-set__row" id="set_wifi"><i class="fa-solid fa-wifi home-set__ic"></i><span><b>' + esc(t('home_set_wifi')) + '</b><small>' + esc(t('home_set_wifi_d')) + '</small></span><i class="fa-solid fa-chevron-right"></i></button>' +
       '<button type="button" class="home-set__row" id="set_screen"><i class="fa-solid fa-display home-set__ic"></i><span><b>' + esc(t('home_set_screen')) + '</b><small>' + esc(t('home_set_screen_d')) + '</small></span><i class="fa-solid fa-rotate-left"></i></button>' +
       '<button type="button" class="home-set__row" id="set_info"><i class="fa-solid fa-circle-info home-set__ic"></i><span><b>' + esc(t('home_info')) + '</b><small>' + esc(t('home_info_d')) + '</small></span><i class="fa-solid fa-chevron-right"></i></button>' +
@@ -258,6 +263,19 @@
           .catch(function () { if (window.PiboUI) PiboUI.toast(t('home_style_fail'), 'error', 3000); });
       });
     });
+    (function () {
+      var rg = $('set_vol'), out = $('set_vol_val');
+      function show(v) { rg.value = v; out.textContent = v; }
+      function save(test) {
+        fetch(location.origin + '/ui_volume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ volume: +rg.value, test: !!test }) })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); })
+          .catch(function () { if (window.PiboUI) PiboUI.toast(t('home_volume_fail'), 'error', 3000); });
+      }
+      fetch(location.origin + '/ui_volume').then(function (r) { return r.json(); }).then(function (r) { if (r && r.volume != null) show(r.volume); }).catch(function () {});
+      rg.addEventListener('input', function () { out.textContent = rg.value; });
+      rg.addEventListener('change', function () { save(false); });
+      $('set_vol_test').addEventListener('click', function () { save(true); });
+    })();
     $('set_wifi').addEventListener('click', openWifi);
     $('set_info').addEventListener('click', openRobotInfo);
     $('set_screen').addEventListener('click', function () { if (window.PiboUI) PiboUI.screenReset(); });

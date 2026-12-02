@@ -288,6 +288,42 @@ async def set_ui_style(data: dict = Body(...)):
   resp.set_cookie('pibo_style', style, max_age=31536000, path='/', samesite='lax')
   return resp
 
+VOLUME_FILE = '/home/pi/.pibo_volume'   # 기본 소리 크기 0~100(261202, 사용자). 없으면 80 — 공장 초기화가 지운다.
+# 대화·도구·로봇 놀이·카드 코딩이 처음 이 값으로 시작하고, 그 앱에서 바꾸면 바꾼 값을 쓴다. 코딩(Audio.play)은 코드에 적은 값(기본 80) 그대로
+
+def ui_volume():
+  try:
+    with open(VOLUME_FILE) as f:
+      return max(0, min(100, int(f.read().strip())))
+  except (OSError, ValueError):
+    return 80
+
+@app.get('/ui_volume')
+async def get_ui_volume():
+  return {'volume': ui_volume()}
+
+@app.post('/ui_volume')
+async def set_ui_volume(data: dict = Body(...)):
+  try:
+    v = max(0, min(100, int(data.get('volume'))))
+  except (TypeError, ValueError):
+    return JSONResponse(content={'ok': False, 'error': 'bad volume'}, status_code=400)
+  try:
+    if v == 80:
+      if os.path.exists(VOLUME_FILE):
+        os.remove(VOLUME_FILE)
+    else:
+      with open(VOLUME_FILE, 'w') as f:
+        f.write(f'{v}\n')
+      _chown_pi(VOLUME_FILE)
+  except OSError as err:
+    return JSONResponse(content={'ok': False, 'error': str(err)}, status_code=500)
+  if data.get('test'):
+    # [들어 보기] — 그 크기로 '딩'. 기기마다 audio.py 가 달라(믹서 이름) 라이브러리로 튼다
+    bg([f'{ENV_PATH}/python3', '-c', 'import sys; from openpibo.audio import Audio; Audio().play(sys.argv[1], volume=int(sys.argv[2]), background=False)',
+        f'{KIDS_ROOT}/kids/sounds/ding.wav', str(v)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+  return {'ok': True, 'volume': v}
+
 # ── 한 로봇 한 사용자 — 사용권(261129, 사용자) ─────────────────────────────────────────
 # 로봇 하나는 한 화면만 쓴다. 앱 화면(키트 pibo-ui.js)·대문 카드·대기 페이지가 여기에 묻는다. 메모리에만 둔다(IDE 가 다시 뜨면 빈다).
 #   claim   쓰기 시작. 주인이 없거나(90초 동안 소식 없음) 같은 브라우저(cid)면 바로, 아니면 busy — 화면이 '끊고 여기서 쓸까요?' 를 묻고 force=1
@@ -1169,7 +1205,8 @@ def reset_extra():
     print(f'[restore] {kids}: {e}')
   for p in (glob.glob('/home/pi/mymotion.json*') + ['/home/pi/custom_motion.json', '/home/pi/.motion.json', '/home/pi/capture.jpg',
             '/home/pi/.tmp.py', '/home/pi/.tmp.jpg', '/home/pi/.tmp_tools.wav', '/home/pi/tmp.mp3',
-            '/home/pi/.pibo_style']):   # 화면 스타일 → 학습지(261126)
+            '/home/pi/.pibo_style',    # 화면 스타일 → 학습지(261126)
+            '/home/pi/.pibo_volume']):  # 기본 소리 크기 → 80(261202)
     try:
       if os.path.isfile(p) or os.path.islink(p):
         os.remove(p)

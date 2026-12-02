@@ -42,7 +42,7 @@ sys.path.insert(0, BASE_DIR)
 sys.path.insert(1, SHARED_DIR)
 
 import blocks                     # noqa: E402
-from robot import make_robot, SOUND_DIR  # noqa: E402
+from robot import make_robot, robot_volume, SOUND_DIR  # noqa: E402
 
 with open(os.path.join(BASE_DIR, 'content.json'), encoding='utf-8') as f:
   CONTENT = json.load(f)
@@ -99,8 +99,16 @@ def write_json(rel, data):
   os.replace(tmp, full)
 
 
-DEFAULT_SETTINGS = {'lesson': 0, 'volume': 60, 'voice': 'f1'}
+DEFAULT_SETTINGS = {'lesson': 0, 'volume': 80, 'voice': 'f1'}
 settings = dict(DEFAULT_SETTINGS)
+vol_mine = [False]        # settings.json 에 volume 이 있다 = 카드 코딩·로봇 놀이에서 바꿨다. 없으면 로봇 기본 소리 크기(261202)
+
+
+def save_settings():
+  s = dict(settings)
+  if not vol_mine[0]:
+    s.pop('volume', None)
+  write_json('settings.json', s)
 profiles = {}             # {'7': {'icon': 'fa-cat', 'made': 시각}}
 
 
@@ -909,12 +917,15 @@ async def api_settings(body: dict = Body(...)):
     if 'lesson' in s:
       settings['lesson'] = max(0, min(LESSON_MAX, int(s['lesson'])))     # 0 = 자유(지금까지 차시 전부)
     if 'volume' in s:
-      settings['volume'] = robot.volume = max(0, min(100, int(s['volume'])))
+      v = max(0, min(100, int(s['volume'])))
+      if v != settings['volume']:          # 바꿨을 때만 기억한다 — 안 바꾸면 로봇 기본 소리 크기를 따른다(261202)
+        settings['volume'] = robot.volume = v
+        vol_mine[0] = True
   except (TypeError, ValueError):
     return bad('bad number')
   if s.get('voice') in VOICES:
     settings['voice'] = robot.voice = s['voice']
-  write_json('settings.json', settings)
+  save_settings()
   return {'ok': True, 'settings': settings}
 
 
@@ -982,6 +993,9 @@ def main():
 
   saved = read_json('settings.json', {})
   settings = dict(DEFAULT_SETTINGS, **{k: v for k, v in saved.items() if k in DEFAULT_SETTINGS})
+  vol_mine[0] = 'volume' in saved
+  if not vol_mine[0]:
+    settings['volume'] = robot_volume()
   profiles = {k: v for k, v in read_json('profiles.json', {}).items() if isinstance(v, dict)}
 
   kw = {'volume': settings['volume'], 'voice': settings['voice']}

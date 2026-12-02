@@ -37,7 +37,7 @@ sys.path.insert(0, BASE_DIR)
 sys.path.insert(1, SHARED_DIR)
 
 from pet import Pet, PERSONALITY  # noqa: E402
-from robot import make_robot      # noqa: E402
+from robot import make_robot, robot_volume      # noqa: E402
 import pixel                      # noqa: E402
 
 with open(os.path.join(BASE_DIR, 'content.json'), encoding='utf-8') as f:
@@ -717,7 +717,7 @@ def main():
   DEVICE, DATA_DIR = args.device, args.data_dir
 
   s = read_json('settings.json', {})        # 카드 코딩 [설정]이 저장한 목소리·소리 크기
-  kw = {'volume': int(s.get('volume', 60)), 'voice': s.get('voice', 'f1')}
+  kw = {'volume': int(s.get('volume', robot_volume())), 'voice': s.get('voice', 'f1')}   # 바꾼 적이 없으면 로봇 기본 소리 크기(261202)
   if args.fake:
     kw['speed'] = args.fake_speed
   robot = make_robot(DEVICE, path('voice'), fake=args.fake, **kw)
