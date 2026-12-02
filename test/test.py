@@ -358,4 +358,4 @@ if __name__ == "__main__":
     print(f"Open http://<device-ip>:{PORT}/ in a browser.")
     print(f"Idle watchdog: shuts down after {IDLE_TIMEOUT}s without a heartbeat.")
 
-    uvicorn.run(app, host="0.0.0.0", port=PORT)
+    uvicorn.run(app, host="0.0.0.0", port=PORT, access_log=False)
