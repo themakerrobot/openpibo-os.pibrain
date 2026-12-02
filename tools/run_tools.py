@@ -667,7 +667,7 @@ async def tts(text: str, voice: str = 'f1'):
             sp = await ensure_speech()
             await asyncio.to_thread(sp.tts, text, filename=TTS_FILE, voice=voice)
         au = await ensure_audio()
-        await asyncio.to_thread(au.play, TTS_FILE, volume=100, background=False)
+        await asyncio.to_thread(au.play, TTS_FILE, volume=default_volume(), background=False)
         return JSONResponse({"ok": True})
     except Exception as e:
         return JSONResponse({"ok": False, "error": str(e)})
@@ -736,8 +736,17 @@ async def stt(sec: int = 10):
             print(f'[stt] {e}')
             return JSONResponse({"ok": False, "error": "stt_error"})
 
+VOLUME_FILE = '/home/pi/.pibo_volume'   # 대문 [설정] 기본 소리 크기(261202) — 없으면 80. 이 도구엔 막대가 없어 늘 이 값(전엔 말하기 100 · 녹음 80)
+
+def default_volume():
+    try:
+        with open(VOLUME_FILE) as f:
+            return max(0, min(100, int(f.read().strip())))
+    except (OSError, ValueError):
+        return 80
+
 @app.get('/record')
-async def record(sec: int = 5, volume: int = 80):
+async def record(sec: int = 5, volume: int = -1):
     """sec 초 녹음해 MIC_FILE 에 두고 한 번 들려준다(파이보 도구와 같다)"""
     if mic_lock.locked():
         return JSONResponse({"ok": False, "error": "mic_busy"})
@@ -751,15 +760,15 @@ async def record(sec: int = 5, volume: int = 80):
         except Exception as e:
             print(f'[record] {e}')
             return JSONResponse({"ok": False, "error": "record_error"})
-    await asyncio.to_thread(au.play, MIC_FILE, volume=max(0, min(100, volume)), background=True)
+    await asyncio.to_thread(au.play, MIC_FILE, volume=default_volume() if volume < 0 else min(100, volume), background=True)
     return JSONResponse({"ok": True})
 
 @app.get('/record_replay')
-async def record_replay(volume: int = 80):
+async def record_replay(volume: int = -1):
     if not os.path.exists(MIC_FILE):
         return JSONResponse({"ok": False, "error": "record_none"})
     au = await ensure_audio()
-    await asyncio.to_thread(au.play, MIC_FILE, volume=max(0, min(100, volume)), background=True)
+    await asyncio.to_thread(au.play, MIC_FILE, volume=default_volume() if volume < 0 else min(100, volume), background=True)
     return JSONResponse({"ok": True})
 
 # ── LCD 텍스트 ───────────────────────────────────────────────

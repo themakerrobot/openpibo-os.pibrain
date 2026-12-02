@@ -5,6 +5,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var tr = function (k, a, b) { return (typeof t === 'function') ? t(k, a, b) : k; };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var log = $('log'), text = $('text'), sendBt = $('send_bt');
   var speakCk = $('speak'), voiceSel = $('voice'), volIn = $('vol');
   var st = { model: null, warm: 'idle', llm: 'none', voice: 'off' };
@@ -209,6 +210,29 @@
       b.addEventListener('click', function () { send(sp.textContent); });
       box.appendChild(b);
     });
+    renderCan(tool, pibrain);
+  }
+
+  // 로봇이 할 수 있는 것(261202, 사용자) — 도구 모델일 때만, 해 볼 말 아래 접기(처음엔 접힘, 펼친 상태는 다시 그려도 그대로).
+  // 값은 chat/tools.py 의 COLORS·ACTIONS 와 pibo_chat.py 의 STOP·tool_switch — 그쪽이 바뀌면 문구도 같이
+  function renderCan(tool, pibrain) {
+    var d = $('can_box');
+    if (!d) {
+      d = document.createElement('details'); d.id = 'can_box'; d.className = 'chat-can';
+      $('try_box').appendChild(d);
+    }
+    d.hidden = !tool;
+    if (!tool) return;
+    function item(icon, name, desc, sub) {
+      return '<li><i class="fa-solid ' + icon + '" aria-hidden="true"></i><div><b>' + esc(tr(name)) + '</b><span>' + esc(tr(desc)) + '</span>' +
+        (sub ? '<small>' + esc(tr(sub)) + '</small>' : '') + '</div></li>';
+    }
+    d.innerHTML = '<summary><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i><span>' + esc(tr('chat_can_title')) + '</span>' +
+      '<i class="fa-solid fa-chevron-down chat-can__arrow" aria-hidden="true"></i></summary>' +
+      '<ul>' + item('fa-lightbulb', 'chat_can_light', 'chat_can_light_d') + item('fa-eye', 'chat_can_look', 'chat_can_look_d') +
+      (pibrain ? item('fa-hand', 'chat_can_move', 'chat_can_move_pb') : item('fa-hand', 'chat_can_move', 'chat_can_move_d', 'chat_can_walk_d')) + '</ul>' +
+      '<div class="chat-can__box"><p>' + esc(tr('chat_can_stop')) + '</p><p>' + esc(tr('chat_can_switch')) + '</p></div>' +
+      '<p class="chat-can__note">' + esc(tr('chat_can_limit')) + '</p>';
   }
 
   /* ── 소리로 말하기 ────────────────────────────────────────────────── */
@@ -243,8 +267,14 @@
   });
   voiceSel.addEventListener('change', function () { store('chat_voice', voiceSel.value); });
   // 볼륨 0~100 (Audio.play 가 실제 PCM 40~100% 로 편다). 다음 대답부터 적용
+  // 여기서 바꾼 적이 없으면 로봇 기본 소리 크기(대문 [설정], 261202)로 시작하고, 바꾸면 그 값을 기억한다
   volIn.value = load('chat_volume') || '80';
   $('vol_val').textContent = volIn.value;
+  if (!load('chat_volume')) {
+    fetch('/api/volume').then(function (r) { return r.json(); }).then(function (r) {
+      if (r && r.volume != null && !load('chat_volume')) { volIn.value = r.volume; $('vol_val').textContent = volIn.value; }
+    }).catch(function () {});
+  }
   volIn.addEventListener('input', function () { $('vol_val').textContent = volIn.value; store('chat_volume', volIn.value); });
   $('hush_bt').addEventListener('click', function () {
     post('/api/voice/stop').catch(function () {}); clearSpeaking();

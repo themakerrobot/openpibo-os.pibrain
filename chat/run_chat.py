@@ -588,6 +588,17 @@ async def status():
   return dict(state, busy=turn_lock.locked(), voice=voice['state'], speaking=_speaking[0])
 
 
+VOLUME_FILE = '/home/pi/.pibo_volume'   # 대문 [설정] 기본 소리 크기(261202) — 없으면 80
+
+@app.get('/api/volume')
+async def default_volume():
+  """기본 소리 크기. 화면은 이 대화 화면에서 바꾼 적이 없을 때만 이 값으로 시작한다(바꾸면 그 값을 기억)"""
+  try:
+    with open(VOLUME_FILE) as f:
+      return {'volume': max(0, min(100, int(f.read().strip())))}
+  except (OSError, ValueError):
+    return {'volume': 80}
+
 @app.get('/api/models')
 async def models():
   """고를 수 있는 모델. 파일이 없으면(깨진 링크 포함 — 아직 안 온 모델) have=False"""
