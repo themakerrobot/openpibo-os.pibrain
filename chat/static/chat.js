@@ -425,7 +425,9 @@
         }
       });
   }
-  setInterval(refreshStatus, 2000);
+  // 탭이 가려져 있으면 묻지 않는다(261202, 네트워크 점검 — 30대면 2초마다 30번). 다시 보이면 바로 한 번
+  setInterval(function () { if (!document.hidden) refreshStatus(); }, 2000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshStatus(); });
   setInterval(function () { if (st.warm === 'warming') renderStatus(); }, 1000);
   $('retry_bt').addEventListener('click', function () {
     var bt = $('retry_bt');

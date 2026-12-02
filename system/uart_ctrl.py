@@ -108,7 +108,6 @@ async def run_code(filename):
   global current_process, current_pgid
   process = None
   try:
-    print('run_code')
     start_time = time.time()
     process = await asyncio.create_subprocess_exec(
       '/home/pi/.pyenv/bin/python3', '-u', filename,

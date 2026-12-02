@@ -62,7 +62,6 @@ class PiboGraphics:
             if resized_icon.shape[2] not in [3, 4]: raise ValueError("Unexpected channels")
             self.icon_orig = resized_icon
             self.icon_loaded = True
-            print(f"Loaded & resized '{icon_path}' to {ICON_TARGET_SIZE}")
         except Exception as e:
             print(f"Error loading/resizing icon '{icon_path}': {e}. Fallback icon.")
             self.icon_orig = None; self.icon_loaded = False
@@ -164,7 +163,6 @@ class PiboGraphics:
         self.pen_thickness = 1
         self.bg_color = (0, 0, 0)
         self.history = [] # Clear history
-        print("Turtle state and history reset.")
         if show_initial:
             self._update_display(initial=True) # Update display (clears frame, draws icon, shows)
 
