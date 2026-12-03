@@ -6,7 +6,7 @@
 <meta name="description" content="piBrain — 블록·파이썬 코딩 · 도구 · AI 가르치기 / Block and Python coding, tools, teach AI" />
 <title>piBrain</title>
 <link rel="stylesheet" href="all.min.css">
-<link rel="stylesheet" href="pibo-ui.css?ver=261201v4">
+<link rel="stylesheet" href="pibo-ui.css?ver=261203v1">
 <link rel="shortcut icon" href="icon.png?ver=261124v1" type="image/png">
 <script>/* 화면 밝기를 첫 페인트 전에 (pibo-ui.js 의 getTheme 과 같은 규칙. 고른 적 없으면 soft) */
 (function () { try { var m = document.cookie.match(/(?:^|;\s*)pibo_theme=(light|soft|dark)/);
@@ -17,13 +17,11 @@
      여기서 서비스를 켜고, 실제로 응답할 때까지 기다린 뒤 스스로 그 주소로 이동한다. */
   html, body { height: 100%; margin: 0; }
   body { font-family: var(--pb-font); color: var(--v2-ink); position: relative; isolation: isolate; }
-  /* 학습지(261123): 종이 바탕에 옅은 괘선 — 빛 번짐 장식은 뺐다 */
-  body::before { content: ""; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none;
-    background: var(--v2-canvas) repeating-linear-gradient(180deg, transparent 0 31px, rgba(154, 143, 125, .14) 31px 32px); }
-  html[data-theme="dark"] body::before { background: var(--v2-canvas); }
+  /* 바탕은 다른 화면과 같은 고른 회색(261203 — 전엔 학습지 시절 괘선이 남아 있었다) */
+  body::before { content: ""; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none; background: var(--v2-canvas); }
   #title { font-family: var(--serif); }
   @keyframes lp-drift { from { transform: translate(-3%, -2%) rotate(0deg); } to { transform: translate(3%, 3%) rotate(6deg); } }
-  .wrap { min-height: calc(100vh - 48px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .wrap { box-sizing: border-box; min-height: calc(100vh - 49px); display: flex; align-items: center; justify-content: center; padding: 16px; }
   /* 카드: 대화상자와 같은 모양(모서리 16 · 떠 있는 면 · 테두리). 옅은 바닥 위에서도 가장자리가 보이게 */
   .card { background: var(--v2-raise); border: 1px solid var(--v2-line-2); border-radius: var(--r-dlg);
           box-shadow: 0 12px 32px var(--v2-shadow);

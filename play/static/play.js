@@ -499,9 +499,11 @@
   // 캔버스 — 화면 높이에 맞춰 한 칸 크기를 정한다. 칸 사이 옅은 줄, 앞 장은 옅게 비친다(조금씩 바꿔 그리기 쉽게)
   function arLayout() {
     var wrap = $('ar_wrap'), cv = $('ar_canvas');
-    // 캔버스 + 아래 색 줄이 한 화면에 들어오게(색을 고르러 스크롤하지 않게). 좁은 화면(세로)은 폭에 맞춘다
+    // 캔버스(+ 아래 색 줄)가 한 화면에 들어오게(색을 고르러 스크롤하지 않게). 좁은 화면(세로)은 폭에 맞춘다.
+    // 261203: 넓은 화면은 색이 그림 옆(play.css) — 아래 몫(96px)이 필요 없어 판 안쪽 여백만 남긴다
+    var pal = $('ar_palette'), below = !pal || pal.getBoundingClientRect().top > wrap.getBoundingClientRect().top + 8;
     var top = wrap.getBoundingClientRect().top + (window.pageYOffset || 0);
-    var maxH = Math.max(240, Math.min(window.innerHeight - top - 96, 640)), maxW = Math.max(180, wrap.clientWidth - 4);
+    var maxH = Math.max(240, Math.min(window.innerHeight - top - (below ? 96 : 36), 720)), maxW = Math.max(180, wrap.clientWidth - 4);
     AR.cell = Math.max(6, Math.floor(Math.min(maxH / AR.h, maxW / AR.w)));
     var r = window.devicePixelRatio || 1;
     cv.style.width = AR.cell * AR.w + 'px'; cv.style.height = AR.cell * AR.h + 'px';
