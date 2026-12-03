@@ -1963,3 +1963,32 @@ html[data-style="dev"] .pb-btn, html[data-style="dev"] .v2-btn, html[data-style=
 .pb-lease__body .pb-lease__note { font-size: 13.5px; color: var(--v2-ink-2); }
 .pb-lease .pb-modal__foot .pb-btn { height: var(--ctl-md); }
 .pb-lease .pb-modal__foot .pb-btn > i { margin-right: 6px; }
+
+/* ── 터치 크기 (261203, 사용자 — 시안 승인) ─────────────────────────────
+   손가락으로 쓰는 화면(태블릿)에서만. 노트북·마우스는 그대로.
+   10인치 태블릿 1024px 에서 1px ≈ 0.19mm — 32px 은 6mm, 40px 은 7.6mm(버튼 사이 4~8px 을 더하면 44px 넘게 띄워진다).
+   모두 44px 로 하면 도구 [동작]·코딩 편집줄이 세로로 넘쳐서 내용 칸은 40px, 상단바는 보이는 모양 그대로 누르는 칸만 44px.
+   3D 동작 칸(motion3d.css)·piBrain 도구 좌표 글자(piBrain tools index.css)는 각 파일 끝 */
+@media (pointer: coarse) {
+  :root { --ctl-sm: 40px; --ctl-md: 44px; }
+  /* 상단바: 보이는 모양 그대로(32px), 손가락 칸만 위아래 6px(로고는 12px) */
+  .pb-header button, .pb-header a, .v2-top button, .pb-header__brand, .v2-brand { position: relative; }
+  .pb-header button::after, .pb-header a::after, .v2-top button::after, .pb-header__brand::after, .v2-brand::after {
+    content: ''; position: absolute; left: -3px; right: -3px; top: -6px; bottom: -6px; }
+  .pb-header__brand::after, .v2-brand::after { top: -12px; bottom: -12px; }
+  .pb-header select, .v2-top select { height: 40px; }
+  .pb-header .cls-tabs > button { height: 40px; }      /* AI 가르치기 학습·시험·보관함 26 → 40 */
+  /* 내용 칸: 버튼·입력 40px 이상(아이콘만 있는 32x32 도 40x40) */
+  body.pb-v2 button, body.v2-app button, body.kids button, .tl-body button, .tl-body .btn, body.v2-app summary, body.pb-v2 summary,
+  body.pb-v2 select, body.v2-app select, .tl-body select,
+  body.pb-v2 input[type=text], body.pb-v2 input[type=number], body.v2-app input[type=text], body.v2-app input[type=number],
+  .tl-body input[type=number], .tl-body input[type=text],
+  body.home button, body.home select, body.home input[type=text], body.home input[type=password] { min-height: 40px; min-width: 40px; }
+  .pb-header button, .v2-top button { min-height: 0; min-width: 0; }
+  input[type=range] { min-height: 28px; }                                  /* 소리 크기 등 막대 16 → 28(손잡이를 잡기 쉽게) */
+  .pb-help__more, .home-wifi__manual a { display: inline-flex; align-items: center; min-height: 40px; }   /* 창 안의 글자 링크 */
+  body.home .home-x { width: 40px; height: 40px; }
+  .blocklyWidgetDiv button, .blocklyToolboxDiv button { min-height: 0; min-width: 0; }
+  body.pb-v2 #v_tiles .v-tile { height: 40px; min-height: 40px; }
+  .pb-step .pb-step__b { width: 40px !important; min-width: 40px !important; max-width: 40px; }
+}

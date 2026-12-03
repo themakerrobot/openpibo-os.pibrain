@@ -385,3 +385,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .field-grid .pb-step input[type=number] { flex: 1; width: auto !important; }
 /* 통합 솔루션(261201): 비활성 단추는 칠하지 않음 */
 .btn:disabled { background: transparent !important; box-shadow: none !important; }
+
+/* 터치 크기(261203 — 키트 '터치 크기' 절): [화면] 좌표 글자 11 → 12, [카메라] 기능 버튼 40 */
+@media (pointer: coarse) {
+  .dev-ax, .dev-pos { font-size: 12px; }
+  .vision-grid .vbtn { height: 40px; min-height: 40px; }   /* [카메라] 기능 버튼 38 → 40 */
+}
