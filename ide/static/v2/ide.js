@@ -63,7 +63,11 @@
     fire();
   }
   var stageSaved = store.get('pibo_v2_stage');
-  setStage(stageSaved ? stageSaved === 'open' : window.innerWidth >= 900, false);
+  // 처음 값(고른 적 없을 때): 1280px 이상만 펼친다(261203). 태블릿 가로(1024)에서 실행 화면 300px 이 블록 칸을 573px 로 줄여
+  // 예제 11개 중 4개만 가로로 다 보였다 → 접으면 798px · 9개. 접혀도 [실행]·[정지]·[출력]은 76px 줄에 남고, 실행하면 펼친다(아래)
+  setStage(stageSaved ? stageSaved === 'open' : window.innerWidth >= 1280, false);
+  var railOut = $id('v2_rail_out');
+  if (railOut) railOut.addEventListener('click', function () { setStage(true, true); });
   stageBtn.addEventListener('click', function () {
     var open = document.body.getAttribute('data-stage') !== 'open';
     if (!open && document.body.hasAttribute('data-running')) liveClosed = true;   // 실행 중에 접으면 그 실행 동안은 다시 펴지 않는다

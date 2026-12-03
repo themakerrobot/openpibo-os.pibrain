@@ -627,8 +627,16 @@ body[data-side="closed"] #v2_side { display: flex; }   /* 예전 규칙(접으�
 .v2-stage .v2-run { align-items: center; }
 .v2-stage .v2-run .pb-runstat { flex: none; margin-left: 2px; height: 26px; font-size: 12px; }
 .v2-stage .v2-run .pb-runstat[hidden] { display: none; }
-body[data-stage="closed"] .v2-stage,
-body[data-stage="closed"] .pb-resizer[data-target="v2_stage"] { display: none; }
+/* 접힘 = '실행 줄'(261203): 실행 화면 대신 76px 줄에 [실행]·[정지]·[출력]만 남긴다. 전엔 통째로 숨어 [실행]까지 사라졌다 */
+body[data-stage="closed"] .pb-resizer[data-target="v2_stage"],
+body[data-stage="closed"] .v2-stage__body, body[data-stage="closed"] .v2-stage #run_status { display: none; }
+body[data-stage="closed"] .v2-stage.pb-pane { flex: 0 0 76px; width: 76px; padding: 8px 6px; }
+body[data-stage="closed"] .v2-stage .v2-run { flex-direction: column; gap: 8px; }
+body[data-stage="closed"] .v2-stage .v2-run .v2-btn { flex: none; width: 64px; min-width: 0; height: 60px; padding: 0; flex-direction: column; justify-content: center; gap: 4px; font-size: 12px; }
+body[data-stage="closed"] .v2-stage .v2-run .v2-btn > i { margin: 0; font-size: 18px; }
+.v2-rail-out { display: none; }
+body[data-stage="closed"] .v2-stage .v2-rail-out { display: inline-flex; align-items: center; border: 1px solid var(--c-line-2); background: var(--c-raise); color: var(--c-ink-2); }
+body[data-stage="closed"] .v2-stage .v2-rail-out:hover { background: var(--c-hover); color: var(--c-ink); }
 .v2-editor__bar .v2-stage-toggle { flex: none; }
 .v2-editor__bar .v2-stage-toggle[aria-pressed="true"] { background: var(--c-press); color: var(--c-ink); }
 .v2-app .pb-resizer[data-target="v2_side"] { display: none; }
@@ -637,6 +645,7 @@ body[data-stage="closed"] .pb-resizer[data-target="v2_stage"] { display: none; }
 @media (max-width: 1100px) { :root { --pane-stage: 300px; } }
 @media (max-width: 900px) {
   .v2-stage.pb-pane { position: absolute; top: 44px; right: 0; bottom: 0; z-index: 80; width: min(340px, 88vw); flex: none; box-shadow: -4px 0 18px rgba(0,0,0,.18); }
+  body[data-stage="closed"] .v2-stage.pb-pane { position: static; width: 76px; box-shadow: none; }
   .v2-app .pb-resizer[data-target="v2_stage"] { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .v2-drawer { transition: none; } }

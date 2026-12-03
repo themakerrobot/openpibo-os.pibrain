@@ -4,13 +4,13 @@
    상단바·대화상자·알림 같은 키트 부품(.pb-*)과 색 토큰(--v2-*)은 그 층 없이도 같다 */
 
 body.kids {
-  --k-motion: #3f76f2;
+  --k-motion: #316cf1;
   --k-say:    #8b4ff0;
-  --k-sound:  #e0447a;
+  --k-sound:  #db2866;
   --k-wait:   #6b7488;
   --k-repeat: #f08a00;
-  --k-trick:  #0f9b8e;
-  --k-move:   #2f8f3e;
+  --k-trick:  #0d8177;
+  --k-move:   #2c853a;
   --k-screen: #1f7fa8;
   --k-sense:  #c2410c;
   --k-if:     #b8860b;

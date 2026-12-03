@@ -479,6 +479,7 @@ const translations = {
   kids_saved:       { ko: "저장했어요.", en: "Saved." },
   // A안 배치(261118): 파일 서랍 · 오른쪽 실행 화면(아래 상태 줄은 261123 에 뺐다)
   v2_stage:         { ko: "실행 화면 접기/펴기", en: "Show or hide run panel" },
+  v2_rail_out:      { ko: "출력", en: "Output" },   // 접힌 실행 줄의 [출력](펼치기, 261203)
   v2_connected:     { ko: "연결됨", en: "Connected" },
   v2_disconnected:  { ko: "연결 끊김", en: "Disconnected" },
   // 빈 작업판 안내(261120) · 화면 출력 한 줄
