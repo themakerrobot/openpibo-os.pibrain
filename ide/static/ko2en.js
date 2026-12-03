@@ -335,7 +335,7 @@ const translations = {
   kids_pet:         { ko: "키우기", en: "Pet" },
   kids_pet_sub:     { ko: "내 친구를 돌봐요", en: "Take care of your friend" },
   kids_n_tricks:    { ko: (n) => `재주 ${n}개`, en: (n) => `${n} tricks` },
-  kids_n_challenges:{ ko: (n) => `도전 ${n}개 — 쉬운 것부터 골라 봐요`, en: (n) => `${n} challenges — start with an easy one` },
+  kids_n_challenges:{ ko: (n) => `도전 ${n}개 · 순서 자유`, en: (n) => `${n} challenges · any order` },
   // 체험 앱 처음 화면 머리말·요약(261126)
   kids_head_cards_d:{ ko: "카드를 놓아 로봇 친구에게 재주를 가르쳐요.", en: "Place cards to teach your robot friend tricks." },
   kids_head_play_d: { ko: "로봇 친구를 돌보고 함께 놀아요.", en: "Care for your robot friend and play together." },
