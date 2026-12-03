@@ -1402,26 +1402,43 @@ body.pb-v2 .v-pos input[type="range"] { flex: 1 1 0; width: auto !important; acc
 
 /* 비전 기능: select 대신 타일(누르면 select 값을 바꿔 원래 흐름 그대로 서버에 보낸다) */
 body.pb-v2 .v-func { display: none; }
-body.pb-v2 #v_tiles { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 10px 0 12px; }
-/* 넓은 화면은 5칸 고정 — 15개가 3줄로 딱 맞는다(auto-fill 이면 1920 에서 7칸 + 마지막 줄 1개) */
-@media (min-width: 1200px) { body.pb-v2 #v_tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* 한 줄짜리 낮은 버튼(아이콘 + 이름, 261203) — 버튼이 낮아 메인인 카메라 칸에 높이를 더 준다.
+   [시각](사진을 규칙대로 바꾸기) · [인식](AI가 알아내기) 두 묶음 — 코딩 툴박스와 같은 분류 이름·색(index.js 가 .v-group 을 끼운다) */
+body.pb-v2 #v_tiles { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; margin: 8px 0 12px; }
 body.pb-v2 #v_tiles .v-tile {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 64px; padding: 8px 4px;
+  display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 7px; height: 38px; min-height: 38px; padding: 0 10px;
   border-radius: var(--r-ctl); border: 1px solid var(--v2-line-2); background: var(--v2-raise) !important; color: var(--v2-ink-2);
-  font-size: var(--fs-xs) !important; font-weight: var(--fw-b); line-height: 1.2; text-align: center; box-shadow: var(--pb-shadow); cursor: pointer;
+  font-size: 12.5px !important; font-weight: var(--fw-b); line-height: 1.15; text-align: left; box-shadow: var(--pb-shadow); cursor: pointer; min-width: 0;
 }
-body.pb-v2 #v_tiles .v-tile > i { font-size: 17px; color: var(--v2-ink-3); }
-/* 이름은 두 줄까지 접는다. 한글은 낱말 안에서 안 끊고(keep-all), 한 낱말이 칸보다 길면 그때만 끊는다.
-   전엔 한 줄 고정이라 'Hand Gesture detection'·'얼굴분석(랜드마크)' 가 옆 칸으로 넘쳤다(260929) */
+body.pb-v2 #v_tiles .v-tile > i { flex: none; width: 16px; font-size: 14px; text-align: center; color: var(--v2-ink-3); }
+/* 이름은 두 줄까지(영문 'Object detection' 등). 한글은 낱말 안에서 안 끊는다 */
 body.pb-v2 #v_tiles .v-tile { white-space: normal !important; }   /* 키트 버튼 규칙의 nowrap 을 푼다 */
 body.pb-v2 #v_tiles .v-tile > span {
-  max-width: 100%; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
+  min-width: 0; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 }
+body.pb-v2 #v_tiles .v-group, .vision-grid .v-group { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; margin: 8px 0 0;
+  font-size: 13px; font-weight: var(--fw-b); color: var(--v2-ink); }
+body.pb-v2 #v_tiles .v-group:first-child, .vision-grid .v-group:first-child { margin-top: 0; }
+body.pb-v2 #v_tiles .v-group > i, .vision-grid .v-group > i { flex: none; align-self: center; width: 10px; height: 10px; border-radius: 3px; background: var(--grp); }
+body.pb-v2 #v_tiles .v-group > small, .vision-grid .v-group > small { font-size: 12px; font-weight: var(--fw-n); color: var(--v2-ink-3); }
+.v-group--vision { --grp: #958D69; } .v-group--recognition { --grp: #6791BB; }   /* 블록 분류 색(customblock.js color_type 과 같게) */
+/* 카메라 칸: 노트북 화면은 폭이 아니라 높이가 모자란다 — 칸 폭 = 화면 높이에 들어가는 4:3 폭(위·아래 줄 약 262px 를 뺀 높이 × 4/3), 최대 62%.
+   제목 줄과 화면 사이 빈 줄을 줄이고, '카메라 위치' 이름과 슬라이더 둘을 한 줄로(261203) */
+@media (min-width: 1000px) {
+  body.pb-v2 #article_vision { display: flex; gap: 16px; }
+  body.pb-v2 #article_vision > section.v-cam { flex: none; width: calc((100vh - 262px) * 4 / 3 + 34px) !important; max-width: 62%; }
+  body.pb-v2 #article_vision > section.v-fn { flex: 1 1 0; width: auto !important; min-width: 0; }
+}
+body.pb-v2 #article_vision .v-cam .v-head { margin-bottom: 0; min-height: 0; }
+body.pb-v2 #article_vision .v-cam .v-stage { margin: 8px 0 10px; }
+body.pb-v2 #article_vision .v-pos { display: flex; align-items: center; gap: 12px; }
+body.pb-v2 #article_vision .v-pos > header { flex: none; margin: 0; }
+body.pb-v2 #article_vision .v-pos > div { flex: 1 1 0; min-width: 0; margin: 0; }
 /* 아직 모델이 안 올라온 기능(260929): 흐리게 + '준비 중' 꼬리표. 눌러 둘 수는 있다 */
 body.pb-v2 #v_tiles .v-tile[data-wait] { position: relative; opacity: .6; }
 body.pb-v2 #v_tiles .v-tile[data-wait]::after {
-  content: attr(data-wait-label); position: absolute; top: 3px; right: 4px; padding: 0 5px; border-radius: 999px;
+  content: attr(data-wait-label); position: absolute; top: -7px; right: 4px; padding: 0 5px; border-radius: 999px;
   font-size: 10px; font-weight: 700; line-height: 16px; background: var(--v2-sunken); color: var(--v2-ink-3);
 }
 /* 카메라 준비 단계 줄: 카메라 → 사물·손 인식 → 얼굴 인식 (n/3 · 경과 초) */
@@ -1829,6 +1846,15 @@ body.pb-v2 .pb-pane, body.pb-v2 article > section, .pb-panel { border-color: var
 body.tl .card { border-color: var(--v2-line); }
 /* 비활성 — 칠하지 않고 글자만 옅게 */
 body.pb-v2 button:disabled, body.pb-v2 .btn:disabled, body.tl .btn:disabled { background: transparent !important; box-shadow: none !important; }
+/* 상단바(261203): 앱 이름 앞에 대문 카드와 같은 색 점 — 대문에서 고른 카드와 지금 화면을 잇는다(글자보다 색으로 먼저 찾는다).
+   앱마다 다른 버튼과 늘 같은 공통 버튼([사용법]부터) 사이 세로 줄(pibo-ui.js 가 앞에 버튼이 있을 때만 pb-help--sep) */
+body[data-pb-help] .pb-header__app::before, body[data-pb-help] .v2-brand > span::before { content: ""; display: inline-block; width: 8px; height: 8px;
+  border-radius: 50%; margin: 0 7px 1px 0; vertical-align: middle; background: var(--app-dot, var(--v2-accent)); opacity: 1; }
+body[data-pb-help="code"] { --app-dot: var(--app-code); } body[data-pb-help="tools"] { --app-dot: var(--app-tools); }
+body[data-pb-help="classifier"] { --app-dot: var(--app-classifier); } body[data-pb-help="llm"] { --app-dot: var(--app-llm); }
+body[data-pb-help="cards"] { --app-dot: var(--app-kids); } body[data-pb-help="play"] { --app-dot: var(--app-play); }
+#pb_help_bt.pb-help--sep { position: relative; margin-left: 12px; }
+#pb_help_bt.pb-help--sep::before { content: ""; position: absolute; left: -9px; top: 9px; bottom: 9px; width: 1px; background: var(--v2-line-2); }
 /* 빈 화면 · 메뉴의 점선 → 실선 */
 .pb-help__more { border-top-style: solid; }
 /* 숫자 칸 [−] 값 [+] (261130 기능, 261201 다시) */

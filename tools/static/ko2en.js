@@ -55,7 +55,11 @@ const T = {
   v_detail:          { ko: "선명하게", en: "Sharpen" },
   v_qr:              { ko: "QR 코드", en: "QR code" },
   v_face:            { ko: "얼굴 분석", en: "Face analysis" },
-  v_landmark:        { ko: "얼굴 특징점", en: "Face landmarks" },
+  v_landmark:        { ko: "얼굴 방향·거리", en: "Face direction / distance" },   // 261203: 보여 주는 것(cm·방향)·블록 이름에 맞춤
+  v_group_vision:        { ko: "시각", en: "Vision" },   // 기능 두 묶음(261203) — 코딩 툴박스 분류와 같은 이름
+  v_group_vision_d:      { ko: "사진을 정해진 규칙대로 바꿔요", en: "Change the picture by fixed rules" },
+  v_group_recognition:   { ko: "인식", en: "Recognition" },
+  v_group_recognition_d: { ko: "AI가 사진 속에서 무엇인지 알아내요", en: "AI finds what is in the picture" },
   v_object:          { ko: "사물 인식", en: "Object detection" },
   v_hand:            { ko: "손동작 인식", en: "Hand gesture" },
   v_pose:            { ko: "포즈 인식", en: "Pose detection" },

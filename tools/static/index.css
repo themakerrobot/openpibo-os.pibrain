@@ -177,9 +177,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .swatch[aria-pressed="true"] { background: var(--c-sel); color: var(--c-sel-ink); box-shadow: inset 0 0 0 1px var(--c-accent); }   /* 지금 RGB 와 같은 색 = '고른 것' */
 
 /* ── 카메라 · 비전 ───────────────────────────────────────────────────── */
-.vision-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
-/* 넓은 화면은 5칸 고정(파이보 도구 비전 타일과 같다) — auto-fill 이면 1600 폭에서 한 줄에 8~9칸이 된다 */
-@media (min-width: 1200px) { .vision-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* 기능 버튼(261203): 파이보 도구와 같이 한 줄(아이콘 + 이름) 낮은 버튼, [시각]·[인식] 두 묶음(.v-group 모양은 키트 pibo-ui.css) */
+.vision-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
 .vbtn, .voice-btn {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   min-height: 64px; padding: 8px 4px; border: 0; border-radius: var(--r-ctl);
@@ -190,6 +189,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .vbtn:hover, .voice-btn:hover { background: var(--c-hover); color: var(--c-ink); }
 .vbtn.active, .voice-btn.active { background: var(--c-sel); color: var(--c-sel-ink); box-shadow: inset 0 0 0 1px var(--c-accent); }   /* 파이보 도구 타일과 같은 '고른 것' */
 .vbtn.active > i, .voice-btn.active > i { color: var(--c-sel-ink); }
+.vision-grid .vbtn { flex-direction: row; justify-content: flex-start; gap: 7px; height: 38px; min-height: 38px; padding: 0 10px; text-align: left; line-height: 1.15; font-size: 12.5px; min-width: 0; }
+.vision-grid .vbtn > i { flex: none; width: 16px; font-size: 14px; text-align: center; }
+.vision-grid .vbtn > span { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .marker-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: var(--fs-sm); color: var(--c-ink-2); }
 
 /* ── 음성 ────────────────────────────────────────────────────────────── */
@@ -205,13 +207,16 @@ button, input, textarea, select { font: inherit; color: inherit; }
 /* ── 2분할(261102) — 왼쪽 PiBrain 그림 · 오른쪽 탭 줄 + 조작 카드 ─────────────
    그림 색은 밝기와 상관없이 실물 색(파랑 몸체). 화면은 canvas 를 그림의 화면 자리에 겹친다
    (자리 = viewBox 680×520 의 160,84 / 240×320 — 바꾸면 .dev-screen·.dev-badge 의 % 도 같이) */
-.tl-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(380px, 1fr); }
+/* 261203: 두 칸을 다른 앱(파이보 도구·AI 가르치기)처럼 바탕 위 둥근 흰 판으로 — 전엔 화면 끝까지 붙은 칸이라 두 제품이 달라 보였다 */
+.tl-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(380px, 1fr); gap: var(--sp-4); padding: var(--sp-4); background: var(--v2-canvas, var(--c-bg)); }
+.tl-device, .tl-side { border: 1px solid var(--v2-line); border-radius: var(--r-card); background: var(--v2-raise); box-shadow: var(--pb-sheet-sh, 0 1px 2px rgba(16,24,40,.06)); overflow: hidden; }
 .tl-device {
   min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3);
-  padding: var(--sp-5); background: var(--c-side); border-right: 1px solid var(--c-line); overflow: hidden;
+  padding: var(--sp-5);
 }
+.tl-side .tl-main { background: transparent; }
 /* 그림 폭 = 칸 폭과 '남는 높이 × 680/520' 중 작은 것(그림이 칸에 다 들어오게) */
-.dev { position: relative; width: min(100%, calc((100vh - var(--header-h) - 90px) * 1.3077)); }
+.dev { position: relative; width: min(100%, calc((100vh - var(--header-h) - 122px) * 1.3077)); }   /* 122 = 그림 칸 안팎 여백(판 둘레 16×2 포함) */
 .dev-svg { display: block; width: 100%; height: auto; }
 .dev-screen { position: absolute; left: 23.529%; top: 16.154%; width: 35.294%; height: 61.538%; background: #000; border-radius: 2px; }
 /* '미리보기' 표시는 화면 아래 바깥에(위 바깥은 X 눈금 자리, 261130) */
@@ -269,9 +274,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
 /* 오른쪽 칸은 좁으니 카드는 한 줄에 하나 */
 .tl-side .tab.active, .tl-side #tab-camera.active { grid-template-columns: minmax(0, 1fr); max-width: 720px; }
 
+/* 탭 다섯이 1024 영문에서 넘쳤다(261203) — 좁으면 칸 사이·안쪽 여백을 줄인다 */
+@media (max-width: 1199px) { .tl-tabs { gap: 2px; padding: var(--sp-2); } .tl-tabs button { flex: 1 1 auto; padding: 0 8px; gap: 6px; } }
 @media (max-width: 900px) {
   .tl-body { display: flex; flex-direction: column; overflow-y: auto; }
-  .tl-device { flex: none; padding: var(--sp-3); border-right: 0; border-bottom: 1px solid var(--c-line); }
+  .tl-device { flex: none; padding: var(--sp-3); }
   .dev { width: min(100%, 440px); }
   .tl-side { flex: none; }
   .tl-tabs { position: sticky; top: 0; z-index: 2; }

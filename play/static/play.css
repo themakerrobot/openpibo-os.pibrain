@@ -135,8 +135,7 @@ body.kids .kids-main { background-image: radial-gradient(var(--pb-grid, transpar
 .kids-seg__b.is-on i { color: var(--app-play); }
 .kids-btn--tint { background: var(--app-play-t); color: var(--app-play); }
 .kids-btn:disabled { opacity: .6; cursor: default; transform: none; }
-.kids-art__where { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 10px 14px; border-radius: 10px;
-  border-left: 4px solid var(--app-play); background: var(--app-play-t); color: var(--v2-ink); font-size: 15px; font-weight: 700; word-break: keep-all; }
+.kids-art__where { display: flex; align-items: center; gap: 8px; margin: -6px 0 10px; font-size: 13px; font-weight: 600; color: var(--v2-ink-3); word-break: keep-all; }   /* 261203: 띠 → 제목 아래 작은 글자(그림판에 높이를 준다) */
 .kids-art__where i { color: var(--app-play); }
 .kids-art { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 18px; align-items: start; }
 .kids-art__board, .kids-art__box { padding: 14px; border: 1.5px solid var(--v2-line); border-radius: 14px; background: var(--v2-surface);
@@ -171,6 +170,17 @@ body.kids .kids-main { background-image: radial-gradient(var(--pb-grid, transpar
 @media (max-width: 900px) {
   .kids-art { grid-template-columns: minmax(0, 1fr); }
   .kids-art__palette { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* 픽셀 그림 배치(261203, 사용자 — 메인 칸 살리기): 색 12개를 그림 아래 한 줄 → 그림 옆 세로 두 줄.
+   그림판이 화면 높이를 다 써서 태블릿 가로 300×400 → 375×500px(손가락으로 칠할 때 칸이 커서 덜 틀린다). 크기는 play.js arLayout.
+   태블릿 세로(900px 이하)는 폭이 모자라 예전처럼 아래 줄(6칸 × 2) */
+@media (min-width: 901px) {
+  .kids-art__board { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px 14px; }
+  .kids-art__tools { grid-column: 1 / -1; }
+  .kids-art__palette { grid-column: 1; grid-row: 2; grid-template-columns: repeat(2, 44px); grid-auto-rows: 44px; align-content: start; }
+  .kids-art__palette .kids-art__sw { height: 44px; }
+  .kids-art__canvaswrap { grid-column: 2; grid-row: 2; align-items: flex-start; }
 }
 
 /* ── 키우기 ─────────────────────────────────────────────────────────── */

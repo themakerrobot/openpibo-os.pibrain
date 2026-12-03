@@ -378,7 +378,7 @@
      (예전엔 IDE 상단바가 이름 붙인 새 탭으로 열었다 — openService·backToIDE. IDE 가 중심이던 시절의 것이라 뺐다) */
   // launch.html 은 ?ver 없이 열려 브라우저가 옛 판을 쓸 수 있다(포트가 바뀌면 옛 포트를 기다린다).
   // 대기 페이지를 고치면 이 번호를 올릴 것
-  var LAUNCH_VER = '261129v1';
+  var LAUNCH_VER = '261203v1';
   function launchUrl(svc, go) {
     return 'http://' + location.hostname + '/static/launch.html?svc=' +
            encodeURIComponent(svc) + (go ? '&go=' + encodeURIComponent(go) : '') + '&lang=' + curLang() + '&v=' + LAUNCH_VER;
@@ -693,6 +693,10 @@
     label();
     b.addEventListener('click', function (e) { e.stopPropagation(); if (helpPop) helpClose(); else helpOpen(b); });
     bar.insertBefore(b, home && home.parentNode === bar ? home : bar.firstChild);
+    // 앱마다 다른 버튼(새 대화·카드 처음 등)이 앞에 있으면 세로 줄로 가른다 — 늘 같은 공통 버튼과 구별(261203)
+    for (var pv = b.previousElementSibling; pv; pv = pv.previousElementSibling) {
+      if (!pv.hidden && pv.offsetWidth > 0) { b.classList.add('pb-help--sep'); break; }
+    }
     document.addEventListener('click', function (e) { if (helpPop && !helpPop.contains(e.target)) helpClose(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && helpPop) { helpClose(); b.focus(); } });
     window.addEventListener('resize', helpClose);

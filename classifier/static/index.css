@@ -5,8 +5,9 @@
    (static/tl/theme.js 가 읽는다. teach-lab 과 같은 이름). */
 
 :root {
-  --pane-left: 340px;
-  --pane-right: 340px;
+  /* 양옆 칸은 화면 폭에 맞춰 248~340px(261203) — 태블릿 가로(1024)에서 고정 300·290 이라 가운데 카메라가 372px 로 눌렸다 → 466px */
+  --pane-left: clamp(248px, 22vw, 340px);
+  --pane-right: clamp(248px, 22vw, 340px);
   --acc: #2563eb;   /* 카메라 위 뼈대 선 — 파이보 쪽 그림(vision_classify draw, 점 #2563eb)과 같은 파랑. 영상 위라 밝기와 상관없이 고정 */
   --warn: var(--dark-red);
 }
@@ -261,7 +262,6 @@ body.pb-v2 .store-menu > .is-danger:hover { background: var(--v2-red-t) !importa
 
 /* ── 좁은 화면 ────────────────────────────────────────────── */
 @media (max-width: 1099px) {
-  :root { --pane-left: 300px; --pane-right: 290px; }
   .cls-tabs > button { padding: 0 11px; }
 }
 @media (max-width: 899px) {

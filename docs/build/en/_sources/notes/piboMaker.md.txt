@@ -66,8 +66,8 @@ The piBrain picture on the left follows along: a pressed button lights up, the w
 
 ![Tools: Camera](images/tools_camera.png)
 
-- **Camera**: press [Camera on] to show the camera view on the **piBrain screen**. Tap a vision feature (grayscale, edges, cartoon, QR code,
-  face analysis, object detection, hand gestures, pose, markers…) to apply it to the piBrain screen right away; the result appears as text at the bottom right.
+- **Camera**: press [Camera on] to show the camera view on the **piBrain screen**. Tap a vision feature to apply it to the piBrain screen right away
+  (**Vision**: grayscale, edges, soften, cartoon, sketch, sharpen — change the picture by fixed rules / **Recognition**: QR code, face analysis, face direction / distance, objects, hand gestures, pose, markers, Face ID — AI finds what is in the picture; the same as the [Vision] and [Recognition] block categories); the result appears as text at the bottom right.
   **Face ID** recognizes faces you have named and [Registered] (programs can use them too, with the `Load the face dictionary from code facedb` block).
   [Show on monitor] shows the current view in the browser too.
   If a USB camera is plugged in, switch between the **piBrain camera and USB cameras** in the picker next to [Show on monitor] (any USB camera that supports V4L2)

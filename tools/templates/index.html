@@ -14,8 +14,8 @@
   <meta name="description" content="piBrain — 블록·파이썬 코딩 · 도구 · AI 가르치기 / Block and Python coding, tools, teach AI" />
   <link rel="shortcut icon" href="/static/icon.png?ver=261124v1" type="image/png"/>
   <link rel="stylesheet" href="/static/all.min.css"/>
-  <link rel="stylesheet" href="/static/pibo-ui.css?ver=261201v4"/>
-  <link rel="stylesheet" href="/static/index.css?ver=261201v2"/>
+  <link rel="stylesheet" href="/static/pibo-ui.css?ver=261203v1"/>
+  <link rel="stylesheet" href="/static/index.css?ver=261203v1"/>
   <title data-key="title">도구</title>
   <script>/* 화면 밝기를 첫 페인트 전에 (쿠키 pibo_theme, 기본 soft) */
     (function () { try { var m = document.cookie.match(/(?:^|;\s*)pibo_theme=(light|soft|dark)/);
@@ -151,6 +151,7 @@
   <div class="card">
     <h2 class="card-title" data-key="vision_title">비전 기능</h2>
     <div class="vision-grid">
+      <div class="v-group v-group--vision"><i></i><span data-key="v_group_vision">시각</span><small data-key="v_group_vision_d">사진을 정해진 규칙대로 바꿔요</small></div>
       <button class="vbtn active" onclick="setVision('camera',this)"><i class="fa-solid fa-camera"></i><span data-key="v_camera">카메라</span></button>
       <button class="vbtn" onclick="setVision('grayscale',this)"><i class="fa-solid fa-circle-half-stroke"></i><span data-key="v_grayscale">흑백</span></button>
       <button class="vbtn" onclick="setVision('canny',this)"><i class="fa-solid fa-draw-polygon"></i><span data-key="v_canny">윤곽선</span></button>
@@ -158,9 +159,10 @@
       <button class="vbtn" onclick="setVision('cartoon',this)"><i class="fa-solid fa-palette"></i><span data-key="v_cartoon">만화</span></button>
       <button class="vbtn" onclick="setVision('sketch_rgb',this)"><i class="fa-solid fa-pencil"></i><span data-key="v_sketch">스케치</span></button>
       <button class="vbtn" onclick="setVision('detail',this)"><i class="fa-solid fa-magnifying-glass-plus"></i><span data-key="v_detail">선명하게</span></button>
+      <div class="v-group v-group--recognition"><i></i><span data-key="v_group_recognition">인식</span><small data-key="v_group_recognition_d">AI가 사진 속에서 무엇인지 알아내요</small></div>
       <button class="vbtn" onclick="setVision('qr',this)"><i class="fa-solid fa-qrcode"></i><span data-key="v_qr">QR 코드</span></button>
       <button class="vbtn" onclick="setVision('face',this)"><i class="fa-solid fa-face-smile"></i><span data-key="v_face">얼굴 분석</span></button>
-      <button class="vbtn" onclick="setVision('face_landmark',this)"><i class="fa-solid fa-location-crosshairs"></i><span data-key="v_landmark">얼굴 특징점</span></button>
+      <button class="vbtn" onclick="setVision('face_landmark',this)"><i class="fa-solid fa-location-crosshairs"></i><span data-key="v_landmark">얼굴 방향·거리</span></button>
       <button class="vbtn" onclick="setVision('object',this)"><i class="fa-solid fa-box"></i><span data-key="v_object">사물 인식</span></button>
       <button class="vbtn" onclick="setVision('hand',this)"><i class="fa-solid fa-hand"></i><span data-key="v_hand">손동작 인식</span></button>
       <button class="vbtn" onclick="setVision('pose',this)"><i class="fa-solid fa-person-walking"></i><span data-key="v_pose">포즈 인식</span></button>
@@ -296,8 +298,8 @@
     </div>
   </div>
 </div>
-<script src="/static/ko2en.js?ver=261202v1"></script>
-<script src="/static/pibo-ui.js?ver=261202v2"></script>
+<script src="/static/ko2en.js?ver=261203v1"></script>
+<script src="/static/pibo-ui.js?ver=261203v1"></script>
 <script src="/static/index.js?ver=261130v7"></script>
 <script>/* 언어 select 를 지금 언어에 맞춘다(바꾸는 건 toggleLang → applyLang) */
   (function () { var sel = document.getElementById('lang_sel'); if (!sel) return;
