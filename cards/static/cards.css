@@ -230,6 +230,8 @@ body.is-waiting .kcard.is-now, body.is-waiting .kids-loop.is-now { animation: ki
 .kids-ptab.is-on.k-sense  { background: var(--k-sense); }
 .kids-ptab.is-on.k-if     { background: var(--k-if); }
 .kids-ptab.is-on.k-colour { background: var(--v2-dark); color: var(--v2-on-dark); }
+/* 반복·만약 카드는 글자를 검정으로(261203) — 주황·황토 위 흰 글자는 2.5·3.3:1 이라 4.5 에 못 미쳤다. 색은 그대로(교재·블록과 같은 색) */
+.kcard.k-repeat, .kcard.k-if, .kids-loop .kids-loop__head, .kids-ptab.is-on.k-repeat, .kids-ptab.is-on.k-if { color: #1a1e29; }
 .kids-palette { display: flex; flex-wrap: wrap; gap: var(--k-gap); min-height: var(--k-card); }
 .kids-pal-empty { align-self: center; font-size: 15px; }
 .kids-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
