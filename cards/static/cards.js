@@ -9,7 +9,7 @@
   var L = function () { return (typeof lang === 'string' && lang === 'en') ? 'en' : 'ko'; };
   var C = null;                         // /api/content
   var S = {
-    view: 'home', settings: { lesson: 0 }, profile: null, profiles: {}, progress: { stars: {} }, tricks: [],
+    view: 'home', settings: {}, profile: null, profiles: {}, progress: { stars: {} }, tricks: [],
     ch: null,                           // 지금 도전(없으면 자유 만들기)
     editing: null,                      // 고치는 중인 재주 id
     program: [], cursor: -1, tab: null, running: false,
@@ -34,7 +34,6 @@
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 사생활 모드 */ } }
   function toast(s, kind) { if (window.PiboUI) PiboUI.toast(s, kind || 'info', 2800); }
   function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
-  function lessonNow() { return S.settings.lesson || C.lesson_max; }          // 0 = 자유(모든 차시)
   function applyState(s) {
     S.settings = s.settings; S.profile = s.profile; S.profiles = s.profiles || {};
     S.progress = s.progress || { stars: {} }; S.tricks = s.tricks || [];
@@ -61,15 +60,14 @@
   /* ── 처음 ───────────────────────────────────────────────────────── */
   // 처음 화면 카드 — 대문과 같은 활동지 카드(그림 칸 · 이름 · 한 줄 · 시작하기). 그림은 대문의 파이보 캐릭터 장면(pibo-art.js)
   function homeItems() {
-    var l = lessonOf(lessonNow());
     return [
       { id: 'challenges', art: 'challenge', icon: 'fa-flag', name: 'kids_challenges',
-        sub: S.settings.lesson ? tr('kids_lesson_n', l.n, txt(l)) : tr('kids_lesson_free'), open: function () { show('challenges'); } },
+        sub: tr('kids_n_challenges', C.challenges.length), open: function () { show('challenges'); } },
       { id: 'make', art: 'cards', icon: 'fa-cubes', name: 'kids_make', sub: tr('kids_make_sub'), open: function () { openMake(null, null); } },
       { id: 'tricks', art: 'tricks', icon: 'fa-wand-magic-sparkles', name: 'kids_tricks', sub: tr('kids_n_tricks', S.tricks.length), open: function () { show('tricks'); } }
     ];
   }
-  // 머리말 · 요약 띠(261126) — 오늘 차시 · 모은 별(지금 차시까지의 도전) · 내 재주
+  // 머리말 · 요약 띠(261126) — 깬 도전 · 모은 별 · 내 재주. 차시로 막지 않는다(261203, 사용자 — 수업도 개별 사용도 있어 '몇 차시용'을 두지 않는다)
   function stat(ic, label, val) {
     var d = el('div', 'kids-sumi');
     d.innerHTML = icon(ic) + '<span><small></small><b></b></span>';
@@ -81,10 +79,9 @@
     $('home_t').textContent = tr('home_cards');
     $('home_d').textContent = tr('kids_head_cards_d');
     var sum = $('home_sum'); sum.innerHTML = '';
-    var l = lessonOf(lessonNow());
-    sum.appendChild(stat('fa-book-open', tr('kids_sum_lesson'), S.settings.lesson ? tr('kids_lesson_n', l.n, txt(l)) : tr('kids_sum_free')));
-    var chs = C.challenges.filter(function (c) { return c.lesson <= lessonNow(); }), got = 0;
-    chs.forEach(function (c) { got += S.progress.stars[c.id] || 0; });
+    var chs = C.challenges, got = 0, done = 0;
+    chs.forEach(function (c) { var st = S.progress.stars[c.id] || 0; got += st; if (st) done++; });
+    sum.appendChild(stat('fa-flag', tr('kids_sum_done'), tr('kids_sum_of', done, chs.length)));
     sum.appendChild(stat('fa-star', tr('kids_sum_stars'), tr('kids_sum_of', got, chs.length * 3)));
     sum.appendChild(stat('fa-wand-magic-sparkles', tr('kids_sum_tricks'), tr('kids_sum_of', S.tricks.length, C.max_tricks)));
   }
@@ -132,8 +129,7 @@
     return b;
   }
 
-  /* ── 차시·도전 ──────────────────────────────────────────────────── */
-  function lessonOf(n) { return C.lessons.filter(function (l) { return l.n === n; })[0] || C.lessons[0]; }
+  /* ── 도전 — 주제 묶음(쉬운 것부터). 차시 번호는 보이지 않는다(261203) ── */
   function conceptOf(key) { return C.concepts.filter(function (c) { return c.key === key; })[0]; }
   function starsHtml(n) {
     var s = '';
@@ -152,16 +148,14 @@
     return b;
   }
   function renderChallenges() {
-    var now = lessonNow(), box = $('ch_list');
+    var box = $('ch_list');
     box.innerHTML = '';
-    var free = !S.settings.lesson;
-    C.lessons.filter(function (l) { return l.n <= now; }).slice().reverse().forEach(function (l) {
+    C.lessons.forEach(function (l) {
       var chs = C.challenges.filter(function (c) { return c.lesson === l.n; });
       if (!chs.length) return;
-      var cur = !free && l.n === now;
-      var sec = el('section', 'kids-lsec' + (cur ? ' is-now' : ''));
+      var sec = el('section', 'kids-lsec');
       var con = conceptOf(l.concept);
-      var head = el('div', 'kids-lsec__head', '<span class="kids-lsec__n">' + l.n + '</span>' + icon(l.icon) + '<b></b>' +
+      var head = el('div', 'kids-lsec__head', icon(l.icon) + '<b></b>' +
         '<span class="kids-chip kids-chip--soft">' + icon(con.icon) + '<span></span></span>');
       head.querySelector('b').textContent = txt(l);
       head.querySelector('.kids-chip span').textContent = txt(con);
@@ -169,19 +163,16 @@
       var grid = el('div', 'kids-cgrid');
       chs.forEach(function (c) { grid.appendChild(chTile(c)); });
       sec.appendChild(grid);
-      if (!cur && !free) sec.classList.add('is-past');
       box.appendChild(sec);
     });
-    var title = $('ch_title');
-    title.textContent = free ? tr('kids_lesson_free') : tr('kids_lesson_n', now, txt(lessonOf(now)));
+    $('ch_title').textContent = tr('kids_challenges');
   }
 
   /* ── 만들기 ───────────────────────────────────────────────────────
      카드를 누르면 줄 끝(또는 열린 반복 안)에 붙고, 줄의 카드를 누르면 빠진다. 끌기는 쓰지 않는다 */
   function unlocked() {
-    var n = lessonNow(), out = [], tricks = false;
+    var out = [], tricks = false;           // 모든 카드 — 차시로 막지 않는다(261203)
     C.lessons.forEach(function (l) {
-      if (l.n > n) return;
       l.cards.forEach(function (c) {
         if (c === 'tricks') tricks = true;
         else if (c === 'mymotions') (C.mymotions || []).forEach(function (m) { if (out.indexOf('mm:' + m) < 0) out.push('mm:' + m); });
@@ -547,7 +538,7 @@
     $('dlg_result').hidden = false;
   }
   function nextChallenge(ch) {
-    var all = C.challenges.filter(function (c) { return c.lesson <= lessonNow(); });
+    var all = C.challenges;
     var i = all.indexOf(ch);
     return i >= 0 ? all[i + 1] : null;
   }
@@ -642,24 +633,9 @@
   });
   window.addEventListener('pagehide', function (e) { if (askedLeave && !e.persisted) stopSelf(); });
 
-  function lessonHelp() {
-    var n = Number($('t_lesson').value), box = $('t_lesson_help');
-    if (!n) { box.textContent = tr('kids_t_free_help'); return; }
-    var l = lessonOf(n);
-    box.innerHTML = '<b></b><span></span><span></span>';
-    box.childNodes[0].textContent = txt(conceptOf(l.concept)) + ' · ' + txt(l);
-    box.childNodes[1].textContent = tr('kids_t_goal') + ' ' + (L() === 'en' ? l.goal_en : l.goal_ko);
-    box.childNodes[2].textContent = tr('kids_t_ask') + ' ' + (L() === 'en' ? l.ask_en : l.ask_ko);
-  }
   function openTeacher() {
     var T = Object.assign({}, S.settings);
     disarmReset();
-    var ls = $('t_lesson');
-    ls.innerHTML = '';
-    var o0 = el('option'); o0.value = '0'; o0.textContent = tr('kids_lesson_free'); ls.appendChild(o0);
-    C.lessons.forEach(function (l) { var o = el('option'); o.value = String(l.n); o.textContent = tr('kids_lesson_n', l.n, txt(l)); ls.appendChild(o); });
-    ls.value = String(T.lesson);
-    lessonHelp();
     var vs = $('t_voice');
     vs.innerHTML = '';
     ['m1', 'm2', 'm3', 'm4', 'm5', 'f1', 'f2', 'f3', 'f4', 'f5'].forEach(function (v) {
@@ -672,10 +648,9 @@
     $('t_volume_v').textContent = T.volume;
     $('dlg_teacher').hidden = false;
   }
-  $('t_lesson').addEventListener('change', lessonHelp);
   $('t_volume').addEventListener('input', function () { $('t_volume_v').textContent = this.value; });
   $('t_save').addEventListener('click', function () {
-    var body = { settings: { lesson: Number($('t_lesson').value),
+    var body = { settings: {
       voice: $('t_voice').value, volume: Number($('t_volume').value) } };
     post('/api/settings', body).then(function (r) {
       if (!r.ok) { toast(tr('kids_err'), 'error'); return; }

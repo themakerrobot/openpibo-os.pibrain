@@ -16,7 +16,7 @@ The robot status (battery, temperature, memory, WiFi, serial, uptime) is on the 
 | **Tools** | Try the buttons, LED, camera, voice and screen right away, without code | Home screen [Tools] |
 | **Chat** | Chat in text with the language model (LLM) running inside piBrain | Home screen [Chat] |
 | **Teach AI** | Collect examples with the camera and teach your own AI | Home screen [Teach AI] |
-| **Card coding** | Elementary students teach the robot friend tricks with cards (no coding) — Challenges · Make · My tricks. The top of its start screen shows today's lesson, stars and tricks | Home screen [Card coding] |
+| **Card coding** | Elementary students teach the robot friend tricks with cards (no coding) — Challenges · Make · My tricks. The top of its start screen shows challenges done, stars and tricks. Challenges are grouped by topic and can be done in any order | Home screen [Card coding] |
 | **Robot Play** | **Pet** (look after your robot friend) and **Pixel art** (color squares on the tablet and they appear on the LCD; animations, drawing replay and a sketchbook) | Home screen [Robot Play] |
 | **Help** | This document | Home screen [Help] |
 
