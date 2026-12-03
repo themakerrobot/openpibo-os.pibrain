@@ -260,6 +260,26 @@ body.pb-v2 .store-menu > .is-danger:hover { background: var(--v2-red-t) !importa
 .dlg-box { width: min(440px, 100%); }
 .dlg-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; line-height: 1.5; }
 
+/* ── 학습 단계 줄(261203) — 카메라 위 한 줄: ① ② ③ + [AI 가르치기]. 가르치기 전엔 오른쪽 칸을 접는다(app.js 가 body.cls-pre)
+   근거(컨테이너 측정): 태블릿 가로 1024 에서 카메라 466×350 → 714×536. 가르친 뒤 정확도·헷갈린 표·저장이 나오면 오른쪽 칸이 다시 열린다 */
+.cls-strip { align-self: stretch; display: flex; align-items: stretch; gap: 8px; }
+.cls-strip .steps { flex: 1 1 auto; flex-direction: row; margin: 0; gap: 6px; min-width: 0; }
+.cls-strip .steps > li { flex: 1 1 0; min-width: 0; padding: 8px 10px; }
+.cls-strip .steps > li[data-state="now"] { flex-grow: 1.7; }
+.cls-strip .steps__cls { display: none; }   /* 종류별 장수는 왼쪽 종류 칸에 있다 */
+.cls-strip .steps__body > small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cls-strip #train_btn { flex: none; width: auto; height: auto; min-height: 44px; margin: 0; padding: 0 18px; font-size: 15px; }
+body:not(.cls-pre) .cls-strip .steps__body > small { display: none; }   /* 오른쪽 칸이 열리면 제목만 */
+body:not(.cls-pre) .cls-strip .steps > li { padding: 6px 8px; }
+body[data-tab="learn"].cls-pre #right_pane, body[data-tab="learn"].cls-pre .pb-resizer[data-target="right_pane"] { display: none; }
+@media (max-width: 899px) {   /* 세로로 쌓이는 좁은 화면: 단계는 제목만, 버튼은 아래 한 줄 */
+  .cls-strip { flex-wrap: wrap; }
+  .cls-strip .steps__body > small { display: none; }
+  .cls-strip #train_btn { flex: 1 1 100%; }
+}
+/* 카메라 칸 높이 몫에서 단계 줄(약 70px)을 뺀다 */
+body[data-tab="learn"] .stage { width: min(100%, calc((100vh - 226px) * var(--ar-w, 4) / var(--ar-h, 3))); }
+
 /* ── 좁은 화면 ────────────────────────────────────────────── */
 @media (max-width: 1099px) {
   .cls-tabs > button { padding: 0 11px; }

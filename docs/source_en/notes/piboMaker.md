@@ -38,7 +38,8 @@ Everything runs **inside piBrain** (voices, chat and the classifier included). O
 - **Start screen**: before you open a file, the workspace shows **[New file] · [Open an example] · [Open my file]**. [Open an example] shows the examples as **cards** (title, what you learn, level ★, time, what you need); tap a card to open it in blocks as **a new file in the code folder** (the file is created when you save, and the original example stays the same). After a file is open, use [⋯] → [Open an example] at the top ([Show folder] opens the examples folder in the drawer).
   Once a file is open, the editor bar shows the folder and name, like `code › hand.json` (hover to see the full path)
 - **Run panel on the right**: **[Run] [Stop]** with the run status, screen output (pictures sent with the `Show image … on the monitor` block), program output and sending input to the program.
-  The button at the right end of the editor bar hides or shows it, and it opens again when you run a program. Hide both the drawer and the run panel to give the blocks the whole width
+  The button at the right end of the editor bar hides or shows it. When hidden, a slim bar with **[Run] · [Stop] · [Output]** stays on the right ([Output] or running a program opens the panel again).
+  On narrow screens such as tablets (under 1280px) it starts hidden to give the blocks more room
 - **Blocks**: drag blocks out of the categories on the left. Type a word such as "sound" or "face" into **Search blocks** at the top to find blocks.
   Choose [Easy] in **[Easy | All]** on the editor bar to see only beginner blocks (repeat forever, motions, lights, sounds, sensors, camera, AI eyes and more).
   [Python code] shows the Python code your blocks make. See **Blocks** on the left for every block.
@@ -85,7 +86,7 @@ The piBrain picture on the left follows along: a pressed button lights up, the w
 
 Collect examples with the camera and teach the AI, for example "this is a cat, this is food". The piBrain camera is portrait (3:4), so the view is portrait too.
 
-**Training steps** at the top of the right panel (① Collect examples → ② Teach the AI → ③ Save and test) outline the step to do now in blue and check off finished steps.
+**Training steps** above the camera (① Collect examples → ② Teach the AI → ③ Save and test, with the [Teach the AI] button) outline the step to do now in blue and check off finished steps.
 
 1. **What should it learn from?** — Image (the whole picture) · Hand (hand shape) · Face (expression) · Pose (body posture)
 2. Name each **class** and keep pressing **[Hold to collect]** to collect examples. You can also upload files with [Photos].

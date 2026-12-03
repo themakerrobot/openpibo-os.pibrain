@@ -3,14 +3,16 @@
    body 에 pb-plain: 키트의 pb-v2 층을 얹지 않는다 — 그 층의 '앱 버튼' 규칙(우선순위 (0,5,3), 배경 !important)이 카드·큰 버튼 색을 덮는다.
    상단바·대화상자·알림 같은 키트 부품(.pb-*)과 색 토큰(--v2-*)은 그 층 없이도 같다 */
 
+/* 카드 색 위 흰 글자 대비 4.5 이상(261203 — Lighthouse 접근성: 동작 #3f76f2 4.12 · 소리 3.98 · 재주 3.44 · 이동 4.10 을 같은 색상에서 밝기만 낮춤).
+   반복(주황)·만약(황토)은 아직 4.5 미만(2.5·3.3) — 맞추면 갈색이 돼 따로 정한다 */
 body.kids {
-  --k-motion: #3f76f2;
+  --k-motion: #316cf1;
   --k-say:    #8b4ff0;
-  --k-sound:  #e0447a;
+  --k-sound:  #db2866;
   --k-wait:   #6b7488;
   --k-repeat: #f08a00;
-  --k-trick:  #0f9b8e;
-  --k-move:   #2f8f3e;
+  --k-trick:  #0d8177;
+  --k-move:   #2c853a;
   --k-screen: #1f7fa8;
   --k-sense:  #c2410c;
   --k-if:     #b8860b;
@@ -389,7 +391,8 @@ body.kids[data-app="play"] .kids-head { --app: var(--app-play); --app-t: var(--a
   #v_make .kids-actions { grid-column: 2; grid-row: 2; flex-direction: row; align-items: center; gap: 12px; }
   #v_make .kids-go { width: 96px; height: 96px; font-size: 40px; }
   #v_make .kids-actions__row { flex-direction: column; gap: 6px; }
-  #v_make .kids-actions__row .kids-round { display: inline-flex; align-items: center; width: 132px; height: 36px; flex: none; flex-direction: row; justify-content: flex-start; gap: 8px; padding: 0 12px; border-radius: 10px; font-size: 15px; }
+  /* 44px(261203): 애플 최소 터치 크기 — 36px 은 10인치 태블릿에서 약 6.9mm 라 손가락에 작았다 */
+  #v_make .kids-actions__row .kids-round { display: inline-flex; align-items: center; width: 132px; height: 44px; flex: none; flex-direction: row; justify-content: flex-start; gap: 8px; padding: 0 12px; border-radius: 10px; font-size: 15px; }
   #v_make .kids-actions__row .kids-round__t { font-size: 13px; white-space: nowrap; }
   #v_make .kids-palbox { grid-column: 1 / -1; grid-row: 3; min-height: 0; display: flex; flex-direction: column; margin-top: 14px; }
   #v_make .kids-palette { flex: 1 1 0; min-height: 0; overflow-y: auto; align-content: flex-start; }

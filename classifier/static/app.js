@@ -686,6 +686,9 @@ function renderLearnRight() {
   const tr = S.trained;
   const match = tr && tr.source === S.source && tr.variant === S.variant;
   $('result_sec').hidden = !match || S.training;
+  // 가르치기 전(결과도 진행 막대도 없음)엔 오른쪽 칸을 접는다 — 단계는 카메라 위 줄에 있다(261203). 카메라 칸 크기가 바뀌니 resize 를 알린다
+  const pre = !S.training && !match;
+  if (document.body.classList.contains('cls-pre') !== pre) { document.body.classList.toggle('cls-pre', pre); window.dispatchEvent(new Event('resize')); }
   if (!match || S.training) return;
 
   $('acc_big').textContent = Math.round(tr.accuracy * 100) + '%';
