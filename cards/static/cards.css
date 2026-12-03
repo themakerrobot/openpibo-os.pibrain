@@ -115,10 +115,6 @@ body.kids .kids-main { background-image: radial-gradient(var(--pb-grid, transpar
 #ch_list .kids-ctile { width: auto; }
 .kids-lsec__head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 20px; }
 .kids-lsec__head > i { color: var(--k-motion); }
-.kids-lsec__n { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  background: var(--v2-dark); color: var(--v2-on-dark); font-weight: 700; font-size: 18px; }
-.kids-lsec.is-past .kids-lsec__n { background: var(--v2-sunken); color: var(--v2-ink-2); }
-.kids-lsec.is-past .kids-ctile { box-shadow: none; }
 .kids-cgrid { display: flex; flex-wrap: wrap; gap: 14px; }
 .kids-ctile {
   position: relative; width: 236px; min-height: 150px; border: 0; border-radius: 22px; padding: 14px; text-align: left;
@@ -288,9 +284,6 @@ body.is-running .kids-row .kcard, body.is-running .kids-loop__head, body.is-runn
 .kids-teacher { max-width: 680px; }
 .kids-form { display: grid; grid-template-columns: 110px 1fr; gap: 12px 14px; align-items: center; }
 .kids-form .pb-field { height: 44px; font-size: 16px; }
-.kids-lhelp { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--v2-sunken); font-size: 14px; line-height: 1.5; word-break: keep-all; }
-.kids-lhelp b, .kids-lhelp span { display: block; }
-.kids-lhelp span { color: var(--v2-ink-2); }
 .kids-vol { display: flex; align-items: center; gap: 10px; }
 .kids-vol input { flex: 1; }
 .kids-teacher__more { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--v2-line); }
@@ -357,7 +350,7 @@ body.is-running .kids-row .kcard, body.is-running .kids-loop__head, body.is-runn
 .kids-photo span { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); color: #fff; }
 
-/* ── 처음 화면 머리말 · 요약 띠(261126) — 제목 · 한 줄 설명 + 지금 상태 칸(cards: 차시·별·재주 / play: 친구·그림첩·동작) ── */
+/* ── 처음 화면 머리말 · 요약 띠(261126) — 제목 · 한 줄 설명 + 지금 상태 칸(cards: 깬 도전·별·재주 / play: 친구·그림첩·동작) ── */
 .kids-head { width: 100%; max-width: 960px; margin: 8px auto 4px; padding: 0 8px; box-sizing: border-box;
   display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
 .kids-head[data-n="2"] { max-width: 720px; }

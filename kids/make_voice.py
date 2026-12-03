@@ -15,7 +15,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(BASE_DIR)
 sys.path.insert(0, os.path.join(ROOT, 'cards'))
 sys.path.insert(1, BASE_DIR)
-import run_cards as run_kids       # noqa: E402 — 카드 코딩 서버(말·차시·설정 읽기를 그대로 쓴다)
+import run_cards as run_kids       # noqa: E402 — 카드 코딩 서버(말·설정 읽기를 그대로 쓴다)
 from robot import BaseRobot        # noqa: E402
 
 with open(os.path.join(ROOT, 'play', 'content.json'), encoding='utf-8') as f:

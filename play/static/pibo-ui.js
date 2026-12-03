@@ -378,7 +378,7 @@
      (예전엔 IDE 상단바가 이름 붙인 새 탭으로 열었다 — openService·backToIDE. IDE 가 중심이던 시절의 것이라 뺐다) */
   // launch.html 은 ?ver 없이 열려 브라우저가 옛 판을 쓸 수 있다(포트가 바뀌면 옛 포트를 기다린다).
   // 대기 페이지를 고치면 이 번호를 올릴 것
-  var LAUNCH_VER = '261203v1';
+  var LAUNCH_VER = '261203v2';
   function launchUrl(svc, go) {
     return 'http://' + location.hostname + '/static/launch.html?svc=' +
            encodeURIComponent(svc) + (go ? '&go=' + encodeURIComponent(go) : '') + '&lang=' + curLang() + '&v=' + LAUNCH_VER;
@@ -636,10 +636,10 @@
            en: ['Pick a chat model first. You can change it anytime in [Chat model].', 'Type and press [Send]. Press [Stop] to stop an answer.',
                 'Turn on [Speak out loud] to hear the robot say its answers.'] },
     cards: { a: '',
-             ko: ['[도전]은 차시마다 문제를 풀고 별을 모아요.', '[만들기]에서 카드를 줄에 놓고 ▶로 로봇에게 시켜요.',
-                  '저장한 재주는 [내 재주]에 모이고 다음에 카드로 다시 써요.', '[설정]에서 오늘 차시·목소리·소리 크기를 바꿔요.'],
-             en: ['[Challenges]: solve tasks for each lesson and collect stars.', '[Make]: put cards in a row and press ▶ to run them on the robot.',
-                  'Saved tricks go to [My tricks] and become cards next time.', 'Change today\'s lesson, voice and volume in [Settings].'] },
+             ko: ['[도전]은 주제별 문제를 풀고 별을 모아요. 어느 것부터 해도 돼요.', '[만들기]에서 카드를 줄에 놓고 ▶로 로봇에게 시켜요.',
+                  '저장한 재주는 [내 재주]에 모이고 다음에 카드로 다시 써요.', '[설정]에서 목소리·소리 크기를 바꾸고 기록을 봐요.'],
+             en: ['[Challenges]: solve tasks by topic and collect stars. Start anywhere.', '[Make]: put cards in a row and press ▶ to run them on the robot.',
+                  'Saved tricks go to [My tricks] and become cards next time.', 'Change the voice and volume and see the record in [Settings].'] },
     play: { a: '',
             ko: ['[키우기]에서 밥·놀기·재우기·씻기로 친구를 돌봐요.', '친구 모습은 [꾸미기]에서 바꿔요.', '[조종하기]는 넓고 평평한 바닥에서 버튼으로 움직여요.'],
             en: ['In [Pet], care for your friend with food, play, sleep and wash.', 'Change how your friend looks in [Customize].', 'Use [Remote control] on a wide, flat floor.'],

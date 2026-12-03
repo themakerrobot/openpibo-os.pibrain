@@ -1,6 +1,6 @@
 """카드 코딩(50060) — 초등학생이 코딩 없이 카드로 로봇 친구에게 재주를 가르친다. 설계는 KIDS.md
 
-  [도전]   선생님이 고른 차시의 도전 과제(순서·고치기·반복·재사용)
+  [도전]   주제별 도전 과제(순서·고치기·반복·재사용·이벤트·조건) — 전부 열려 있다(261203: 차시로 막지 않는다. 수업도 개별 사용도 있어서)
   [만들기] 카드를 줄 세워 ▶ → 로봇이 차례대로. 줄을 '재주'로 저장하면 그 재주가 카드 한 장이 된다(재사용)
   [내 재주] 저장한 재주 모음 — 실행·고치기·지우기
 
@@ -47,7 +47,6 @@ from robot import make_robot, robot_volume, saved_volume, SOUND_DIR  # noqa: E40
 with open(os.path.join(BASE_DIR, 'content.json'), encoding='utf-8') as f:
   CONTENT = json.load(f)
 CARDS = CONTENT['cards']
-LESSON_MAX = max(l['n'] for l in CONTENT['lessons'])
 CONCEPT_KEYS = [c['key'] for c in CONTENT['concepts']]
 
 #: 문장 속 {name}·{name_ya}·{light} — 제품마다 다르다
@@ -99,7 +98,7 @@ def write_json(rel, data):
   os.replace(tmp, full)
 
 
-DEFAULT_SETTINGS = {'lesson': 0, 'volume': 80, 'voice': 'f1'}
+DEFAULT_SETTINGS = {'volume': 80, 'voice': 'f1'}   # 예전 'lesson'(오늘 차시)은 261203 에 뺐다 — 읽을 때 버려진다
 settings = dict(DEFAULT_SETTINGS)
 vol_mine = [False]        # settings.json 에 volume 이 있다 = 카드 코딩·로봇 놀이에서 바꿨다. 없으면 로봇 기본 소리 크기(261202)
 
@@ -170,7 +169,7 @@ def content_for_device():
     'guides': {k: {lang: fmt(v[lang], lang) for lang in ('ko', 'en')} for k, v in CONTENT['guides'].items()},
     'concepts': CONTENT['concepts'], 'lessons': lessons, 'challenges': chs,
     'trick_icons': CONTENT['trick_icons'],
-    'max_cards': MAX_CARDS, 'max_tricks': MAX_TRICKS, 'lesson_max': LESSON_MAX,
+    'max_cards': MAX_CARDS, 'max_tricks': MAX_TRICKS,
     'mymotions': mymotions(), 'free_max': FREE_MAX, 'sense_max': SENSE_MAX, 'if_wait': IF_WAIT,
   }
 
@@ -383,7 +382,7 @@ def note_tried(program, card_of, tricks, ch=None):
 
 
 def note_result(ch, ok, stars):
-  """도전을 깨면 별을 기록하고, 그 차시 개념을 '스스로 했다' 로"""
+  """도전을 깨면 별을 기록하고, 그 도전의 주제(개념)를 '스스로 했다' 로"""
   p = cur['progress']
   if ok:
     if stars > p['stars'].get(ch['id'], 0):
@@ -916,8 +915,6 @@ async def api_export(body: dict = Body(...)):
 async def api_settings(body: dict = Body(...)):
   s = body.get('settings') or {}
   try:
-    if 'lesson' in s:
-      settings['lesson'] = max(0, min(LESSON_MAX, int(s['lesson'])))     # 0 = 자유(지금까지 차시 전부)
     if 'volume' in s:
       v = max(0, min(100, int(s['volume'])))
       if v != settings['volume']:          # 바꿨을 때만 기억한다 — 안 바꾸면 로봇 기본 소리 크기를 따른다(261202)
