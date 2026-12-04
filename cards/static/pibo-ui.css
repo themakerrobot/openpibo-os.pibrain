@@ -1470,8 +1470,6 @@ body.pb-v2 #v_result.pb-result {
 /* 음성: 이름표 폭을 맞춘 줄들. 주 동작은 칸마다 하나([실행하기] · [녹음하기]) */
 body.pb-v2 .s-speak .speech-input-group { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 body.pb-v2 .s-speak .speech-input-group > .label { flex: none; width: 72px; font-size: var(--fs-sm); font-weight: var(--fw-b); color: var(--v2-ink-2); text-align: left; }
-body.pb-v2 .s-speak #volume { width: 80px; height: var(--ctl-md); text-align: right; }
-body.pb-v2 .s-speak #volume + i { color: var(--v2-ink-3); font-size: 12px; }
 body.pb-v2 .s-speak select[name="s_voice_type"] { width: 160px; height: var(--ctl-md); }
 body.pb-v2 .s-speak #s_tts_val { flex: 1 1 0; min-width: 0; }
 /* 말할 글자: 여러 줄 칸을 전체 폭으로(260930). 전엔 한 줄 입력칸이 버튼 옆에 끼어 약 100px 이었다 */
