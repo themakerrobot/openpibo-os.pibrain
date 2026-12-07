@@ -62,7 +62,7 @@ def fake_robot_info(dev):
           'updated': int(time.time()) - 86400 * 2, 'source_date': '2026-11-26 1a2b3c4', 'os': 'Debian GNU/Linux 12 (bookworm)',
           'disk': {'total': 31 * 2**30, 'used': 12 * 2**30, 'free': 19 * 2**30},
           'models': [{'name': 'llm/general.gguf', 'value': 'gemma-3-1b-it-Q4_K_M'},
-                     {'name': 'llm/themaker-ko.gguf', 'value': 'themaker-ko-v4d-0.8b-Q6_K'},
+                     {'name': 'llm/themaker-ko.gguf', 'value': 'themaker-ko-v4-0.8b-Q6_K'},
                      {'name': 'llm/themaker-en.gguf', 'value': 'themaker-en-v4d-0.8b-Q6_K'}]}
 
 
