@@ -1235,6 +1235,7 @@ SSID·비밀번호·ID 는 `subprocess.run(['sudo', conwifi.sh, 종류, ssid, ..
 (8080 은 로그인 없이 받고 AP 모드에서도 열려 있다). `Kim's WiFi` 같은 이름은 연결도 안 됐다.
 SSID 가 비면 실패 안내를 돌려준다(전엔 정의 안 된 `ex` 로 500). 비밀번호는 로그에 남기지 않는다.
 **셸 문자열에 사용자 입력을 넣지 말 것** — `tools/lib.py` 의 espeak 도 같은 이유로 고쳤다
+**AP 모드에서 [WiFi 설정]은 저장만 하고 재부팅한다(261207, 파이보 기기 — AP 에서 학교 WiFi 를 잡으면 안 붙고, 로봇 화면은 `pibo-<시리얼>` 그대로, 자동 재부팅도 안 됐다. 손으로 재부팅하면 붙었다).** `booting.py` `POST /wifi` 가 AP 모드면 `conwifi.sh --save …`(연결 정보만 저장, `connection up`·`device wifi connect` 안 함) → 재부팅. AP(ap0)와 학교 WiFi(wlan0)가 무선 칩 하나를 나눠 써서 그 자리에서 붙이면 오래 걸리거나 실패했고, 그동안 10초 점검이 끼어들어 실패 → `wifi_failed` → AP 다시 켬(hotspot.sh 가 `pibo-wifi` 를 내림)으로 끝났다. 연결을 바꾸는 동안은 `wifi_busy` 로 10초 점검(`nw.step`)을 건너뛴다. AP 가 아닐 때는 예전처럼 그 자리에서 붙여 보고 재부팅. 비밀번호가 틀리면 재부팅 뒤 못 붙어 AP 로 돌아간다(예전과 같음). 확인(컨테이너, 가짜 sudo·nmcli·가짜 booting): `--save` 세 종류 모두 붙이기 0번·끝 코드 0, `/wifi` 6경우(AP·아님 × 성공·저장됨·실패), 바꾸는 동안 점검 건너뜀 — 두 제품 같음. `conwifi.sh` 는 두 리포 같은 파일. **실기기 확인 필요**
 
 ## 고친 것 (261027)
 

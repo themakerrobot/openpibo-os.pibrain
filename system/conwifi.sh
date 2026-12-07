@@ -2,6 +2,15 @@
 
 CON_NAME="pibo-wifi"  # 고정된 연결 이름
 
+# --save: 연결 정보만 저장하고 지금 붙지는 않는다(261207). AP 모드에서 쓴다 — AP(ap0)와 학교 WiFi(wlan0)가
+# 무선 칩 하나를 나눠 써서 그 자리에서 붙이면 걸리거나 실패했고, 재부팅하면 저장한 WiFi 로 잘 붙었다.
+# booting.py 가 저장한 뒤 재부팅한다
+SAVE_ONLY=0
+if [ "${1:-}" = "--save" ]; then
+  SAVE_ONLY=1
+  shift
+fi
+
 if ! command -v nmcli &> /dev/null; then
   echo "Error: nmcli command not found. Ensure NetworkManager is installed."
   exit 1
@@ -20,6 +29,8 @@ create_open_connection() {
     802-11-wireless-security.key-mgmt none \
     connection.autoconnect yes ipv4.method auto ipv6.method auto
 
+  [ $? -ne 0 ] && return 1
+  [ "$SAVE_ONLY" = 1 ] && return 0
   # Open network 연결 강제 활성화
   echo "Activating open network connection: SSID='$SSID'"
   sudo nmcli device wifi connect "$SSID" ifname wlan0 || return 1
@@ -64,6 +75,7 @@ create_wpa_e_connection() {
 
 # 연결 활성화
 activate_connection() {
+  [ "$SAVE_ONLY" = 1 ] && { echo "Saved only (--save): $CON_NAME"; return 0; }
   echo "Activating connection: $CON_NAME"
   sudo nmcli connection up "$CON_NAME"
   return $?
@@ -107,6 +119,9 @@ case $1 in
     echo "Successfully connected to WPA-PSK network: SSID='$SSID'"
     ;;
 
+  # booting.py 는 'wpa-enterprise' 로 호출한다. 예전 라벨이 'wpa-enterpise'(r 누락)라
+  # case 에 안 걸려 usage 만 찍고 exit 1 했고, booting.py 가 반환값을 안 보고 바로
+  # 재부팅해서 "재부팅됐는데 안 붙는다" 로만 보였다. 옛 철자도 같이 받아 둔다.
   wpa-enterprise|wpa-enterpise|wpa-e)
     if [ $# -ne 4 ]; then
       echo "Usage: sudo $0 wpa-enterprise <SSID> <IDENTITY> <PASSWORD>"
