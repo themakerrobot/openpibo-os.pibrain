@@ -7,7 +7,7 @@ llama-server(50020) 의 대화 모델과 글자로 이야기하는 웹 화면이
             ◀── 한 줄씩(JSON) ───┘
 
 **도구(261029)**: 더메이커(themaker-ko·en)는 도구 3개(불빛·보기·움직이기)를 배운 모델이다. 학습 PC 리포 openpibo-chat 의
-tools.py · pibo_chat.py · pibrain_chat.py 를 이 폴더에 **글자 그대로** 두고(a9072ff, claude/inspiring-curie-s3a7wn), 한 차례를
+tools.py · pibo_chat.py · pibrain_chat.py 를 이 폴더에 **글자 그대로** 두고(c0fa102, claude/inspiring-curie-s3a7wn), 한 차례를
 pibo_chat.turn() 으로 처리한다 — 멈춰 → 시스템 글 + 최근 3번 + 도구 목록 → 이동 막기 → 실행 → 할 말. 시스템 글·도구 목록은
 학습 때와 글자까지 같아야 하므로 고치지 말 것(바꾸면 재학습). 일반(젬마3)은 예전처럼 도구 없이 흘려 받는다.
 (261026 에 예전 Qwen 판의 도구 6개를 붙였다가 한 차례 15→44초로 늘어 뺐다 — 그때는 결과로 다시 묻는 두 번 호출이었다)
