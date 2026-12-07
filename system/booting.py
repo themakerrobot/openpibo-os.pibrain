@@ -27,6 +27,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 apmode = False
+wifi_busy = False   # [WiFi 설정] 이 연결을 바꾸는 동안은 10초 점검이 AP 를 켜고 끄지 않는다(261207)
 nw = netwatch.NetWatch()   # 학교 WiFi ↔ AP 전환 판단(netwatch.py — 파이보와 같은 파일, 261102 에 옮김)
 
 app.mount("/build", StaticFiles(directory="/home/pi/openpibo-os/docs/build"), name="build")
@@ -75,14 +76,24 @@ async def f(data: dict = Body(...)):
     return JSONResponse(content={'result':'fail', 'reason':'wifi_err_psk', 'data':'psk must be at least 8 digits.'}, status_code=200)
   else:                         # wpa-e
     args = ['wpa-enterprise', ssid, identity, psk]
+  # AP 모드면 저장만 하고 재부팅한다(261207, 파이보 기기 — AP 에서 학교 WiFi 를 잡으면 안 붙고 재부팅도 안 돼, 손으로 재부팅해야 붙었다).
+  # AP(ap0)와 학교 WiFi(wlan0)가 무선 칩 하나를 나눠 써서 그 자리에서 붙이면 오래 걸리거나 실패했고,
+  # 그동안 10초 점검(wifi_update)이 'IP 받음 → AP 끔'·'실패 → AP 다시 켬'(hotspot.sh 가 학교 연결을 내림)을 끼워 넣었다
+  save_only = apmode
+  global wifi_busy
+  wifi_busy = True
   try:
-    r = await asyncio.to_thread(subprocess.run, ['sudo', CONWIFI, *args], timeout=90)
+    r = await asyncio.to_thread(subprocess.run, ['sudo', CONWIFI, *(['--save'] if save_only else []), *args], timeout=90)
     ok = r.returncode == 0
     if not ok:
       print(f'[wifi] conwifi exit {r.returncode}')
   except Exception as ex:
     print(f'[wifi] conwifi error: {ex}')
     ok = False
+  finally:
+    wifi_busy = False
+  if save_only and ok:
+    print('[wifi] AP 모드 — 저장함 → 재부팅')
   if not ok and wifi_saved(ssid):
     print('[wifi] 저장은 됨 → 재부팅')
     ok = True
@@ -111,6 +122,8 @@ def wifi_update():
     has_ip = (tmp[6] != '' and tmp[6][0:3] != '169') or (tmp[7] != '' and tmp[7][0:3] != '169')
     # 전엔 IP 가 한 번만 없어도 바로 AP 로 넘어갔다 → 판단은 netwatch 가 한다(저장된 SSID 가 보이면 90초 기다림 등, 261102 파이보와 같게)
     was_ap = apmode
+    if wifi_busy:      # 연결을 바꾸는 중 — 끝나면 재부팅하거나(성공) wifi_failed 로 다시 판단한다
+      return
     nw.step(has_ip)
     apmode = nw.apmode
     if winfo != tmp[6:12] or was_ap != apmode:   # AP 를 켜고 끌 때도 화면을 다시 그린다(261126 — AP 이름·주소가 보이게)
