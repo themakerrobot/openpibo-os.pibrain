@@ -21,7 +21,7 @@ in each file are kept as they are.
 | TensorFlow.js 4.22.0 | `classifier/static/vendor/tfjs/tf.min.js` | Apache-2.0 |
 | MediaPipe Tasks Vision (wasm) | `classifier/static/vendor/tasks-vision/` | Apache-2.0 |
 | MediaPipe models (hand/face/pose landmarker, MobileNetV3 embedder) | `classifier/static/models/` | Apache-2.0 |
-| openpibo-chat (themakerrobot) a9072ff — `tools.py` `pibo_chat.py` `pibrain_chat.py` | `chat/` | Apache-2.0 |
+| openpibo-chat (themakerrobot) c0fa102 — `tools.py` `pibo_chat.py` `pibrain_chat.py` `safety.py` | `chat/` | Apache-2.0 |
 | teach-lab (themakerrobot) 74f421a | `classifier/static/tl/`, `openpibo/modules/teachlab/` | MIT |
 | TensorFlow Lite pose example (MoveNet helpers) | `openpibo/modules/pose/` | Apache-2.0 |
 | MoveNet SinglePose Lightning (Google), converted to ONNX (tf2onnx, opset 17) | `openpibo/modules/pose/movenet_lightning.onnx` | Apache-2.0 |
@@ -43,7 +43,7 @@ in each file are kept as they are.
 | Models trained in the easydetect lab (`job<N>.onnx`) | wherever the user puts them | Apache-2.0 code; weights belong to whoever trained them | — |
 | Supertonic 3 TTS (int8 conversion) | `tts/assets/` | OpenRAIL-M | `LICENSE-OpenRAIL-M.txt`, `MODIFICATIONS.md` |
 | SenseVoiceSmall int8 (sherpa-onnx export) + silero VAD — used once a microphone is fitted | `stt/` | FunASR model license / MIT | `LICENSE-SenseVoice` |
-| TheMaker 0.8B (Qwen3.5 0.8B fine-tune, `themaker-0.8b-Q4_K_M.gguf`, used by `llm/themaker-ko.gguf`; `themaker-en-0.8b-Q4_K_M.gguf` for `llm/themaker-en.gguf`) | `llm/` | Base model license — to be confirmed on the Qwen model card | — |
+| TheMaker 0.8B (Qwen3.5 0.8B fine-tune, v4d Q6_K: `themaker-ko-v4d-0.8b-Q6_K` as `llm/themaker-ko.gguf`, `themaker-en-v4d-0.8b-Q6_K` as `llm/themaker-en.gguf`) | `llm/` | Base model license — to be confirmed on the Qwen model card | — |
 | Gemma 3 1B IT (`gemma-3-1b-it-Q4_K_M.gguf`, used by `llm/general.gguf`) | `llm/` | Gemma Terms of Use (not an OSI license) — redistribution terms to be confirmed | — |
 
 Python packages are listed in `requirements.txt`; each is used under its own license.
