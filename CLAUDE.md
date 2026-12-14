@@ -342,7 +342,7 @@ fetch(`http://${location.hostname}/tools?enable=off`, { keepalive: true })
   - 동작: 기쁨 춤(→ `MOTIONS` 의 wave*) · 뿌듯함 박수 · 슬픔·화남·걱정 끄덕이기 · 심심함 손흔들기 · 피곤함·보통·도움필요 없음. PiBrain 은 불빛만(`can_move` False)
   - 화면: 모델 카드(하트, `감정 · 불빛 · 동작`/PiBrain `감정 · 불빛`), 해 볼 말 3개(`chat_try_emo_*`), [로봇이 할 수 있는 것] 감정판(`chat_can_emo*`·`chat_can_help*`). 블록 `대화 모델 고르기`(openpibo `Dialog.LLM_MODELS`)에는 **넣지 않았다** — `call_llm` 으로는 JSON 만 나온다
   - 기기: HF `leeyunjai/themaker` 의 `.model/llm/themaker-emotion.gguf` 를 `/home/pi/.model/llm/` 에 + VERSION `llm/themaker-emotion.gguf = themaker-emotion-all-0.8b-Q4_K_M` 줄. 파일이 없으면 '(없음)'
-  - 점수(openpibo-chat `emotion/RESULTS.md`): 분명한 감정 한 99% · 영 92%, 도움필요 놓침 한 0/60 · 영 3/60(261210) → 영어 규칙 보강(a246cc6) 뒤 모델 + 규칙 다시 채점은 **확인 필요**(PC). 기기 llama-server(b11889)에서 json_schema 가 먹는 것은 확인됨(파이보, 261214)
+  - 점수(openpibo-chat `emotion/RESULTS.md`, 829b07f 다시 채점 261214): 분명한 감정 한 99% · 영 92%, **도움필요 놓침(모델 + 규칙) 한 0/60 · 영 0/100**(처음 보는 영어 20문장 포함 — 규칙만으로는 3개, 나머지는 모델이 잡음). 잘못 울림 영 7/200 — 1개는 규칙, 6개는 모델만이라 단정하지 않고 먼저 묻는 말(`HELP["ASK"]`). 기기 llama-server(b11889)에서 json_schema 가 먹는 것은 확인됨(파이보, 261214). 모델 파일은 그대로, 바뀐 건 앱 파일 `lines_en.py` 뿐
   - 확인(컨테이너, 가짜 llama-server·가짜 로봇): 두 제품 — 감정·불빛·동작 칩, 낱말 규칙(한 '형이 나를 자꾸 때려' · 영 'my teacher only hits me'), 서버 꺼짐 → 규칙만, 화면 한/영 × 1366·820·390 넘침 0·pageerror 0. **실기기 확인 필요** — 대답 시간, 동작 길이, 메모리
 - 문서: 블록 가이드 설명은 `docs/tools/gen_block_guide.py` 의 `EXTRA`(생성할 때마다 붙음). `speech.po` 영문 번역
 - 확인(컨테이너, 가짜 llama-server): 대화 화면 15/15 — select·없는 모델 못 고름·실제 파일 표시·고르기 전 보내기 막힘·고르면 준비·도구 호출 걸러짐·바꾸면 기록 비움·새로 고침 뒤 선택 유지·영문·390/768 넘침 0·pageerror 0.
