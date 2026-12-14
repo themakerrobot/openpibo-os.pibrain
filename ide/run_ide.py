@@ -464,6 +464,11 @@ def home_info_sync():
 async def home_info():
   return JSONResponse(await run_blocking(home_info_sync), headers={'Cache-Control': 'no-store'})
 
+@app.get('/file_index')
+async def file_index():
+  # 코딩 Ctrl+P 파일 찾기(261214): code 폴더(두 겹까지)의 .py·.json, 최근에 고친 순으로 200개까지
+  return JSONResponse(await run_blocking(home_recent, 200), headers={'Cache-Control': 'no-store'})
+
 # ── 예제 갤러리 · 로봇 정보 (261126) ─────────────────────────────────────────────
 EXAMPLES_DIR = '/home/pi/examples'
 LOAD_MAX = 1 * 1024 * 1024    # 편집기로 여는 글자 파일(261126)
@@ -1385,9 +1390,10 @@ async def execute(EXEC, codepath):
     await flush()
 
     await ps.wait()
+    exit_code = ps.returncode   # 끝 코드 — 개발자 스타일 출력 칸이 'exit 1' 처럼 보인다(261214). [정지] 로 끈 것은 음수(시그널). update 의 'code' 는 파일 내용이라 다른 이름
     ps = None  # 프로세스가 종료되었으므로 ps를 None으로 설정
     record_append("\n[exit]")
-    await app.sio.emit('update', {'record_add': "\n[exit]", 'exit': True})
+    await app.sio.emit('update', {'record_add': "\n[exit]", 'exit': True, 'exit_code': exit_code})
     # 실행 중에 파일이 생기거나 지워졌을 때만 목록을 다시 보낸다 (사진 저장·녹음 등)
     directory_data = read_directory(PATH)
     if directory_data != files_before:
