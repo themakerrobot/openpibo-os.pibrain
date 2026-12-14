@@ -21,7 +21,7 @@ in each file are kept as they are.
 | TensorFlow.js 4.22.0 | `classifier/static/vendor/tfjs/tf.min.js` | Apache-2.0 |
 | MediaPipe Tasks Vision (wasm) | `classifier/static/vendor/tasks-vision/` | Apache-2.0 |
 | MediaPipe models (hand/face/pose landmarker, MobileNetV3 embedder) | `classifier/static/models/` | Apache-2.0 |
-| openpibo-chat (themakerrobot) 78e04c9 — `tools.py` `pibo_chat.py` `pibrain_chat.py` `safety.py` | `chat/` | Apache-2.0 |
+| openpibo-chat (themakerrobot) 887ab29 — `tools.py` `pibo_chat.py` `pibrain_chat.py` `safety.py` | `chat/` | Apache-2.0 |
 | teach-lab (themakerrobot) 74f421a | `classifier/static/tl/`, `openpibo/modules/teachlab/` | MIT |
 | TensorFlow Lite pose example (MoveNet helpers) | `openpibo/modules/pose/` | Apache-2.0 |
 | MoveNet SinglePose Lightning (Google), converted to ONNX (tf2onnx, opset 17) | `openpibo/modules/pose/movenet_lightning.onnx` | Apache-2.0 |
