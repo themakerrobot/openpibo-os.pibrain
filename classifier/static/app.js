@@ -373,9 +373,13 @@ async function train() {
   const dim = dimOfSource(S.source, S.variant);
   const vecs = [], labels = [];
   usable.forEach((c, i) => c.vecs.forEach(v => { vecs.push(v); labels.push(i); }));
+  const hist = [];
+  drawCurve($('train_curve'), hist, 0);   // 지난 학습의 곡선을 지운다
   try {
     const out = await trainModel(vecs, labels, usable.length, dim, (ep, total, rec) => {
+      hist.push(rec);
       setProgress(t('training_ep', ep, total), (rec.acc || 0), ep / total);
+      drawCurve($('train_curve'), hist, total);
     });
     const classes = usable.map(c => c.name);
     const ser = await serialize(out.model, classes, dim);
@@ -384,7 +388,7 @@ async function train() {
       json: ser.json, bin: ser.bin, clf: deserialize(ser.json, ser.bin),
       accuracy: out.accuracy, confusion: out.confusion, classes,
       counts: usable.map(c => c.vecs.length),
-      source: S.source, variant: S.variant, saved: false, stale: false,
+      source: S.source, variant: S.variant, saved: false, stale: false, history: hist,
     };
     toast(out.accuracy < 0.85 ? t('train_done_low') : t('train_done_ok'), out.accuracy < 0.85 ? 'warn' : 'ok');
   } catch (e) {
@@ -692,6 +696,7 @@ function renderLearnRight() {
   if (!match || S.training) return;
 
   $('acc_big').textContent = Math.round(tr.accuracy * 100) + '%';
+  drawCurve($('result_curve'), tr.history || [], (tr.history || []).length);
   $('stale_note').hidden = !tr.stale;
   $('confusion').innerHTML = confusionHtml(tr);
   if (!$('save_name').value || (!tr.saved && document.activeElement !== $('save_name'))) {
@@ -705,6 +710,31 @@ function renderLearnRight() {
   }
 }
 
+// 학습 곡선(개발자 스타일만, 261214) — 에포크마다 loss·val_loss(파랑)·acc·val_acc(초록). 점선 = 검사용(val, 예시가 적으면 없다)
+// loss 는 처음 값 기준으로 줄인 비율, acc 는 0~1. 학습지 스타일에선 그리지 않는다(초·중 수업엔 숫자가 많다)
+function drawCurve(box, hist, total) {
+  if (!box) return;
+  const dev = document.documentElement.getAttribute('data-style') === 'dev';
+  box.hidden = !dev || !hist.length;
+  if (box.hidden) { box.innerHTML = ''; return; }
+  const W = 300, H = 110, n = Math.max(total || hist.length, 2);
+  const lmax = Math.max(0.05, ...hist.map(r => Math.max(r.loss || 0, r.valLoss || 0)));
+  const path = (key, max) => {
+    const pts = hist.map((r, i) => r[key] == null ? null : [i / (n - 1) * W, H - 3 - Math.min(r[key] / max, 1) * (H - 6)]).filter(Boolean);
+    return pts.length ? 'M' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L') : '';
+  };
+  const line = (d, c, dash) => d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${dash ? 1.5 : 2}"${dash ? ' stroke-dasharray="4 3"' : ''} vector-effect="non-scaling-stroke"/>` : '';
+  const grid = [0.25, 0.5, 0.75].map(g => `<line x1="0" x2="${W}" y1="${H * g}" y2="${H * g}" stroke="currentColor" stroke-opacity=".12" vector-effect="non-scaling-stroke"/>`).join('');
+  const last = hist[hist.length - 1], f = v => v == null ? '–' : v.toFixed(3);
+  box.innerHTML =
+    `<div class="curve__head"><b>${t('curve_title')}</b><span><i class="curve__k curve__k--loss"></i>loss <i class="curve__k curve__k--acc"></i>acc <i class="curve__k curve__k--val"></i>val</span></div>` +
+    `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}` +
+    line(path('valLoss', lmax), 'var(--curve-loss)', true) + line(path('loss', lmax), 'var(--curve-loss)') +
+    line(path('valAcc', 1), 'var(--curve-acc)', true) + line(path('acc', 1), 'var(--curve-acc)') + '</svg>' +
+    `<div class="curve__meta">epoch ${hist.length}/${total || hist.length} · loss ${f(last.loss)} · acc ${f(last.acc)}` +
+    (last.valAcc != null ? ` · val_loss ${f(last.valLoss)} · val_acc ${f(last.valAcc)}` : '') + '</div>';
+}
+
 function confusionHtml(tr) {
   const n = tr.classes.length;
   const head = '<tr><th></th>' + tr.classes.map(c => `<th title="${esc(c)}">${esc(c)}</th>`).join('') + '</tr>';
@@ -713,7 +743,7 @@ function confusionHtml(tr) {
     return `<tr><th title="${esc(tr.classes[i])}">${esc(tr.classes[i])}</th>` + row.map((v, j) => {
       const a = v / total;
       const cls = i === j ? 'hit' : (v ? 'miss' : '');
-      return `<td class="${cls}" style="--a:${a.toFixed(2)}">${v}</td>`;
+      return `<td class="${cls}" style="--a:${a.toFixed(2)}">${v}<small class="pct">${Math.round(a * 100)}%</small></td>`;
     }).join('') + '</tr>';
   }).join('');
   return n ? `<table>${head}${rows}</table>` : '';

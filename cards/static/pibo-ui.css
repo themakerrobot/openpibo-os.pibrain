@@ -1952,6 +1952,17 @@ html[data-style="dev"] .pb-header__app, html[data-style="dev"] .v2-app .v2-brand
 html[data-style="dev"] body.pb-v2 .pb-panes { background-image: none; }
 html[data-style="dev"] .pb-btn, html[data-style="dev"] .v2-btn, html[data-style="dev"] .pb .popup-buttons button { border-radius: 2px !important; }
 
+/* 개발자 스타일 — 조밀한 배치 · 숫자 자리 맞춤 (261214, 사용자 — 시안 승인).
+   마우스 화면만 줄인다: 상단바 48 → 40, 버튼·입력 32/40/48 → 28/32/40. 태블릿(pointer: coarse)은 아래 '터치 크기' 그대로.
+   숫자는 모두 같은 폭(tabular-nums) — 표·각도·확률이 줄마다 자릿수대로 맞는다. 도구 [동작] 표·모터 칸은 고정폭 글꼴 */
+@media (pointer: fine) {
+  html[data-style="dev"] { --header-h: 40px; --ctl-sm: 28px; --ctl-md: 32px; --ctl-lg: 40px; }
+}
+html[data-style="dev"] body { font-variant-numeric: tabular-nums; }
+html[data-style="dev"] .motion-table-wrap td, html[data-style="dev"] .motion-table-wrap th,
+html[data-style="dev"] body.pb-v2 #article_motion .m3card__val > input, html[data-style="dev"] #m_time_val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "D2Coding", monospace; }
+
 /* ── 한 로봇 한 사용자 — '다른 곳에서 쓰고 있어요' 창(261129, pibo-ui.js leaseDialog) ── 모든 창·도움말 위 */
 .pb-lease { z-index: 1300; }
 .pb-lease .pb-modal__box { width: 440px; }

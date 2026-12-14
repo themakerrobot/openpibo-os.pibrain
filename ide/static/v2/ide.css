@@ -815,3 +815,51 @@ html[data-style="dev"] .v2-start__card { border-radius: 6px; border-width: 1px; 
 html[data-style="dev"] .v2-start__card:hover { box-shadow: none; transform: none; }
 html[data-style="dev"] .v2-start__ic, html[data-style="dev"] .v2-start__ic--ex, html[data-style="dev"] .v2-start__ic--open { border-radius: 6px; box-shadow: none; }
 html[data-style="dev"] .v2-start__title { font-family: var(--font-ui); }
+
+/* 개발자 스타일 — 출력 칸 터미널 · 단축키 글자 · 파일 찾기(261214, v2/devmode.js) ───────────────────────── */
+/* 출력은 #result(textarea)가 값을 쥐고, 화면은 그 옆 <pre id="v2_dterm"> 가 그린다 */
+html.v2-has-dterm #result.result { display: none !important; }
+.v2-dterm { --t-bg: #ffffff; --t-ink: #1f1f1f; --t-dim: #6e7681; --t-user: #0e7c66; --t-dir: #0451a5; --t-err: #c72e2e; --t-warn: #8a6100; --t-link: #005fb8;
+  --t-ok-bg: #e6f4ea; --t-ok: #1a7f37; --t-err-bg: #fdecea; --t-stop-bg: #eef0f3;
+  flex: 1 1 auto; min-height: 0; margin: 0; padding: 8px 10px; overflow: auto; background: var(--t-bg); color: var(--t-ink);
+  font: 13px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; outline: none; }
+html[data-theme="dark"] .v2-dterm { --t-bg: #181818; --t-ink: #cccccc; --t-dim: #808080; --t-user: #4ec9b0; --t-dir: #9cdcfe; --t-err: #f48771; --t-warn: #cca700; --t-link: #4fc1ff;
+  --t-ok-bg: #1d3a26; --t-ok: #89d185; --t-err-bg: #3a1d1d; --t-stop-bg: #2b2b2b; }
+.v2-dterm:focus-visible { box-shadow: inset 0 0 0 1px var(--c-accent); }
+.v2-dterm__l, .v2-dterm__cmd { display: block; min-height: 1.55em; }
+.v2-dterm__l.is-hidden { display: none; }
+.v2-dterm__l.is-err { color: var(--t-err); }
+.v2-dterm__l.is-warn { color: var(--t-warn); }
+.v2-dterm__t { color: var(--t-dim); }
+.v2-dterm__u { color: var(--t-user); }
+.v2-dterm__d { color: var(--t-dir); }
+.v2-dterm__ln { color: var(--t-link); text-decoration: underline; cursor: pointer; }
+.v2-dterm__exit { display: inline-block; margin-top: 4px; padding: 0 8px; border-radius: 3px; font-size: 12px; }
+.v2-dterm__exit--ok { background: var(--t-ok-bg); color: var(--t-ok); }
+.v2-dterm__exit--err { background: var(--t-err-bg); color: var(--t-err); }
+.v2-dterm__exit--stop { background: var(--t-stop-bg); color: var(--t-dim); }
+/* 버튼 옆 단축키 글자 — 마우스가 있는 넓은 화면에서만 */
+.v2-kbd { display: none; }
+@media (pointer: fine) and (min-width: 1100px) {
+  html[data-style="dev"] .v2-kbd { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid currentColor; border-bottom-width: 2px;
+    border-radius: 3px; font: 11px/15px var(--mono); opacity: .7; vertical-align: 1px; white-space: nowrap; }
+}
+/* Ctrl+P 파일 찾기 — 모든 스타일(색은 화면 토큰) */
+.v2-find { position: fixed; inset: 0; z-index: 400; background: var(--c-scrim); }
+.v2-find[hidden] { display: none; }
+.v2-find__card { position: absolute; left: 50%; top: 64px; width: min(560px, calc(100vw - 32px)); transform: translateX(-50%);
+  background: var(--c-card); color: var(--c-ink); border: 1px solid var(--c-line); border-radius: 8px; box-shadow: 0 12px 32px rgba(0, 0, 0, .28); overflow: hidden; }
+.v2-find__card input { display: block; width: 100%; height: 40px; box-sizing: border-box; margin: 0; padding: 0 12px; border: 0; border-bottom: 1px solid var(--c-line);
+  background: var(--c-work); color: var(--c-ink); font: 14px var(--font-ui); outline: none; }
+.v2-find__card ul { list-style: none; margin: 0; padding: 4px 0; max-height: 360px; overflow: auto; }
+.v2-find__card li { display: flex; align-items: center; gap: 10px; padding: 7px 12px; cursor: pointer; font-size: 13.5px; }
+.v2-find__card li i { width: 16px; text-align: center; color: var(--c-ink-3); }
+.v2-find__card li small { margin-left: auto; color: var(--c-ink-3); font-family: var(--mono); font-size: 12px; }
+.v2-find__card li[aria-selected="true"] { background: var(--c-sel); color: var(--c-sel-ink); }
+.v2-find__card .v2-find__none { color: var(--c-ink-3); cursor: default; }
+html[data-style="dev"] .v2-find__card { border-radius: 4px; top: 52px; }
+html[data-style="dev"] .v2-find__card input { font-family: var(--mono); }
+/* 조밀한 배치(키트 '개발자 스타일 — 조밀한 배치'와 같이) — 코딩 상단바는 높이를 따로 박아 두어 여기서도 줄인다. 마우스 화면만 */
+@media (pointer: fine) {
+  html[data-style="dev"] .v2-app .pb-header.v2-top { height: 40px; min-height: 40px; }
+}

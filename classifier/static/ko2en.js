@@ -136,6 +136,7 @@ const translations = {
   step_save_wait:   { ko: "가르친 뒤에 해요", en: "After teaching" },
   step_save_ready:  { ko: "아래에서 이름을 정해 저장해요", en: "Name it below and save" },
   step_save_done:   { ko: (n) => `저장함 · ${n}`, en: (n) => `Saved · ${n}` },
+  curve_title:      { ko: "학습 곡선", en: "Training curve" },
 };
 
 const t = (key, ...args) => {

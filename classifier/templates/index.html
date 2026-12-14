@@ -8,13 +8,13 @@
   <meta name="description" content="piBrain — 블록·파이썬 코딩 · 도구 · AI 가르치기 / Block and Python coding, tools, teach AI" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="stylesheet" href="../static/all.min.css" type="text/css" />
-  <link rel="stylesheet" href="../static/pibo-ui.css?ver=261204v1" />
-  <link rel="stylesheet" href="../static/index.css?ver=261203v2" />
+  <link rel="stylesheet" href="../static/pibo-ui.css?ver=261214v1" />
+  <link rel="stylesheet" href="../static/index.css?ver=261214v1" />
   <link rel="shortcut icon" href="../static/icon.png?ver=261124v1" type="image/png" />
 
   <script src="../static/socket.io.min.js"></script>
   <script src="../static/vendor/tfjs/tf.min.js"></script>
-  <script src="../static/ko2en.js?ver=261130v3"></script>
+  <script src="../static/ko2en.js?ver=261214v1"></script>
 </head>
 
 <body data-pb-help="classifier" class="pb pb-shell pb-refresh pb-v2" data-tab="learn">
@@ -115,11 +115,13 @@
         <div id="train_prog" hidden>
           <progress id="train_bar" max="100" value="0"></progress>
           <p class="muted" id="train_text"></p>
+          <div class="curve" id="train_curve" hidden></div>
         </div>
 
         <div id="result_sec" hidden>
           <div class="acc"><b id="acc_big"></b><span data-key="acc"></span></div>
           <p class="pb-note pb-note--warn" id="stale_note" hidden data-key="stale"></p>
+          <div class="curve" id="result_curve" hidden></div>
           <h2 class="sec-title"><span data-key="confusion"></span> <small class="muted" data-key="confusion_hint"></small></h2>
           <div class="confusion" id="confusion"></div>
 
@@ -171,6 +173,6 @@
 
 
   <script src="../static/pibo-ui.js?ver=261203v2"></script>
-  <script type="module" src="../static/app.js?ver=261203v1"></script>
+  <script type="module" src="../static/app.js?ver=261214v1"></script>
 </body>
 </html>
