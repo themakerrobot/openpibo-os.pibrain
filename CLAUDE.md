@@ -199,7 +199,7 @@ sudo rm -rf /home/pi/.openpibo-os.old
 
 ```bash
 B=main      # 영문판 시험이면 B=global
-ping -c2 -W3 github.com || echo "!! 인터넷 없음 (AP 모드?). WiFi/유선 연결 후 다시 시작"
+ping -c2 -W3 github.com || echo '[중단] 인터넷 없음 (AP 모드?). WiFi/유선 연결 후 다시 시작'
 cd /home/pi && sudo rm -rf /home/pi/.openpibo-os.new
 git clone --depth 1 --branch $B https://github.com/themakerrobot/openpibo-os.pibrain.git .openpibo-os.new
 git -C /home/pi/.openpibo-os.new log --oneline -1            # 받은 커밋 확인
