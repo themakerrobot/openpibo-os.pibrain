@@ -134,6 +134,7 @@ git tag -d <태그> ...           # 로컬 삭제
 - 파이썬은 `/home/pi/.pyenv/bin/python3`. **기기에서 돌릴 명령은 `sudo /home/pi/.pyenv/bin/python3` 로 줄 것**(사용자, 261027 — 시스템 `python3` 에는 onnxruntime 등이 없다)
 - **기기 업데이트 명령에는 늘 `kids/make_voice.py` 를 넣는다(261130, 사용자).** 서비스를 켠 뒤·백업을 지우기 전에 `sudo nice -n 10 /home/pi/.pyenv/bin/python3 /home/pi/openpibo-os/kids/make_voice.py --device pibrain` — 체험 앱 말이 바뀌었으면 새 말만 만들고(있는 파일은 건너뜀), 없으면 몇 초 만에 끝난다. 목소리 모델(약 330MB)을 올리므로 다른 앱은 켜지 말 것
 - **기기 적용 명령은 기기마다 따로, 처음부터 끝까지 한 덩어리로 준다(261124, 사용자).** 파이보·PiBrain 을 한 블록에 섞거나 '위와 같이' 로 줄이지 말 것 — 기기마다 그대로 붙여 넣어 돌릴 수 있게. **태그 명령은 반대로 두 리포를 한 블록에 한 번에** 준다(261124, 사용자)
+- **붙여 넣어 돌리는 명령에 `"!!"` 를 쓰지 말 것(261214 기기)** — 대화형 bash 는 큰따옴표 안의 `!!` 를 바로 앞 명령으로 바꾼다(history expansion). 안내 글은 작은따옴표로. **`sudo` 에 `<(…)` 를 넘기지 말 것** — sudo 가 fd 를 닫아 `/dev/fd/63: No such file or directory`. 파이프(`… | sudo sha256sum -c -`)로
 - `booting.py` 가 `docs/build` 를 `/build` 로 서빙한다. IDE 헤더의 Guide 버튼이 8080 을 연다.
 - 검수 서버만 유닛이 아니다. 유닛 파일은 리포 밖이라 이미지 작업이 되므로, 리포 안에서 끝나게 했다.
 - **유닛 파일은 `/etc/systemd/system/` 에 있어 이미지에 속한다.** 260624 이미지에는
