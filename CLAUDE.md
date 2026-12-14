@@ -69,6 +69,7 @@ PiBrain OS 리포. 기기의 `/home/pi/openpibo-os` 가 이 리포의 작업본�
 
 ## 태그
 
+- **태그 명령은 사람 PC 의 `~/tagwork/openpibo-os.pibo` · `~/tagwork/openpibo-os.pibrain` 에서 찍는다(사용자 — 여러 번 말함).** 태그 명령을 줄 때 늘 `cd ~/tagwork/<리포>` 로 시작할 것(`~/openpibo-os.*` 아님)
 - **태그 전에는 반드시 `AUDIT.md` 전수 조사부터(261120, 사용자).** S·B·M 항목이 FAIL 0 이 된 뒤에 태그 명령을 준다. 고친 게 있으면 push·`main`·`global` merge 까지 끝내고 다시 돌려 0 을 본다
 - 형식 `YYMMDDvN` (`260624v1`). 해외판은 `-gl` 을 붙인다 (`260916v1-gl`).
   한 번 찍은 태그는 **바꾸지 않는다.**
