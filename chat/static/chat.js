@@ -74,8 +74,11 @@
   var TOOL_EN = { '빨강': 'red', '주황': 'orange', '노랑': 'yellow', '초록': 'green', '파랑': 'blue', '하늘': 'sky blue',
     '보라': 'purple', '분홍': 'pink', '하양': 'white', '끄기': 'off', '인사': 'greeting', '춤': 'dance', '손흔들기': 'wave',
     '박수': 'clap', '하이파이브': 'high five', '끄덕이기': 'nod', '도리도리': 'head shake', '앞으로': 'forward', '뒤로': 'backward',
-    '왼쪽': 'left', '오른쪽': 'right' };
-  var TOOL_ICON = { light: 'fa-lightbulb', look: 'fa-eye', move: 'fa-person-walking', stop: 'fa-hand' };
+    '왼쪽': 'left', '오른쪽': 'right',
+    // 감정 모델(261214)이 고른 감정 — chat/lines.py 의 LABELS
+    '기쁨': 'happy', '뿌듯함': 'proud', '슬픔': 'sad', '화남': 'angry', '걱정': 'worried', '심심함': 'bored',
+    '피곤함': 'tired', '보통': 'neutral', '도움필요': 'needs help' };
+  var TOOL_ICON = { light: 'fa-lightbulb', look: 'fa-eye', move: 'fa-person-walking', stop: 'fa-hand', emotion: 'fa-heart' };
   function toolTag(t) {
     var s = document.createElement('span');
     s.className = 'msg__tool' + (t[2] ? '' : ' is-fail');
@@ -186,6 +189,16 @@
   function autosize() { text.style.height = 'auto'; text.style.height = Math.min(text.scrollHeight, 140) + 'px'; }
   text.addEventListener('input', autosize);
 
+  /* ── 모델 종류 ─────────────────────────────────────────────────────── */
+  // chat(일반) · tool(더메이커 KO·EN — 도구) · emotion(더메이커 감정, 261214 — 감정·대상만 고르고 말은 표에서).
+  // 서버 /api/models 의 kind. 옛 서버면 이름·파일로 짐작
+  function kindOf(m) {
+    if (!m) return 'chat';
+    if (m.kind) return m.kind;
+    var s = (m.name || '') + ' ' + (m.file || '');
+    return /emotion/.test(s) ? 'emotion' : /themaker/.test(s) ? 'tool' : 'chat';
+  }
+
   /* ── 해 볼 말 ─────────────────────────────────────────────────────── */
   // 더메이커(도구 모델)면 도구를 쓰는 말 3개 — 파이보는 눈 불빛·보기·움직이기, PiBrain 은 몸이 없어 불빛·보기·불 끄기(261119, 사용자).
   // 일반 모델은 도구가 없어 예전 예시 그대로
@@ -193,13 +206,16 @@
     var box = $('try'); box.innerHTML = '';
     var cur = null;
     modelList.forEach(function (m) { if (m.name === st.model) cur = m; });
-    var tool = /themaker/.test(st.model || '') || !!(cur && /themaker/.test(cur.file || ''));
+    var kind = kindOf(cur || (st.model ? { name: st.model } : null));
+    var tool = kind === 'tool';
     var pibrain = /brain/i.test(document.documentElement.getAttribute('data-product') || '');
-    var keys = !tool ? ['chat_try_hello', 'chat_try_dino', 'chat_try_school', 'chat_try_english']
+    var keys = kind === 'emotion' ? ['chat_try_emo_happy', 'chat_try_emo_sad', 'chat_try_emo_bored']
+      : !tool ? ['chat_try_hello', 'chat_try_dino', 'chat_try_school', 'chat_try_english']
       : pibrain ? ['chat_try_light_red', 'chat_try_look', 'chat_try_light_off']
       : ['chat_try_eye_red', 'chat_try_look', 'chat_try_wave'];
     var ICON = { chat_try_eye_red: 'fa-lightbulb', chat_try_light_red: 'fa-lightbulb', chat_try_look: 'fa-eye',
-                 chat_try_wave: 'fa-hand', chat_try_light_off: 'fa-power-off' };
+                 chat_try_wave: 'fa-hand', chat_try_light_off: 'fa-power-off',
+                 chat_try_emo_happy: 'fa-face-smile', chat_try_emo_sad: 'fa-face-frown', chat_try_emo_bored: 'fa-face-meh' };
     keys.forEach(function (k) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'pb-btn pb-btn--sm';
@@ -210,22 +226,31 @@
       b.addEventListener('click', function () { send(sp.textContent); });
       box.appendChild(b);
     });
-    renderCan(tool, pibrain);
+    renderCan(kind, pibrain);
   }
 
   // 로봇이 할 수 있는 것(261202, 사용자) — 도구 모델일 때만, 해 볼 말 아래 접기(처음엔 접힘, 펼친 상태는 다시 그려도 그대로).
   // 값은 chat/tools.py 의 COLORS·ACTIONS 와 pibo_chat.py 의 STOP·tool_switch — 그쪽이 바뀌면 문구도 같이
-  function renderCan(tool, pibrain) {
+  function renderCan(kind, pibrain) {
     var d = $('can_box');
     if (!d) {
       d = document.createElement('details'); d.id = 'can_box'; d.className = 'chat-can';
       $('try_box').appendChild(d);
     }
-    d.hidden = !tool;
-    if (!tool) return;
+    d.hidden = kind === 'chat';
+    if (kind === 'chat') return;
     function item(icon, name, desc, sub) {
       return '<li><i class="fa-solid ' + icon + '" aria-hidden="true"></i><div><b>' + esc(tr(name)) + '</b><span>' + esc(tr(desc)) + '</span>' +
         (sub ? '<small>' + esc(tr(sub)) + '</small>' : '') + '</div></li>';
+    }
+    if (kind === 'emotion') {   // 감정 모델(261214) — 값은 chat/lines.py(·lines_en.py)의 감정 표·HELP, 그쪽이 바뀌면 문구도 같이
+      d.innerHTML = '<summary><i class="fa-solid fa-heart" aria-hidden="true"></i><span>' + esc(tr('chat_can_title')) + '</span>' +
+        '<i class="fa-solid fa-chevron-down chat-can__arrow" aria-hidden="true"></i></summary>' +
+        '<ul>' + item('fa-heart', 'chat_can_emo', 'chat_can_emo_d') +
+        item('fa-lightbulb', 'chat_can_light', pibrain ? 'chat_can_emo_light_pb' : 'chat_can_emo_light') +
+        item('fa-hands-holding-child', 'chat_can_help', 'chat_can_help_d') + '</ul>' +
+        '<p class="chat-can__note">' + esc(tr('chat_can_emo_limit')) + '</p>';
+      return;
     }
     d.innerHTML = '<summary><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i><span>' + esc(tr('chat_can_title')) + '</span>' +
       '<i class="fa-solid fa-chevron-down chat-can__arrow" aria-hidden="true"></i></summary>' +
@@ -334,11 +359,11 @@
     var pibrain = /brain/i.test(document.documentElement.getAttribute('data-product') || '');
     modelList.forEach(function (m) {
       var key = m.name.replace('-', '_');
-      var tool = /themaker/.test(m.name) || /themaker/.test(m.file || '');
+      var kind = kindOf(m), tool = kind !== 'chat';
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'chat-card' + (tool ? ' chat-card--tool' : '');
       b.disabled = !m.have;
-      b.innerHTML = '<span class="chat-card__ic"><i class="fa-solid ' + (tool ? (pibrain ? 'fa-lightbulb' : 'fa-robot') : 'fa-comments') + '"></i></span>' +
+      b.innerHTML = '<span class="chat-card__ic"><i class="fa-solid ' + (kind === 'emotion' ? 'fa-heart' : tool ? (pibrain ? 'fa-lightbulb' : 'fa-robot') : 'fa-comments') + '"></i></span>' +
         '<b class="chat-card__name"></b><span class="chat-card__desc"></span><span class="chat-card__tags"></span>';
       b.querySelector('.chat-card__name').textContent = tr('chat_model_' + key);
       b.querySelector('.chat-card__desc').textContent = tr('chat_desc_' + key);
@@ -346,7 +371,8 @@
       function tag(txt, cls) { var s = document.createElement('span'); s.className = 'chat-card__tag' + (cls ? ' ' + cls : ''); s.textContent = txt; tags.appendChild(s); }
       if (!m.have) tag(tr('chat_model_off'), 'is-off');
       else {
-        if (tool) tag(tr(pibrain ? 'chat_tag_tools_pb' : 'chat_tag_tools'), 'is-tool');
+        if (kind === 'emotion') tag(tr(pibrain ? 'chat_tag_emo_pb' : 'chat_tag_emo'), 'is-tool');
+        else if (tool) tag(tr(pibrain ? 'chat_tag_tools_pb' : 'chat_tag_tools'), 'is-tool');
         if (m.mb) tag(m.mb + 'MB');
       }
       if (!m.have) b.title = tr('chat_model_missing');

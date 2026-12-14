@@ -282,7 +282,7 @@ fetch(`http://${location.hostname}/tools?enable=off`, { keepalive: true })
 
 ## 대화 모델 고르기 (261029) — 블록 [대화 모델 고르기] · 대화 화면
 
-**일반 / 더메이커 KO / 더메이커 EN**(`general` · `themaker-ko` · `themaker-en`) 중 하나를 골라 띄운다(지시서 261029, 사용자 결정). 램 2GB 라 한 번에 하나.
+**일반 / 더메이커 KO / 더메이커 EN / 더메이커 감정**(`general` · `themaker-ko` · `themaker-en` · `themaker-emotion` — 감정은 261214, 대화 화면만) 중 하나를 골라 띄운다(지시서 261029, 사용자 결정). 램 2GB 라 한 번에 하나.
 모든 경로가 **템플릿 유닛 `llama-server@<이름>`** 으로 띄운다. 예전 기본 서비스 `llama-server.service`·링크 `llm-model.gguf` 는 **261029 에 지웠다**(사용자 — 지시서의 '끄지 말 것'을 사용자가 바꿈). 다시 만들지 말 것.
 
 | 경로 | 띄우는 모델 |
@@ -301,6 +301,7 @@ fetch(`http://${location.hostname}/tools?enable=off`, { keepalive: true })
 | `general`(일반) | `general.gguf` → `gemma-3-1b-it-Q4_K_M.gguf`(806,058,272 B) | **없음** | 블록이 준 것 / 대화 화면은 `SYSTEM` |
 | `themaker-ko`(더메이커 KO) | `themaker-ko.gguf` → `themaker-ko-v31-0.8b-Q4_K_M.gguf`(336,829,856 B, sha256 `329068e3…27fb` — 261207 에 v4d(Q6_K 437MB) → v4 로 바꿨다가 같은 날 v3.1 로 되돌림(HF 57123964). 그 전 판 v2 · `themaker-0.8b-Q4_K_M`) | **있음**(불빛·보기·움직이기) | 대화 화면: `tools.SYSTEM` + 도구 목록 / 블록: 준 것 |
 | `themaker-en`(더메이커 EN) | `themaker-en.gguf` → `themaker-en-v31-0.8b-Q4_K_M.gguf`(345,488,128 B, sha256 `82befac9…f45f6` — 261207 에 v4d 로 바꿨다가 같은 날 v3.1 로 되돌림) | **있음** | 〃 |
+| `themaker-emotion`(더메이커 감정, 261214) | `themaker-emotion.gguf` → `themaker-emotion-all-0.8b-Q4_K_M`(337,672,512 B, sha256 `432724a5…9451`, 한·영 합친 모델 하나) | 감정·대상만(JSON) | `model.SYSTEMS[ko\|en]` — 말마다 한글 여부로 |
 
 - `openpibo/speech.py` `Dialog`: `set_llm_model(model)`(이름이 셋 밖이면 `ValueError`, 파일이 없으면(깨진 링크 포함) `FileNotFoundError`, 이미 띄웠으면 다시 띄움).
   `gemma3`(261029v1 블록 값)는 `general` 로 받는다. `start_llm()` 은 `systemctl stop 'llama-server@*'` → `systemctl start llama-server@<고른 것 또는 general>`. `stop_llm()` 도 `'llama-server@*'` 를 끈다(예전 `llama-server.service` 는 없다). 고른 모델은 그 `Dialog` 안에서만 기억한다
@@ -334,6 +335,13 @@ fetch(`http://${location.hostname}/tools?enable=off`, { keepalive: true })
   - 낱말로 잡는 명령(if/else)은 쓰지 않는다 — 도구는 모델이 판단한다(사용자). 써 보며 자주 쓰는 도구·말을 모아 정리한다
   - 확인(컨테이너, 가짜 llama-server·가짜 로봇): 파이보 12/12 — 미리 읽기에 도구 목록, 불빛·보기·움직이기 표시, 멈춰는 모델에 안 물음, 이동 막기, 도구 끔·켬, 영문 표시, 일반은 흘려 받기.
     PiBrain 은 움직이기가 "몸이 없어서…" 로 나오는 것 말고 같음. **실기기 확인 필요** — 동작 이름(`motion_db`), 앞으로·뒤로 이동 거리(책상), MCU 시리얼을 booting 과 같이 쓰는 것, 메모리
+- **감정(261214, 사용자 — 대화 모델로, 한 번에 하나)**: [대화 모델]에 **더메이커 감정**(`themaker-emotion`). openpibo-chat `emotion/`(a246cc6 — 영어 도움필요 낱말 규칙 보강까지)의 `emotion_chat.py`·`lines.py`·`lines_en.py`·`model.py` 를 `chat/` 에 **글자 그대로**(두 리포 같은 파일). 한 차례 = `emotion_chat.turn()` 그대로: 모델에 아이 말 한 줄 → `response_format` json_schema 로 `{"감정": 9가지 중 하나, "대상": 낱말}` → `lines.reply` 가 감정별 멘트(약 300개, 대상 낱말을 넣음)·불빛·동작을 고른다(모델은 말을 짓지 않는다). 낱말 규칙(`HELP_WORDS`·`HELP_WORDS_EN`)에 걸리면 '어른께 말해요' + 하양, 모델만 도움필요면 먼저 묻는 말. 말에 한글이 있으면 한국어, 없으면 영어(같은 모델). 기억 없음(바로 앞 말만 되풀이 막기 `emo_last`). 모델 서버가 안 되면 낱말 규칙만으로 대답
+  - `run_chat.py`: `is_emotion_model`(이름 `themaker-emotion` 또는 파일 이름에 `emotion`) — `is_tool_model` 은 감정을 빼고 본다. `emotion_turn` 이 `tool_turn` 과 같은 모양으로 돌려준다(화면에 `감정 · 뿌듯함` 칩 + 불빛·동작 칩). 미리 읽기는 한국어 시스템 글. `/api/models` 에 `kind`(chat·tool·emotion)
+  - 동작: 기쁨 춤(→ `MOTIONS` 의 wave*) · 뿌듯함 박수 · 슬픔·화남·걱정 끄덕이기 · 심심함 손흔들기 · 피곤함·보통·도움필요 없음. PiBrain 은 불빛만(`can_move` False)
+  - 화면: 모델 카드(하트, `감정 · 불빛 · 동작`/PiBrain `감정 · 불빛`), 해 볼 말 3개(`chat_try_emo_*`), [로봇이 할 수 있는 것] 감정판(`chat_can_emo*`·`chat_can_help*`). 블록 `대화 모델 고르기`(openpibo `Dialog.LLM_MODELS`)에는 **넣지 않았다** — `call_llm` 으로는 JSON 만 나온다
+  - 기기: HF `leeyunjai/themaker` 의 `.model/llm/themaker-emotion.gguf` 를 `/home/pi/.model/llm/` 에 + VERSION `llm/themaker-emotion.gguf = themaker-emotion-all-0.8b-Q4_K_M` 줄. 파일이 없으면 '(없음)'
+  - 점수(openpibo-chat `emotion/RESULTS.md`): 분명한 감정 한 99% · 영 92%, 도움필요 놓침 한 0/60 · 영 3/60(261210) → 영어 규칙 보강(a246cc6) 뒤 모델 + 규칙 다시 채점은 **확인 필요**(PC). 기기 llama-server(b11889)에서 json_schema 가 먹는 것은 확인됨(파이보, 261214)
+  - 확인(컨테이너, 가짜 llama-server·가짜 로봇): 두 제품 — 감정·불빛·동작 칩, 낱말 규칙(한 '형이 나를 자꾸 때려' · 영 'my teacher only hits me'), 서버 꺼짐 → 규칙만, 화면 한/영 × 1366·820·390 넘침 0·pageerror 0. **실기기 확인 필요** — 대답 시간, 동작 길이, 메모리
 - 문서: 블록 가이드 설명은 `docs/tools/gen_block_guide.py` 의 `EXTRA`(생성할 때마다 붙음). `speech.po` 영문 번역
 - 확인(컨테이너, 가짜 llama-server): 대화 화면 15/15 — select·없는 모델 못 고름·실제 파일 표시·고르기 전 보내기 막힘·고르면 준비·도구 호출 걸러짐·바꾸면 기록 비움·새로 고침 뒤 선택 유지·영문·390/768 넘침 0·pageerror 0.
   **실기기로는 아직 안 봤다**(systemctl 로 바꾸는 부분)
