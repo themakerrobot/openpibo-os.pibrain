@@ -12,6 +12,11 @@ pibo_chat.turn() 으로 처리한다 — 멈춰 → 시스템 글 + 최근 3번 
 학습 때와 글자까지 같아야 하므로 고치지 말 것(바꾸면 재학습). 일반(젬마3)은 예전처럼 도구 없이 흘려 받는다.
 (261026 에 예전 Qwen 판의 도구 6개를 붙였다가 한 차례 15→44초로 늘어 뺐다 — 그때는 결과로 다시 묻는 두 번 호출이었다)
 
+**감정(261214)**: 더메이커 감정(themaker-emotion, 한·영 합친 모델 하나)은 아이 말 한 줄의 감정 9가지·대상 낱말만 JSON 으로 고르고,
+할 말·불빛·동작은 앱이 표(lines.py · lines_en.py)에서 고른다(모델은 말을 짓지 않는다). openpibo-chat emotion/ 의
+emotion_chat.py · lines.py · lines_en.py · model.py 를 이 폴더에 **글자 그대로** 두고 한 차례를 emotion_chat.turn() 으로 처리한다
+(a246cc6 — 영어 도움필요 낱말 규칙 보강까지). 말마다 한글이 있으면 한국어, 없으면 영어. 기억은 쓰지 않는다(바로 앞 말만 되풀이 막기)
+
 **모델은 화면에서 고른다(261029, 사용자 결정).** 대화 웹은 모델 없이 뜨고, 화면에서 일반(general, 지금 젬마3)·더메이커 KO·더메이커 EN 중
 하나를 고르면 그때 템플릿 유닛 llama-server@<이름>(/home/pi/.model/llm/<이름>.gguf)을 띄운다. 램 2GB 라 늘 하나만.
 예전 기본 서비스(llama-server.service · llm-model.gguf 링크)는 261029 에 지웠다.
@@ -37,6 +42,7 @@ import urllib.request
 import tools
 import pibo_chat
 import pibrain_chat
+import emotion_chat
 
 from fastapi import FastAPI, Body
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
@@ -46,7 +52,8 @@ from fastapi.middleware.gzip import GZipMiddleware
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LLM = 'http://127.0.0.1:50020'
-MODELS = ('general', 'themaker-ko', 'themaker-en')  # openpibo Dialog.LLM_MODELS 와 같게. general 은 지금 젬마3
+MODELS = ('general', 'themaker-ko', 'themaker-en', 'themaker-emotion')  # 앞 셋은 openpibo Dialog.LLM_MODELS 와 같게. general 은 지금 젬마3.
+#   themaker-emotion(감정, 261214)은 대화 화면에만 — 블록 call_llm 으로는 JSON 만 나와서 Dialog 에는 넣지 않았다
 MODEL_DIR = '/home/pi/.model/llm'                   # <이름>.gguf 실제 파일(261106~, 이미지 작업). 판 이름은 .model/VERSION
 
 #: 일반(젬마3)에 보내는 시스템 글(예전 Qwen 학습 판의 글을 그대로 둔다). 더메이커는 tools.SYSTEM / SYSTEM_EN
@@ -78,9 +85,16 @@ def model_version(model):
   return ''
 
 
-def is_tool_model(model):
-  """도구를 배운 모델(더메이커)인지. 이름이나 실제 파일 이름(예전 별칭 링크면 가리키는 파일)으로 가른다"""
+def is_emotion_model(model):
+  """감정 모델(더메이커 감정)인지 — 도구 모델과 달리 감정·대상만 고르고 말은 앱이 고른다"""
   if not model:
+    return False
+  return model == 'themaker-emotion' or 'emotion' in os.path.basename(os.path.realpath(model_file(model))).lower()
+
+
+def is_tool_model(model):
+  """도구를 배운 모델(더메이커 KO·EN)인지. 이름이나 실제 파일 이름(예전 별칭 링크면 가리키는 파일)으로 가른다. 감정 모델은 아니다"""
+  if not model or is_emotion_model(model):
     return False
   name = os.path.basename(os.path.realpath(model_file(model))).lower()
   return model.startswith('themaker') or 'themaker' in name
@@ -129,6 +143,7 @@ state = {
   'error': '',
 }
 history = []          # [{'role': 'user'|'assistant', 'content': ...}, ...]
+emo_last = [None]     # 감정 모델: 바로 앞에 한 말(같은 멘트를 되풀이하지 않게). 기억은 이것뿐
 use_tools = [True]    # 더메이커: "대화만 하자" 로 끄고 "이제 움직여도 돼" 로 켠다(pibo_chat.tool_switch)
 
 
@@ -315,6 +330,7 @@ def switch_model(model):
       with turn_lock:                      # 받던 대답이 있으면 끝난 뒤에
         voice_stop()
         history.clear()
+        emo_last[0] = None
         use_tools[0] = True
         pibo_chat.LANG = model_lang(model)
         state.update(model=model, llm='down', warm='idle', error='')
@@ -323,7 +339,7 @@ def switch_model(model):
       systemctl('start', '--no-block', unit(model))
     finally:
       _switching[0] = False
-    print(f"[chat] 모델 {model} · 시스템 글 {'학습 글(GGUF 템플릿)' if pick_system(model) is None else '있음'}", flush=True)
+    print(f"[chat] 모델 {model}{' · 감정' if is_emotion_model(model) else ' · 도구' if is_tool_model(model) else ''}", flush=True)
 
 
 def post(body, timeout=300):
@@ -353,7 +369,9 @@ def warm_loop():
         state['warm'], state['error'] = 'warming', ''
         t = time.time()
         try:
-          if is_tool_model(state['model']):    # 시스템 글 + 도구 목록 약 530토큰(파이보 약 30초) — 대화 때와 같은 앞부분
+          if is_emotion_model(state['model']):   # 감정: 한국어 시스템 글을 미리 읽힌다(영어 말이 오면 그때 영어 글을 읽는다)
+            emotion_chat.classify(LLM, emotion_chat.WARM['ko'], timeout=900, lang='ko')
+          elif is_tool_model(state['model']):    # 시스템 글 + 도구 목록 약 530토큰(파이보 약 30초) — 대화 때와 같은 앞부분
             pibo_chat.LANG = model_lang(state['model'])
             pibo_chat.ask(LLM, [{'role': 'system', 'content': pick_system(state['model'])},
                                 {'role': 'user', 'content': pibo_chat.say('hello')}], True, max_tokens=1, timeout=900)
@@ -472,6 +490,27 @@ def tool_turn(text, speak_as, vol, ctl):
     threading.Thread(target=say, args=(said, speak_as, vol), daemon=True).start()
   out['speak'] = bool(speak_as and said and not ctl['cancel'])
   return out
+
+
+def emotion_turn(text, speak_as, vol, ctl):
+  """감정 모델 한 차례(스레드). emotion_chat.turn 그대로 — 모델은 감정·대상만, 말·불빛·동작은 lines 표.
+  모델 서버가 안 되면 turn 이 낱말 규칙만으로 대답한다(앱은 멈추지 않음). 돌려주는 모양은 tool_turn 과 같다"""
+  t0 = time.time()
+  del _tool_log[:]
+  try:
+    out = emotion_chat.turn(LLM, robot, text, emo_last[0], 'auto')
+  except Exception as exc:  # noqa: BLE001 — 응답 모양 등. 화면에는 서버 오류로
+    print(f'[chat] 감정 오류: {exc}', flush=True)
+    return {'error': 'chat_err_server'}
+  said = out['말']
+  emo_last[0] = said
+  tools_shown = [['emotion', out['감정'], True]] + [list(e) for e in _tool_log]
+  res = {'said': said, 'tools': tools_shown, 'sec': round(time.time() - t0, 1)}
+  if speak_as and said and not ctl['cancel']:
+    _speaking[0] = True
+    threading.Thread(target=say, args=(said, speak_as, vol), daemon=True).start()
+  res['speak'] = bool(speak_as and said and not ctl['cancel'])
+  return res
 
 
 async def tool_async(fut, ctl):
@@ -609,6 +648,7 @@ async def models():
     real = os.path.realpath(f)
     name = (model_version(m) or (os.path.basename(real)[:-5] if real.endswith('.gguf') else '')) if have else ''
     out.append({'name': m, 'have': have, 'file': name,
+                'kind': 'emotion' if is_emotion_model(m) else 'tool' if is_tool_model(m) else 'chat',   # 화면이 예시·카드를 가른다
                 'mb': round(os.path.getsize(real) / 2 ** 20) if have else 0})
   return {'models': out, 'model': state['model']}
 
@@ -644,12 +684,13 @@ async def chat(body: dict = Body(...)):
   except (TypeError, ValueError):
     vol = 80
   release = lock_releaser()
-  if is_tool_model(state['model']):
+  if is_tool_model(state['model']) or is_emotion_model(state['model']):
     ctl = {'cancel': False}
+    one_turn = emotion_turn if is_emotion_model(state['model']) else tool_turn
 
     def work():
       try:
-        return tool_turn(text, speak_as, vol, ctl)
+        return one_turn(text, speak_as, vol, ctl)
       finally:
         release()                          # 응답이 어떻게 끝나든 차례가 끝난 뒤에 푼다
     fut = asyncio.get_running_loop().run_in_executor(None, work)
@@ -691,6 +732,7 @@ async def voice_stop_api():
 async def reset():
   voice_stop()
   history.clear()
+  emo_last[0] = None
   use_tools[0] = True
   return {'ok': True}
 
