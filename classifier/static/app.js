@@ -128,7 +128,8 @@ function modal({ title, text, input, okLabel, danger }) {
     box.onkeydown = e => { if (e.key === 'Escape') cancel.onclick(); };
   });
 }
-const confirmDlg = (text, danger) => modal({ title: t('title'), text, danger });
+// 확인창은 키트 한 벌(261215) — 지우기는 빨간 [지우기]·처음 포커스 [취소]. 키트가 없으면 아래 modal
+const confirmDlg = (text, danger) => (window.PiboUI && PiboUI.confirm) ? PiboUI.confirm(text, { danger }) : modal({ title: t('title'), text, danger });
 const promptDlg = (text, value) => modal({ title: t('title'), text, input: value || '' });
 
 function setBusy(el, on) { if (window.PiboUI) PiboUI.busy(el, on); el.disabled = !!on; }
@@ -893,7 +894,7 @@ clsList.addEventListener('click', async e => {
     renderLearnLeft(); renderLearnRight();
   } else if (clr) {
     const c = S.classes[+clr.dataset.i];
-    if (!(await confirmDlg(t('confirm_clear_class', c.name), true))) return;
+    if (!(await confirmDlg(t('confirm_clear_class', c.name), 'clear'))) return;
     c.vecs = []; c.thumbs = [];
     markChanged();
     renderLearnLeft(); renderLearnRight();

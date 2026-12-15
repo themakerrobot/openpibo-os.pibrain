@@ -98,8 +98,8 @@ const translations = {
     en: "Factory reset?\nAll your code, pictures, sounds, Teach AI models and the Card coding and Robot play records will be deleted, the WiFi goes back to the default (pibo), and the power turns off.\nThis cannot be undone."
   },
   confirm_hwtest: {
-    ko: "하드웨어 검수를 시작할까요?\n켜져 있는 도구·대화·분류기는 꺼지고, 검수 창을 닫으면 검수도 끝나요.",
-    en: "Start the hardware test?\nTools, Chat and Classifier will be turned off. Closing the test tab ends the test."
+    ko: "하드웨어 검수를 시작할까요?\n켜져 있는 앱(도구·AI 가르치기·대화·카드 코딩·로봇 놀이)은 꺼지고, 검수 화면에서 나가면 검수도 끝나요.",
+    en: "Start the hardware test?\nAny running app (Tools, Teach AI, Chat, Card coding, Robot play) will be turned off. Leaving the test page ends the test."
   },
   confirm_poweroff: { ko: "piBrain 전원을 끌까요?", en: "Turn off piBrain?" },
   check_newfolder_name: { ko: "새 폴더 이름을 적어 주세요.", en: "Enter a name for the new folder." },
@@ -275,7 +275,7 @@ const translations = {
   chat_tool_light:  { ko: "불빛", en: "Light" },
   chat_tool_look:   { ko: "보기", en: "Look" },
   chat_tool_move:   { ko: "움직이기", en: "Move" },
-  chat_tool_stop:   { ko: "멈춤", en: "Stop" },
+  chat_tool_stop:   { ko: "정지", en: "Stop" },
   chat_tool_emotion:{ ko: "감정", en: "Feeling" },
   wifi_err_ssid:    { ko: "WiFi 이름(SSID)을 적어 주세요. 32바이트(영문 32자, 한글 10자)까지 돼요.", en: "Enter the WiFi name (SSID), up to 32 bytes." },
   wifi_err_psk:     { ko: "비밀번호는 8~63자로 적어 주세요.", en: "The password must be 8 to 63 characters." },
@@ -292,7 +292,7 @@ const translations = {
   // 261027v4 — 되돌릴 수 없는 확인창의 버튼 이름(동사)
   ok_delete:        { ko: "지우기", en: "Delete" },
   // 261028 — 체험 앱 '로봇 놀이'(kids/, 50060). 아이 화면은 짧게, 로봇 말·도전 문장은 kids/content.json
-  kids_title:       { ko: "로봇 놀이", en: "Robot Play" },
+  kids_title:       { ko: "로봇 놀이", en: "Robot play" },
   kids_home:        { ko: "놀이 처음", en: "Play home" },   // 대문(261123)의 [처음 화면]과 헷갈리지 않게
   kids_title_cards: { ko: "카드 코딩", en: "Card coding" },   // 261123 — 체험 앱 서버의 /cards. /play 는 kids_title
   kids_home_cards:  { ko: "카드 처음", en: "Cards home" },
@@ -300,7 +300,7 @@ const translations = {
   kids_drive_sub:   { ko: "버튼으로 로봇을 움직여요", en: "Move the robot with buttons" },
   kids_drive_move:  { ko: "움직이기", en: "Move" },
   kids_drive_motion:{ ko: "동작", en: "Motions" },
-  kids_drive_home:  { ko: "멈춤", en: "Stop" },
+  kids_drive_home:  { ko: "정지", en: "Stop" },
   kids_drive_home_tip: { ko: "멈추고 처음 자세로", en: "Stop and go to the home pose" },
   kids_drive_hint:  { ko: "누르면 바로 해요. 다른 버튼을 누르면 하던 것을 멈추고 바꿔요.", en: "Tap and the robot does it. Tap another button to switch." },
   kids_drive_safe:  { ko: "걸을 때는 넓고 평평한 바닥에서 해요. 책상 끝은 위험해요.", en: "Walk on a wide, flat floor. Table edges are dangerous." },
@@ -325,7 +325,7 @@ const translations = {
   play_art_normal:  { ko: "보통", en: "Normal" },
   play_art_fast:    { ko: "빠르게", en: "Fast" },
   play_art_play:    { ko: "재생", en: "Play" },
-  play_art_stop:    { ko: "멈춤", en: "Stop" },
+  play_art_stop:    { ko: "정지", en: "Stop" },
   play_art_replay:  { ko: "다시 보기", en: "Replay" },
   play_art_replay_tip: { ko: "그린 순서대로 로봇 화면에 다시 그려요", en: "Redraws your picture on the robot's screen in the order you drew it" },
   play_art_save:    { ko: "저장", en: "Save" },
@@ -546,7 +546,7 @@ const translations = {
   home_sec_admin:   { ko: "설정 · 도움말", en: "Settings and help" },
   home_cards:       { ko: "카드 코딩", en: "Card coding" },
   home_cards_d:     { ko: "카드로 순서 · 반복 익히기", en: "Learn steps and loops with cards" },
-  home_play:        { ko: "로봇 놀이", en: "Robot Play" },   // 261123 — 카드 코딩을 따로 빼고 키우기 + 조종하기
+  home_play:        { ko: "로봇 놀이", en: "Robot play" },   // 261123 — 카드 코딩을 따로 빼고 키우기 + 조종하기
   home_play_d:      { ko: "키우기 · 조종하기", en: "Pet · Remote control" },
   home_play_d_pb:   { ko: "키우기 · 픽셀 그림", en: "Pet · Pixel art" },
   home_settings_d:  { ko: "밝기 · WiFi · 전원", en: "Brightness · WiFi · Power" },
@@ -563,6 +563,9 @@ const translations = {
   home_volume_test: { ko: "들어 보기", en: "Test" },
   home_volume_note: { ko: "대화·도구·카드 코딩·로봇 놀이가 이 크기로 말해요. 코딩에서는 코드에 적은 크기로 나와요.", en: "Chat, Tools, Card coding and Robot play speak at this volume. In Coding, the volume in your code is used." },
   home_volume_fail: { ko: "소리 크기를 저장하지 못했어요.", en: "Could not save the volume." },
+  home_set_voice:   { ko: "기본 목소리", en: "Default voice" },
+  home_voice_note:  { ko: "로봇 놀이는 늘 이 목소리로 말해요. 대화·도구·카드 코딩은 이 목소리로 시작하고, 그 앱에서 바꾸면 바꾼 목소리를 써요. 코딩에서는 블록에 고른 목소리로 나와요.", en: "Robot play always speaks in this voice. Chat, Tools and Card coding start with it; if you change the voice in one of those apps, that app keeps your choice. In Coding, the voice chosen in the block is used." },
+  home_voice_fail:  { ko: "기본 목소리를 저장하지 못했어요.", en: "Could not save the default voice." },
   home_style_fail:  { ko: "화면 스타일을 바꾸지 못했어요.", en: "Could not change the screen style." },
   home_hello_dev:   { ko: (p) => `${p} 개발 환경`, en: (p) => `${p} development` },
   home_set_screen_d:{ ko: "로봇 화면을 IP 정보로 되돌려요", en: "Shows the IP information again" },
@@ -618,3 +621,12 @@ const t = (key, ...args) => {
   if (v === undefined) return key;
   return typeof v === 'function' ? v(...args) : v;
 };
+
+/* 언어는 쿠키 pibo_lang 로 모든 앱이 같이 쓴다(261215, 사용자) — 포트마다 localStorage 가 따로라 대문에서 바꿔도 다른 앱이 몰랐다.
+   쿠키가 있으면 그 값. 바꿀 때는 키트(pibo-ui.js)가 쿠키에 적는다. 1·2행(영문판 델타)을 건드리지 않으려고 끝에 둔다 */
+(function () {
+  try {
+    var m = document.cookie.match(/(?:^|;\s*)pibo_lang=(ko|en)(?:;|$)/);
+    if (m) { lang = m[1]; localStorage.setItem("language", m[1]); }
+  } catch (e) { /* 사생활 모드 */ }
+})();

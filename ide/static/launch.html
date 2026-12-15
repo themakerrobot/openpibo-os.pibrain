@@ -6,7 +6,7 @@
 <meta name="description" content="piBrain — 블록·파이썬 코딩 · 도구 · AI 가르치기 / Block and Python coding, tools, teach AI" />
 <title>piBrain</title>
 <link rel="stylesheet" href="all.min.css">
-<link rel="stylesheet" href="pibo-ui.css?ver=261214v1">
+<link rel="stylesheet" href="pibo-ui.css?ver=261215v3">
 <link rel="shortcut icon" href="icon.png?ver=261124v1" type="image/png">
 <script>/* 화면 밝기를 첫 페인트 전에 (pibo-ui.js 의 getTheme 과 같은 규칙. 고른 적 없으면 soft) */
 (function () { try { var m = document.cookie.match(/(?:^|;\s*)pibo_theme=(light|soft|dark)/);
@@ -101,7 +101,7 @@
 (function () {
   'use strict';
   var Q = new URLSearchParams(location.search);
-  var L = (Q.get('lang') || (function(){ try { return localStorage.getItem('language'); } catch (e) { return null; } })()
+  var L = (Q.get('lang') || (function(){ try { var c = document.cookie.match(/(?:^|;\s*)pibo_lang=(ko|en)(?:;|$)/); return c ? c[1] : localStorage.getItem('language'); } catch (e) { return null; } })()   // 언어 쿠키(261215)
            || ((navigator.language || '').indexOf('ko') === 0 ? 'ko' : 'en')) === 'ko' ? 'ko' : 'en';
   document.documentElement.lang = L;
   var T = {
@@ -153,9 +153,9 @@
     cards:      { port: 50060, on: '/cards?enable=on',      check: 'port',   limit: 60,
                   name: { ko: '카드 코딩', en: 'Card coding' },    icon: 'fa-shapes' },
     play:       { port: 50070, on: '/play?enable=on',       check: 'port',   limit: 60,
-                  name: { ko: '로봇 놀이', en: 'Robot Play' },     icon: 'fa-gamepad' },
+                  name: { ko: '로봇 놀이', en: 'Robot play' },     icon: 'fa-gamepad' },
     kids:       { port: 50070, on: '/play?enable=on',       check: 'port',   limit: 60,   // 261123 전 이름 — 로봇 놀이
-                  name: { ko: '로봇 놀이', en: 'Robot Play' },     icon: 'fa-gamepad' },
+                  name: { ko: '로봇 놀이', en: 'Robot play' },     icon: 'fa-gamepad' },
     // H/W 검수(test/test.py, 50050) — 대문 [H/W 검수](261123). 서버가 켤 때 3초 기다린다
     hwtest:     { port: 50050, on: '/hwtest?enable=on',     check: 'port',   limit: 60,
                   name: { ko: 'H/W 검수', en: 'H/W check' },       icon: 'fa-stethoscope' }

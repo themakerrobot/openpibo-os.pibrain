@@ -575,5 +575,21 @@
     socket.on('init', function () { if (drafted) return; drafted = true; setTimeout(restoreDraft, 1200); });
   }
 
+  /* 15) Blockly 의 묻는 창도 코딩 창으로 (261215, 사용자 '일관성') ─────────────────────
+     Blockly 는 '블록 N개를 모두 지울까요?'·변수 이름 묻기 등에 브라우저 기본 confirm·prompt·alert 를 쓴다
+     (태블릿에서는 'IP 의 메시지' 꼴로 뜬다). 다른 창과 같은 코딩 창(confirm_popup·prompt_popup·alert_popup)으로 바꾼다.
+     Blockly 의 묻기는 지우기뿐이라 빨간 [지우기] · 처음 포커스 [취소] */
+  if (window.Blockly && Blockly.dialog && Blockly.dialog.setConfirm) {
+    Blockly.dialog.setConfirm(function (msg, cb) {
+      Promise.resolve(typeof confirm_popup === 'function' ? confirm_popup(msg, { danger: true, okLabel: t('ok_delete') }) : false).then(function (ok) { cb(!!ok); });
+    });
+    if (Blockly.dialog.setPrompt) Blockly.dialog.setPrompt(function (msg, def, cb) {
+      Promise.resolve(typeof prompt_popup === 'function' ? prompt_popup(msg, def) : null).then(function (v) { cb(v); });
+    });
+    if (Blockly.dialog.setAlert) Blockly.dialog.setAlert(function (msg, cb) {
+      Promise.resolve(typeof alert_popup === 'function' ? alert_popup(msg) : null).then(function () { if (cb) cb(); });
+    });
+  }
+
   fire();
 })();

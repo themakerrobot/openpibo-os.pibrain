@@ -289,6 +289,10 @@
     renderVoiceState();
   });
   voiceSel.addEventListener('change', function () { store('chat_voice', voiceSel.value); });
+  // 여기서 고른 적이 없으면 기본 목소리(대문 [설정], 261215)로 시작한다. 고르면 그 목소리를 기억한다
+  if (!load('chat_voice') && window.PiboUI && PiboUI.defaultVoice) {
+    PiboUI.defaultVoice().then(function (v) { if (!load('chat_voice')) voiceSel.value = v; });
+  }
   $('hush_bt').addEventListener('click', function () {
     post('/api/voice/stop').catch(function () {}); clearSpeaking();
   });

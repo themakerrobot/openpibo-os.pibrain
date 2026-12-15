@@ -688,8 +688,7 @@ def main():
   args = p.parse_args()
   DEVICE, DATA_DIR = args.device, args.data_dir
 
-  s = read_json('settings.json', {})        # 카드 코딩 [설정]이 저장한 목소리. 소리 크기는 늘 대문 [설정](261215)
-  kw = {'voice': s.get('voice', 'f1')}
+  kw = {}                                   # 목소리·소리 크기는 늘 대문 [설정]의 기본값(261215 — 로봇 놀이에는 고르는 곳이 없다)
   if args.fake:
     kw['speed'] = args.fake_speed
   robot = make_robot(DEVICE, path('voice'), fake=args.fake, **kw)

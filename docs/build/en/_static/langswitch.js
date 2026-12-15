@@ -10,6 +10,7 @@
     sel.hidden = false;
     sel.addEventListener('change', function () {
       var want = sel.value === 'en' ? 'en' : 'html';
+      try { document.cookie = 'pibo_lang=' + (want === 'en' ? 'en' : 'ko') + '; path=/; max-age=31536000; SameSite=Lax'; } catch (e) { /* 무시 */ }   // 앱들도 같은 언어로(261215)
       if (want !== m[2]) location.href = m[1] + want + m[3] + location.hash;
     });
   }
