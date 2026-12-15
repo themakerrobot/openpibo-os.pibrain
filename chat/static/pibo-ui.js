@@ -51,6 +51,8 @@
     lease_take:    { ko: '끊고 여기서 쓰기', en: 'Take over here' },
     lease_cancel:  { ko: '취소', en: 'Cancel' },
     cf_ok:         { ko: '확인', en: 'OK' },
+    leave_q:       { ko: '저장하지 않은 내용이 있어요. 이 화면을 나갈까요?', en: 'You have unsaved changes. Leave this page?' },
+    leave_go:      { ko: '나가기', en: 'Leave' },
     cf_cancel:     { ko: '취소', en: 'Cancel' },
     cf_delete:     { ko: '지우기', en: 'Delete' },
     cf_clear:      { ko: '비우기', en: 'Clear' },
@@ -387,9 +389,22 @@
     return 'http://' + location.hostname + '/static/launch.html?svc=' +
            encodeURIComponent(svc) + (go ? '&go=' + encodeURIComponent(go) : '') + '&lang=' + curLang() + '&v=' + LAUNCH_VER;
   }
+  /* 떠나기 전에 묻기(261215, 사용자 '일관성' 4) — 저장 안 한 것이 있는 앱이 PiboUI.setLeaveGuard(fn) 로 알려 두면
+     [처음 화면]·[앱] 메뉴로 나갈 때 코딩과 같은 키트 창('저장하지 않은 내용이 있어요. 이 화면을 나갈까요?' [취소][나가기])으로 묻는다.
+     [나가기]를 누르면 leaveOk() 가 참 — 앱의 beforeunload 는 그때 브라우저 기본 창을 또 띄우지 않는다(탭 닫기·새로 고침은 브라우저 창 그대로) */
+  var leaveGuard = null, leaveApproved = false;
+  function setLeaveGuard(fn) { leaveGuard = typeof fn === 'function' ? fn : null; }
+  function confirmLeave(next) {
+    var dirty = false;
+    try { dirty = !!(leaveGuard && leaveGuard()); } catch (e) { dirty = false; }
+    if (!dirty) { next(); return; }
+    confirmBox(tr('leave_q'), { okLabel: tr('leave_go') }).then(function (ok) { if (ok) { leaveApproved = true; next(); } });
+  }
   function goHome() {
-    fsLeaving = Date.now();   // 페이지를 옮기며 풀리는 전체화면은 '사용자가 끈 것' 이 아니다
-    location.href = 'http://' + location.hostname + '/';
+    confirmLeave(function () {
+      fsLeaving = Date.now();   // 페이지를 옮기며 풀리는 전체화면은 '사용자가 끈 것' 이 아니다
+      location.href = 'http://' + location.hostname + '/';
+    });
   }
   function restartSelf(svc) {
     leaseGate(function () { location.href = launchUrl(svc); });
@@ -914,6 +929,8 @@
   window.PiboUI = {
     confirm: confirmBox,
     defaultVoice: defaultVoice,
+    setLeaveGuard: setLeaveGuard,
+    leaveOk: function () { return leaveApproved; },
     toast: toast, banner: banner, hideBanner: hideBanner, watchSocket: watchSocket,
     tabPrefix: tabPrefix, goHome: goHome, restartSelf: restartSelf, restartInPlace: restartInPlace, enterService: enterService,
     busy: busy, text: tr, lang: curLang,
@@ -993,7 +1010,7 @@
       else if (a.id === 'home') location.href = 'http://' + host + '/';
       else enterService(a.svc);
     };
-    if (window.PiboIDE && typeof PiboIDE.leave === 'function') PiboIDE.leave(go); else go();
+    if (window.PiboIDE && typeof PiboIDE.leave === 'function') PiboIDE.leave(go); else confirmLeave(go);
   }
   function appClose() {
     if (!appPop) return;

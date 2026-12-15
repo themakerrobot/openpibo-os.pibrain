@@ -1022,8 +1022,9 @@ function hasUnsaved() {
 // 물을 때는 실제로 떠날 때(pagehide) 끈다 — 확인창에서 [취소]하면 계속 쓰게
 const stopSelf = () => fetch(`http://${location.hostname}/classifier?enable=off`, { method: 'GET', keepalive: true }).catch(() => {});
 let askedLeave = false;
+if (window.PiboUI && PiboUI.setLeaveGuard) PiboUI.setLeaveGuard(hasUnsaved);   // [처음 화면]·[앱] 메뉴는 키트 창으로 묻는다(261215)
 window.addEventListener('beforeunload', (e) => {
-  askedLeave = hasUnsaved();
+  askedLeave = !(window.PiboUI && PiboUI.leaveOk && PiboUI.leaveOk()) && hasUnsaved();
   if (!askedLeave) { stopSelf(); return; }
   e.preventDefault(); e.returnValue = ''; return '';
 });
