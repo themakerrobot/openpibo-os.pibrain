@@ -345,9 +345,3 @@ body.kids[data-app="play"] .kids-head { --app: var(--app-play); --app-t: var(--a
 @media (max-width: 900px) { #v_home { justify-content: flex-start; } }
 
 /* 소리 크기(261130) — 상단바 [소리] 아래로 뜨는 작은 판 */
-.kids-volpop { position: fixed; z-index: 60; display: flex; align-items: center; gap: 10px; padding: 10px 14px;
-  border: 1px solid var(--v2-line); border-radius: 12px; background: var(--v2-raise); box-shadow: 0 6px 18px var(--v2-shadow); }
-.kids-volpop[hidden] { display: none; }
-.kids-volpop i { color: var(--v2-ink-3); }
-.kids-volpop input { width: 160px; }
-.kids-volpop b { min-width: 2.4em; text-align: right; font-variant-numeric: tabular-nums; }

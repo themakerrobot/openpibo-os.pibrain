@@ -37,7 +37,7 @@ sys.path.insert(0, BASE_DIR)
 sys.path.insert(1, SHARED_DIR)
 
 from pet import Pet, PERSONALITY  # noqa: E402
-from robot import make_robot, robot_volume, saved_volume      # noqa: E402
+from robot import make_robot                                    # noqa: E402
 import pixel                      # noqa: E402
 
 with open(os.path.join(BASE_DIR, 'content.json'), encoding='utf-8') as f:
@@ -610,35 +610,6 @@ async def api_art_delete(body: dict = Body(...)):
 
 
 # 키우기
-# ── 소리 크기(261130) — 상단바 [소리]. 카드 코딩 [설정]과 같은 settings.json 의 volume 을 같이 쓴다 ──────────
-@app.get('/api/volume')
-async def api_volume():
-  return {'volume': int(robot.volume)}
-
-
-@app.post('/api/volume')
-async def api_volume_set(body: dict = Body(...)):
-  try:
-    v = max(0, min(100, int(body.get('volume'))))
-  except (TypeError, ValueError):
-    return bad('bad volume')
-  robot.volume = v
-  s = read_json('settings.json', {})
-  s['volume'] = v
-  s['vol_set'] = True        # 바꾼 값 표시(kids/robot.py saved_volume)
-  write_json('settings.json', s)
-  if body.get('test') and not busy():          # 바꾼 크기로 '딩' 한 번 — 잠금은 그 스레드에서 잡고 푼다(RLock)
-    def ding():
-      if not robot.lock.acquire(blocking=False):  # 말하는 중이면 건너뛴다
-        return
-      try:
-        robot.sound('ding')
-      finally:
-        robot.lock.release()
-    threading.Thread(target=ding, daemon=True).start()
-  return {'volume': v}
-
-
 @app.get('/api/pet')
 async def api_pet():
   if need_profile():
@@ -717,9 +688,8 @@ def main():
   args = p.parse_args()
   DEVICE, DATA_DIR = args.device, args.data_dir
 
-  s = read_json('settings.json', {})        # 카드 코딩 [설정]이 저장한 목소리·소리 크기
-  v = saved_volume(s)
-  kw = {'volume': robot_volume() if v is None else v, 'voice': s.get('voice', 'f1')}   # 바꾼 적이 없으면 로봇 기본 소리 크기(261202)
+  s = read_json('settings.json', {})        # 카드 코딩 [설정]이 저장한 목소리. 소리 크기는 늘 대문 [설정](261215)
+  kw = {'voice': s.get('voice', 'f1')}
   if args.fake:
     kw['speed'] = args.fake_speed
   robot = make_robot(DEVICE, path('voice'), fake=args.fake, **kw)

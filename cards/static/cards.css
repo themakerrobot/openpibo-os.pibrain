@@ -284,8 +284,6 @@ body.is-running .kids-row .kcard, body.is-running .kids-loop__head, body.is-runn
 .kids-teacher { max-width: 680px; }
 .kids-form { display: grid; grid-template-columns: 110px 1fr; gap: 12px 14px; align-items: center; }
 .kids-form .pb-field { height: 44px; font-size: 16px; }
-.kids-vol { display: flex; align-items: center; gap: 10px; }
-.kids-vol input { flex: 1; }
 .kids-teacher__more { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--v2-line); }
 .kids-teacher__more .kids-btn { min-height: 48px; font-size: 16px; }
 /* [처음부터 하기] 두 번 누르기 — 첫 번째에 빨갛게 무엇이 지워지는지 보인다(대문 공장 초기화와 같다, 261124) */

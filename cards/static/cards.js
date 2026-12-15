@@ -644,14 +644,11 @@
       vs.appendChild(o);
     });
     vs.value = T.voice || 'f1';
-    $('t_volume').value = T.volume;
-    $('t_volume_v').textContent = T.volume;
     $('dlg_teacher').hidden = false;
   }
-  $('t_volume').addEventListener('input', function () { $('t_volume_v').textContent = this.value; });
   $('t_save').addEventListener('click', function () {
     var body = { settings: {
-      voice: $('t_voice').value, volume: Number($('t_volume').value) } };
+      voice: $('t_voice').value } };
     post('/api/settings', body).then(function (r) {
       if (!r.ok) { toast(tr('kids_err'), 'error'); return; }
       S.settings = r.settings;
