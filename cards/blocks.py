@@ -49,14 +49,17 @@ def sense_bool(what, device):
   return {'type': 'logic_compare', 'id': _id(), 'fields': {'OP': 'EQ'}, 'inputs': {'A': _blk(a), 'B': _text(want)}}
 
 
+PICS = ('smile', 'heart', 'star', 'surprise', 'sad', 'sleep')   # ide/static/v2/levels.js 의 PICS 와 같은 그림(ez/<그림>_<가로>x<세로>.png)
+
+
 def screen_blocks(kind, text, label):
-  """[화면] 카드 → 화면 지우기 · 글자 · 보여 주기. 그림 카드는 IDE 에 같은 그림 블록이 없어 그 이름을 글자로 쓴다"""
-  out = [{'type': 'oled_clear', 'id': _id()}]
-  if kind != 'clear':
-    out.append({'type': 'oled_set_font', 'id': _id(), 'inputs': {'size': _num(20)}})
-    out.append({'type': 'oled_draw_text', 'id': _id(), 'inputs': {'x': _num(4), 'y': _num(20), 'text': _text(text if kind == 'text' else label)}})
-  out.append({'type': 'oled_show', 'id': _id()})
-  return out
+  """[화면] 카드 → 쉬움 블록 하나. 그림은 [기기 화면에 (그림) 보여주기](ez_picture — 카드와 같은 그림 파일),
+  글자는 [기기 화면에 (글자) 보여주기](ez_text), 지우기는 ez_clear(261215 — 전엔 그림 이름을 글자로 썼다)"""
+  if kind in PICS:
+    return [{'type': 'ez_picture', 'id': _id(), 'fields': {'TO': 'robot', 'P': kind}}]
+  if kind == 'text':
+    return [{'type': 'ez_text', 'id': _id(), 'inputs': {'TEXT': _text(text)}}]
+  return [{'type': 'ez_clear', 'id': _id()}]
 
 
 def card_block(card, device, say_text, voice, volume, sound_file, v=None):

@@ -9,7 +9,9 @@ PNG 는 기본 파랑(KEY)으로 그려져 있다. 친구 색이 다르면 안�
 """
 import os
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+from screen import font, _wrap   # 글꼴·줄 나누기는 kids/screen.py 한 곳(카드 코딩도 같이 쓴다 — 261215)
 
 LCD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'pet', 'lcd')
 KEY = '#2b7de9'
@@ -17,8 +19,6 @@ BG = (16, 19, 26)
 STATES = ('normal', 'happy', 'hungry', 'sleepy', 'sleep', 'sad', 'eat', 'ball', 'wash')
 STAT_COLOR = {'hunger': (255, 138, 61), 'mood': (232, 70, 124), 'sleepy': (91, 108, 255)}   # kids.css .kids-stat--*
 INK, DIM, BUBBLE = (236, 239, 245), (52, 58, 72), (255, 255, 255)
-FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'ide', 'static', 'fonts')
-_fonts = {}
 _cache = {}
 
 
@@ -53,42 +53,6 @@ def recolor(img, color):
   hsv[..., 2][m] = np.clip(hsv[..., 2][m] * tv // max(kv, 1), 0, 255)
   out = Image.fromarray(hsv.astype(np.uint8), 'HSV').convert('RGB')
   out.putalpha(a)
-  return out
-
-
-def font(size, bold=False):
-  """Pretendard(IDE 글꼴, 리포 안) → openpibo_models KDL → PIL 기본. woff2 를 못 읽는 PIL 이면 다음 것으로"""
-  key = (size, bold)
-  if key not in _fonts:
-    cands = [os.path.join(FONT_DIR, 'Pretendard-%s.subset.woff2' % ('Bold' if bold else 'Regular'))]
-    try:
-      import openpibo_models
-      cands.append(openpibo_models.filepath('KDL.ttf'))
-    except Exception:  # noqa: BLE001
-      pass
-    f = None
-    for c in cands:
-      try:
-        f = ImageFont.truetype(c, size)
-        break
-      except Exception:  # noqa: BLE001
-        continue
-    _fonts[key] = f or ImageFont.load_default()
-  return _fonts[key]
-
-
-def _wrap(d, text, f, width, lines=2):
-  out, cur = [], ''
-  for ch in text:
-    if d.textlength(cur + ch, font=f) > width and cur:
-      out.append(cur)
-      cur = ch.lstrip()
-      if len(out) == lines:
-        break
-    else:
-      cur += ch
-  if len(out) < lines and cur:
-    out.append(cur)
   return out
 
 

@@ -3,12 +3,51 @@
   draw('heart', 240, 320, color=True) -> PIL.Image (RGB)
   draw('text', 128, 64, color=False, text='안녕') -> PIL.Image ('1')
 
-그림은 PIL 도형으로만 그린다(파일 없음). 글자는 face.font(Pretendard → KDL → 기본).
+그림은 PIL 도형으로만 그린다(파일 없음). 글자는 font()(Pretendard → KDL → 기본). play/face.py 도 이 font·_wrap 을 쓴다 — 카드 코딩(cards/)에는
+face.py 가 없어서 이 파일은 kids/ 밖의 것을 불러오면 안 된다(261215 — 전엔 face 를 불러 카드 코딩의 화면 카드가 모두 실패했다).
 """
+import os
 import math
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
-from face import font, _wrap
+FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'ide', 'static', 'fonts')
+_fonts = {}
+
+
+def font(size, bold=False):
+  """Pretendard(IDE 글꼴, 리포 안) → openpibo_models KDL → PIL 기본. woff2 를 못 읽는 PIL 이면 다음 것으로"""
+  key = (size, bold)
+  if key not in _fonts:
+    cands = [os.path.join(FONT_DIR, 'Pretendard-%s.subset.woff2' % ('Bold' if bold else 'Regular'))]
+    try:
+      import openpibo_models
+      cands.append(openpibo_models.filepath('KDL.ttf'))
+    except Exception:  # noqa: BLE001
+      pass
+    f = None
+    for c in cands:
+      try:
+        f = ImageFont.truetype(c, size)
+        break
+      except Exception:  # noqa: BLE001
+        continue
+    _fonts[key] = f or ImageFont.load_default()
+  return _fonts[key]
+
+
+def _wrap(d, text, f, width, lines=2):
+  out, cur = [], ''
+  for ch in text:
+    if d.textlength(cur + ch, font=f) > width and cur:
+      out.append(cur)
+      cur = ch.lstrip()
+      if len(out) == lines:
+        break
+    else:
+      cur += ch
+  if len(out) < lines and cur:
+    out.append(cur)
+  return out
 
 BG = (16, 19, 26)
 FG = {'smile': (255, 204, 0), 'surprise': (255, 204, 0), 'sad': (90, 150, 255), 'sleep': (150, 140, 255),
