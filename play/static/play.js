@@ -772,8 +772,10 @@
   }
   // 저장하지 않은 픽셀 그림이 있으면 떠나기 전에 묻는다(261126). 물을 때는 실제로 떠날 때(pagehide) 끈다
   var askedLeave = false;
+  function artUnsaved() { return S.view === 'art' && AR.dirty; }
+  PiboUI.setLeaveGuard(artUnsaved);   // [처음 화면]·[앱] 메뉴는 키트 창으로 묻는다(261215)
   window.addEventListener('beforeunload', function (e) {
-    askedLeave = S.view === 'art' && AR.dirty;
+    askedLeave = !PiboUI.leaveOk() && artUnsaved();
     if (!askedLeave) { stopSelf(); return; }
     e.preventDefault(); e.returnValue = ''; return '';
   });

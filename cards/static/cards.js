@@ -628,8 +628,10 @@
   }
   // [만들기]에서 늘어놓은 카드는 저장(재주로 저장)하지 않으면 사라진다 — 떠나기 전에 묻는다(261126). 물을 때는 실제로 떠날 때(pagehide) 끈다
   var askedLeave = false;
+  function makeUnsaved() { return S.view === 'make' && !S.ch && S.program.length > 0; }
+  PiboUI.setLeaveGuard(makeUnsaved);   // [처음 화면]·[앱] 메뉴는 키트 창으로 묻는다(261215)
   window.addEventListener('beforeunload', function (e) {
-    askedLeave = S.view === 'make' && !S.ch && S.program.length > 0;
+    askedLeave = !PiboUI.leaveOk() && makeUnsaved();
     if (!askedLeave) { stopSelf(); return; }
     e.preventDefault(); e.returnValue = ''; return '';
   });
