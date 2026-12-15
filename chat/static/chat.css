@@ -78,10 +78,11 @@ main.chat { position: relative; }
    꽉 찬 버튼은 [보내기] 하나라 카드는 판. 없는 모델은 흐리게(고를 수 없음) */
 .chat-empty.is-pick > i { display: none; }
 .chat-empty.is-pick > p { margin: 0 0 16px; font-size: 20px; color: var(--v2-ink); letter-spacing: -.01em; }
-.chat-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 760px; }
+/* 모델 카드: 넓으면 한 줄에 4개, 좁으면 2×2, 아주 좁으면 한 줄에 하나 — 같은 줄 카드는 높이가 같고 꼬리표는 아래에 맞춘다(261215) */
+.chat-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 880px; box-sizing: border-box; }
 .chat-cards[hidden] { display: none; }
 .chat-card {
-  width: 220px; padding: 20px 16px 16px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  width: auto; padding: 20px 16px 16px; display: flex; flex-direction: column; align-items: center; gap: 6px;
   border: 1px solid var(--v2-line); border-radius: var(--r-card); background: var(--v2-raise); color: var(--v2-ink);
   box-shadow: 0 1px 2px rgba(16, 24, 40, .06); font-family: inherit; text-align: center; cursor: pointer;
   transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
@@ -98,11 +99,11 @@ main.chat { position: relative; }
 .chat-card__name { font-size: 16px; font-weight: var(--fw-b); }
 .chat-card__desc { font-size: 13px; line-height: 1.45; color: var(--v2-ink-2); word-break: keep-all; }
 #model_cards .chat-card__desc { font-weight: 400; }   /* 키트의 일반 버튼 규칙이 굵게 만든다 */
-.chat-card__tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 6px; }
+.chat-card__tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: auto; padding-top: 6px; }
 .chat-card__tag { padding: 1px 8px; border-radius: var(--r-pill); background: var(--v2-sunken); color: var(--v2-ink-3); font-size: 12px; font-weight: var(--fw-b); font-variant-numeric: tabular-nums; }
 .chat-card__tag.is-tool { background: var(--v2-tint); color: var(--v2-tint-ink); }
 .chat-card__tag.is-off { background: transparent; border: 1px solid var(--v2-line-2); }
-.chat-cards__hint { flex: 1 0 100%; margin: 6px 0 0; font-size: 12.5px; color: var(--v2-ink-3); font-weight: 400; }
+.chat-cards__hint { grid-column: 1 / -1; margin: 6px 0 0; font-size: 12.5px; color: var(--v2-ink-3); font-weight: 400; }
 
 .msg { display: flex; flex-direction: column; max-width: 78%; animation: pb-rise .18s ease-out both; }
 .msg--me  { align-self: flex-end; align-items: flex-end; }
@@ -150,12 +151,14 @@ main.chat { position: relative; }
 .chat-voice__st { font-size: var(--fs-sm); color: var(--v2-ink-2); }
 .chat-voice__st[data-state="error"] { color: var(--v2-red-ink); }
 
+@media (max-width: 960px) { .chat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 480px; } }
 @media (max-width: 600px) {
+  .chat-cards { grid-template-columns: minmax(0, 1fr); max-width: 340px; }
   .chat-model__label { display: none; }
   .msg { max-width: 92%; }
   #send_bt > span { display: none; }
   .chat-voice { font-size: 13px; }
-  .chat-card { width: 100%; max-width: 340px; padding: 14px; }
+  .chat-card { padding: 14px; }
   .chat-empty.is-pick > p { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {

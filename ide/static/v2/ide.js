@@ -154,6 +154,9 @@
     };
     var syncStart = function () {
       start.hidden = !!(cp.textContent || '').trim();
+      // 파일을 열기 전엔 [저장]·[파이썬 코드]를 흐리게(눌러도 '파일을 먼저 고르세요' 창만 떴다, 261215). [쉬움|전체]는 툴박스를 둘러볼 때 쓰므로 그대로
+      document.body.toggleAttribute('data-nofile', !start.hidden);
+      ['save', 'pycode_bt'].forEach(function (id) { var b = $id(id); if (b) b.setAttribute('aria-disabled', start.hidden ? 'false' : 'true'); });
       if (!start.hidden) placeStart();
     };
     new MutationObserver(syncStart).observe(cp, { childList: true, characterData: true, subtree: true });

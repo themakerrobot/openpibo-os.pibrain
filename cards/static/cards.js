@@ -46,7 +46,7 @@
     if (view === 'home' && (S.view === 'make' || S.view === 'tricks' || S.view === 'challenges')) post('/api/screen/home').catch(function () {});
     S.view = view;
     VIEWS.forEach(function (v) { $('v_' + v).hidden = v !== view; });
-    $('start_bt').hidden = false;
+    $('start_bt').hidden = view === 'home';   // 처음 화면에서는 숨김 — 로봇 놀이와 같게(261215)
     if (view === 'home') renderHome();
     if (view === 'challenges') renderChallenges();
     if (view === 'tricks') renderTricks();
