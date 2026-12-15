@@ -42,7 +42,7 @@ sys.path.insert(0, BASE_DIR)
 sys.path.insert(1, SHARED_DIR)
 
 import blocks                     # noqa: E402
-from robot import make_robot, robot_volume, saved_volume, SOUND_DIR  # noqa: E402
+from robot import make_robot, robot_volume, SOUND_DIR  # noqa: E402
 
 with open(os.path.join(BASE_DIR, 'content.json'), encoding='utf-8') as f:
   CONTENT = json.load(f)
@@ -98,18 +98,12 @@ def write_json(rel, data):
   os.replace(tmp, full)
 
 
-DEFAULT_SETTINGS = {'volume': 80, 'voice': 'f1'}   # 예전 'lesson'(오늘 차시)은 261203 에 뺐다 — 읽을 때 버려진다
+DEFAULT_SETTINGS = {'voice': 'f1'}   # 예전 'lesson'(오늘 차시, 261203)·'volume'(261215 — 소리 크기는 대문 [설정] 하나)은 읽을 때 버려진다
 settings = dict(DEFAULT_SETTINGS)
-vol_mine = [False]        # settings.json 에 volume 이 있다 = 카드 코딩·로봇 놀이에서 바꿨다. 없으면 로봇 기본 소리 크기(261202)
 
 
 def save_settings():
-  s = dict(settings)
-  if vol_mine[0]:
-    s['vol_set'] = True       # 바꾼 값 표시 — 예전 판이 적어 둔 기본값 60 과 가르려고(kids/robot.py saved_volume)
-  else:
-    s.pop('volume', None)
-  write_json('settings.json', s)
+  write_json('settings.json', dict(settings))
 profiles = {}             # {'7': {'icon': 'fa-cat', 'made': 시각}}
 
 
@@ -892,7 +886,7 @@ async def api_export(body: dict = Body(...)):
   lang = lang_of(body)
   name = time.strftime(f'kids{cur["id"]}_%y%m%d_%H%M%S')
   ws = blocks.to_workspace(program, card_of, tricks['items'], DEVICE, lambda a: say_text(a, lang),
-                           voice=settings['voice'], volume=settings['volume'], sound_file=lambda a: f'kids_{a}')
+                           voice=settings['voice'], volume=robot_volume(), sound_file=lambda a: f'kids_{a}')
   os.makedirs(CODE_DIR, exist_ok=True)
   out = os.path.join(CODE_DIR, name + '.json')
   with open(out, 'w', encoding='utf-8') as f:
@@ -914,14 +908,6 @@ async def api_export(body: dict = Body(...)):
 @app.post('/api/settings')
 async def api_settings(body: dict = Body(...)):
   s = body.get('settings') or {}
-  try:
-    if 'volume' in s:
-      v = max(0, min(100, int(s['volume'])))
-      if v != settings['volume']:          # 바꿨을 때만 기억한다 — 안 바꾸면 로봇 기본 소리 크기를 따른다(261202)
-        settings['volume'] = robot.volume = v
-        vol_mine[0] = True
-  except (TypeError, ValueError):
-    return bad('bad number')
   if s.get('voice') in VOICES:
     settings['voice'] = robot.voice = s['voice']
   save_settings()
@@ -992,12 +978,9 @@ def main():
 
   saved = read_json('settings.json', {})
   settings = dict(DEFAULT_SETTINGS, **{k: v for k, v in saved.items() if k in DEFAULT_SETTINGS})
-  v = saved_volume(saved)
-  vol_mine[0] = v is not None
-  settings['volume'] = v if vol_mine[0] else robot_volume()
   profiles = {k: v for k, v in read_json('profiles.json', {}).items() if isinstance(v, dict)}
 
-  kw = {'volume': settings['volume'], 'voice': settings['voice']}
+  kw = {'voice': settings['voice']}
   if args.fake:
     kw['speed'] = args.fake_speed
   robot = make_robot(DEVICE, path('voice'), fake=args.fake, **kw)

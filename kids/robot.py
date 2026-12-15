@@ -29,15 +29,19 @@ class BaseRobot:
   device = 'pibo'
   has_screen = False          # 키우기 얼굴·점수를 그릴 화면(PiBrain LCD)
 
-  def __init__(self, cache_dir, volume=60, voice='f1'):
+  def __init__(self, cache_dir, voice='f1'):
     self.cache_dir = cache_dir
-    self.volume = volume
     self.voice = voice
     self.lock = threading.RLock()
     self.stop_flag = threading.Event()
     self._tts = None
     self._tts_lock = threading.Lock()
     self.tts_state = 'off'        # off / loading / ready / error
+
+  @property
+  def volume(self):
+    """소리 크기 — 늘 로봇 기본 소리 크기(대문 [설정], 261215). 앱 안 조절은 없다"""
+    return robot_volume()
 
   # ── 말 ──
   def _speech(self):
@@ -445,7 +449,7 @@ VOLUME_FILE = '/home/pi/.pibo_volume'   # 대문 [설정] 기본 소리 크기(2
 
 
 def robot_volume():
-  """로봇 기본 소리 크기. 카드 코딩 [설정]·로봇 놀이 [소리]에서 바꾼 적이 없으면 이 값(바꾸면 settings.json 의 volume)"""
+  """로봇 기본 소리 크기(대문 [설정]). 카드 코딩·로봇 놀이는 늘 이 값(261215 — 앱 안 조절을 뺐다)"""
   try:
     with open(VOLUME_FILE) as f:
       return max(0, min(100, int(f.read().strip())))
@@ -453,16 +457,6 @@ def robot_volume():
     return 80
 
 
-def saved_volume(s):
-  """settings.json 의 volume — 카드 코딩·로봇 놀이에서 바꾼 값일 때만, 아니면 None(261202).
-  예전 판은 카드 코딩 [설정]을 저장할 때마다 그때 기본값 60 을 같이 적었다. 그래서 표시(vol_set)가 없는 60 은 바꾼 적 없는 것으로 본다"""
-  v = (s or {}).get('volume')
-  if v is None or (v == 60 and not s.get('vol_set')):
-    return None
-  try:
-    return max(0, min(100, int(v)))
-  except (TypeError, ValueError):
-    return None
 
 
 def make_robot(device, cache_dir, fake=False, **kw):

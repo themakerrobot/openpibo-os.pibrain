@@ -144,10 +144,6 @@ main.chat { position: relative; }
 .chat-speak { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: var(--fw-b); user-select: none; }
 .chat-speak input { width: 18px; height: 18px; margin: 0; accent-color: var(--v2-accent); cursor: pointer; }   /* accent-color 는 덧칠일 뿐(체크 표시는 어느 브라우저나 보인다) */
 .chat-voice select:disabled { opacity: .5; }
-.chat-vol { display: inline-flex; align-items: center; gap: 6px; }
-.chat-vol input { width: 110px; }   /* 슬라이더 모양은 키트(pb-refresh)가 그린다 */
-.chat-vol b { min-width: 2.2em; font-variant-numeric: tabular-nums; font-weight: var(--fw-b); }
-.chat-vol.is-off { opacity: .5; }
 .chat-voice__st { font-size: var(--fs-sm); color: var(--v2-ink-2); }
 .chat-voice__st[data-state="error"] { color: var(--v2-red-ink); }
 
@@ -172,4 +168,3 @@ body.pb-v2 .chat-card:disabled .chat-card__ic { opacity: .5; }
 body.pb-v2 .chat-card:disabled .chat-card__tag { color: var(--v2-ink-3); }
 .chat-speak { min-height: 36px; padding: 0 4px; }
 .chat-speak input { width: 20px; height: 20px; }
-.chat-vol { min-height: 36px; }

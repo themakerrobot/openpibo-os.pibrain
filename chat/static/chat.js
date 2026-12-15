@@ -7,7 +7,7 @@
   var tr = function (k, a, b) { return (typeof t === 'function') ? t(k, a, b) : k; };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var log = $('log'), text = $('text'), sendBt = $('send_bt');
-  var speakCk = $('speak'), voiceSel = $('voice'), volIn = $('vol');
+  var speakCk = $('speak'), voiceSel = $('voice');
   var st = { model: null, warm: 'idle', llm: 'none', voice: 'off' };
   var modelList = [];                                       // [{name, have}] — /api/models
   var waiting = null, failCount = 0;                       // waiting = 지금 받는 중인 AbortController
@@ -155,7 +155,7 @@
         scrollDown();
       } else if (d.done || d.error) finish(d);
     }
-    post('/api/chat', { text: msg, speak: speakCk.checked, voice: voiceSel.value, volume: Number(volIn.value) })
+    post('/api/chat', { text: msg, speak: speakCk.checked, voice: voiceSel.value })
       .then(function (r) {
         if (!r.ok && r.headers.get('content-type') && r.headers.get('content-type').indexOf('json') >= 0) {
           return r.json().then(finish);
@@ -274,8 +274,6 @@
   }
   function renderVoiceState() {
     voiceSel.disabled = !speakCk.checked;
-    volIn.disabled = !speakCk.checked;
-    $('vol_box').classList.toggle('is-off', !speakCk.checked);
     var s = speakCk.checked ? st.voice : 'off';
     $('voice_st').textContent = s === 'loading' ? tr('chat_voice_loading') : s === 'error' ? tr('chat_voice_error') : '';
     $('voice_st').dataset.state = s;
@@ -291,16 +289,6 @@
     renderVoiceState();
   });
   voiceSel.addEventListener('change', function () { store('chat_voice', voiceSel.value); });
-  // 볼륨 0~100 (Audio.play 가 실제 PCM 40~100% 로 편다). 다음 대답부터 적용
-  // 여기서 바꾼 적이 없으면 로봇 기본 소리 크기(대문 [설정], 261202)로 시작하고, 바꾸면 그 값을 기억한다
-  volIn.value = load('chat_volume') || '80';
-  $('vol_val').textContent = volIn.value;
-  if (!load('chat_volume')) {
-    fetch('/api/volume').then(function (r) { return r.json(); }).then(function (r) {
-      if (r && r.volume != null && !load('chat_volume')) { volIn.value = r.volume; $('vol_val').textContent = volIn.value; }
-    }).catch(function () {});
-  }
-  volIn.addEventListener('input', function () { $('vol_val').textContent = volIn.value; store('chat_volume', volIn.value); });
   $('hush_bt').addEventListener('click', function () {
     post('/api/voice/stop').catch(function () {}); clearSpeaking();
   });

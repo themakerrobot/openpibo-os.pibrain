@@ -237,21 +237,6 @@
       react(r.reaction);
     }).catch(function () { toast(tr('kids_err_conn'), 'error'); });
   }
-  /* 소리 크기(261130) — 상단바 [소리] → 막대. 놓으면 저장하고 '딩' 한 번(그 크기로) */
-  (function () {
-    var bt = $('vol_bt'), pop = $('vol_pop'), rg = $('vol'), v = $('vol_v');
-    if (!bt || !pop) return;
-    function show(n) { rg.value = n; v.textContent = n; }
-    function place() { var r = bt.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; }
-    function open(o) { pop.hidden = !o; bt.setAttribute('aria-expanded', o ? 'true' : 'false'); if (o) { place(); get('/api/volume').then(function (r) { if (r.volume != null) show(r.volume); }).catch(function () {}); } }
-    bt.addEventListener('click', function (e) { e.stopPropagation(); open(pop.hidden); });
-    document.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target) && e.target !== bt) open(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { open(false); bt.focus(); } });
-    window.addEventListener('resize', function () { if (!pop.hidden) place(); });
-    rg.addEventListener('input', function () { v.textContent = rg.value; });
-    rg.addEventListener('change', function () { post('/api/volume', { volume: +rg.value, test: true }).catch(function () {}); });
-  })();
-
   /* 쓰다듬기(261130) — 누르기(예전 그대로) 또는 누른 채 문지르기(손가락·마우스). 문지르면 하트가 뜬다.
      파이보는 머리 터치도 같다(서버 poll_inputs). 기분은 5초에 한 번만 오른다(pet.py PET_GAP) — 하트는 문지를 때마다 */
   function wiggle() {

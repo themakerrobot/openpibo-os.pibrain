@@ -629,14 +629,13 @@ async def status():
 
 VOLUME_FILE = '/home/pi/.pibo_volume'   # 대문 [설정] 기본 소리 크기(261202) — 없으면 80
 
-@app.get('/api/volume')
-async def default_volume():
-  """기본 소리 크기. 화면은 이 대화 화면에서 바꾼 적이 없을 때만 이 값으로 시작한다(바꾸면 그 값을 기억)"""
+def default_volume():
+  """기본 소리 크기(대문 [설정]) — 대화는 늘 이 값(261215, 화면의 막대를 뺐다)"""
   try:
     with open(VOLUME_FILE) as f:
-      return {'volume': max(0, min(100, int(f.read().strip())))}
+      return max(0, min(100, int(f.read().strip())))
   except (OSError, ValueError):
-    return {'volume': 80}
+    return 80
 
 @app.get('/api/models')
 async def models():
@@ -679,10 +678,7 @@ async def chat(body: dict = Body(...)):
   speak_as = None
   if body.get('speak'):
     speak_as = body.get('voice') if body.get('voice') in VOICES else 'm1'
-  try:
-    vol = min(100, max(0, int(body.get('volume', 80))))   # Audio.play 가 실제 40~100% 로 편다
-  except (TypeError, ValueError):
-    vol = 80
+  vol = default_volume()                # 대문 [설정] 기본 소리 크기(Audio.play 가 실제 40~100% 로 편다)
   release = lock_releaser()
   if is_tool_model(state['model']) or is_emotion_model(state['model']):
     ctl = {'cancel': False}
