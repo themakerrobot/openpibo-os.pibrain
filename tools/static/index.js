@@ -390,7 +390,8 @@ fMenuBt.addEventListener('click', (e) => { e.stopPropagation(); fMenu.hidden = !
 fMenu.addEventListener('click', () => closeMenu());
 document.addEventListener('click', (e) => { if (!fMenu.hidden && !fMenu.contains(e.target)) closeMenu(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !fMenu.hidden) closeMenu(); });
-function faceConfirm(msg) {
+function faceConfirm(msg, opts) {
+  if (window.PiboUI && PiboUI.confirm) return PiboUI.confirm(msg, opts);   // 확인창 한 벌(키트, 261215). 아래는 키트가 없을 때만
   return new Promise((resolve) => {
     const pop = document.getElementById('confirmPopup');
     document.getElementById('confirmMessageElement').textContent = msg;
@@ -422,7 +423,7 @@ function paintFace() {
     del.title = t('face_delete', name); del.setAttribute('aria-label', del.title);
     del.innerHTML = '<i class="fa-solid fa-xmark"></i>';
     del.addEventListener('click', async () => {
-      if (await faceConfirm(t('face_confirm_delete', name))) faceCall('/face/delete', { name });
+      if (await faceConfirm(t('face_confirm_delete', name), { danger: true })) faceCall('/face/delete', { name });
     });
     li.append(nm, ct, del);
     ul.appendChild(li);
@@ -469,7 +470,7 @@ async function faceTrain() {
   await faceCall('/face/train', { name });
 }
 async function faceClear() {
-  if (await faceConfirm(t('face_confirm_clear'))) faceCall('/face/delete', { name: '*' });
+  if (await faceConfirm(t('face_confirm_clear'), { danger: true })) faceCall('/face/delete', { name: '*' });
 }
 document.getElementById('face_name').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); faceTrain(); }
@@ -508,13 +509,18 @@ function paintSt(id) {
 }
 
 /* ── TTS ─────────────────────────────────────────────────────*/
-let selectedVoice = 'm1';   // IDE 블록 라벨 k0. 첫 버튼이 active 인 것과 맞춘다
+let selectedVoice = 'm1';   // 처음 값은 아래에서 기본 목소리(대문 [설정])로 바꾼다
 
 function setVoice(v, btn) {
   selectedVoice = v;
   document.querySelectorAll('.voice-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
 }
+// 처음 고른 목소리는 기본 목소리(대문 [설정], 261215). 여기서 바꾸면 이 화면에서는 바꾼 목소리
+if (window.PiboUI && PiboUI.defaultVoice) PiboUI.defaultVoice().then((v) => {
+  const b = Array.from(document.querySelectorAll('.voice-btn')).find((x) => (x.getAttribute('onclick') || '').indexOf("'" + v + "'") >= 0);
+  if (b) setVoice(v, b);
+});
 
 async function speakTTS() {
   const text = document.getElementById('tts-text').value.trim();

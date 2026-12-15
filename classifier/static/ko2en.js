@@ -76,7 +76,7 @@ const translations = {
   save_btn:         { ko: "저장",                     en: "Save" },
   save_exists:      { ko: (n) => `"${n}" 모델이 이미 있어요. 덮어쓸까요?`, en: (n) => `"${n}" already exists. Overwrite it?` },
   saved_ok:         { ko: (n) => `"${n}" 모델을 저장했어요.`, en: (n) => `Saved the model "${n}".` },
-  block_hint:       { ko: (n) => `블록에서는 [분류기 모델 (mymodel) (${n}) 불러오기]로 불러 써요.`, en: (n) => `In blocks, use "Load classifier model (mymodel) (${n})".` },
+  block_hint:       { ko: (n) => `블록에서는 [분류 모델 (mymodel) (${n}) 을(를) 불러오기]로 불러 써요.`, en: (n) => `In blocks, use "Load classification model (mymodel) (${n})".` },
   err_model_name:   { ko: "모델 이름에 쓸 수 없는 글자가 있어요. (/ \\ : * ? \" < > |, 40자까지)", en: "The model name has characters that can't be used. (/ \\ : * ? \" < > |, up to 40 characters)" },
   err_model_exists: { ko: "같은 이름의 모델이 있어요.", en: "A model with that name already exists." },
   err_model_bad:    { ko: "모델 파일이 올바르지 않아요.", en: "The model files are not valid." },
@@ -166,3 +166,12 @@ const setLanguage = (langCode) => {
   });
   localStorage.setItem("classifier_language", langCode);
 };
+
+/* 언어는 쿠키 pibo_lang 로 모든 앱이 같이 쓴다(261215, 사용자) — 포트마다 localStorage 가 따로라 대문에서 바꿔도 다른 앱이 몰랐다.
+   쿠키가 있으면 그 값. 바꿀 때는 키트(pibo-ui.js)가 쿠키에 적는다. 1·2행(영문판 델타)을 건드리지 않으려고 끝에 둔다 */
+(function () {
+  try {
+    var m = document.cookie.match(/(?:^|;\s*)pibo_lang=(ko|en)(?:;|$)/);
+    if (m) { lang = m[1]; localStorage.setItem("classifier_language", m[1]); localStorage.setItem("language", m[1]); }
+  } catch (e) { /* 사생활 모드 */ }
+})();

@@ -29,14 +29,23 @@ class BaseRobot:
   device = 'pibo'
   has_screen = False          # 키우기 얼굴·점수를 그릴 화면(PiBrain LCD)
 
-  def __init__(self, cache_dir, voice='f1'):
+  def __init__(self, cache_dir, voice=None):
     self.cache_dir = cache_dir
-    self.voice = voice
+    self._voice = voice           # None = 로봇 기본 목소리(대문 [설정]). 카드 코딩 [설정]에서 고르면 그 목소리
     self.lock = threading.RLock()
     self.stop_flag = threading.Event()
     self._tts = None
     self._tts_lock = threading.Lock()
     self.tts_state = 'off'        # off / loading / ready / error
+
+  @property
+  def voice(self):
+    """목소리 — 고른 것이 없으면 로봇 기본 목소리(대문 [설정], 261215)"""
+    return self._voice or robot_voice()
+
+  @voice.setter
+  def voice(self, v):
+    self._voice = v
 
   @property
   def volume(self):
@@ -446,6 +455,20 @@ class PiBrainRobot(BaseRobot):
 
 
 VOLUME_FILE = '/home/pi/.pibo_volume'   # 대문 [설정] 기본 소리 크기(261202) — 없으면 80
+
+
+VOICE_FILE = '/home/pi/.pibo_voice'     # 대문 [설정] 기본 목소리(261215) — 없으면 f1
+VOICES = tuple(f'{g}{i}' for g in 'mf' for i in range(1, 6))
+
+
+def robot_voice():
+  """로봇 기본 목소리(대문 [설정]). 로봇 놀이는 늘 이 목소리, 카드 코딩은 [설정]에서 고른 적이 없으면 이 목소리"""
+  try:
+    with open(VOICE_FILE) as f:
+      v = f.read().strip()
+    return v if v in VOICES else 'f1'
+  except OSError:
+    return 'f1'
 
 
 def robot_volume():

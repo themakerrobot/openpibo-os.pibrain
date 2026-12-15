@@ -50,6 +50,10 @@
                      en: 'If you take over here, that screen will close. Unsaved work there may be lost.' },
     lease_take:    { ko: '끊고 여기서 쓰기', en: 'Take over here' },
     lease_cancel:  { ko: '취소', en: 'Cancel' },
+    cf_ok:         { ko: '확인', en: 'OK' },
+    cf_cancel:     { ko: '취소', en: 'Cancel' },
+    cf_delete:     { ko: '지우기', en: 'Delete' },
+    cf_clear:      { ko: '비우기', en: 'Clear' },
     lease_other:   { ko: '다른 기기(.{0})', en: 'another device (.{0})' },
     lease_otherx:  { ko: '다른 기기', en: 'another device' },
     lease_same:    { ko: '이 기기의 다른 창', en: 'another window on this device' }
@@ -378,7 +382,7 @@
      (예전엔 IDE 상단바가 이름 붙인 새 탭으로 열었다 — openService·backToIDE. IDE 가 중심이던 시절의 것이라 뺐다) */
   // launch.html 은 ?ver 없이 열려 브라우저가 옛 판을 쓸 수 있다(포트가 바뀌면 옛 포트를 기다린다).
   // 대기 페이지를 고치면 이 번호를 올릴 것
-  var LAUNCH_VER = '261203v2';
+  var LAUNCH_VER = '261215v1';
   function launchUrl(svc, go) {
     return 'http://' + location.hostname + '/static/launch.html?svc=' +
            encodeURIComponent(svc) + (go ? '&go=' + encodeURIComponent(go) : '') + '&lang=' + curLang() + '&v=' + LAUNCH_VER;
@@ -737,7 +741,7 @@
      IDE 가 답하지 않으면(옛 판·꺼짐) 막지 않는다 */
   var LEASE_APPS = { code: 1, tools: 1, classifier: 1, llm: 1, cards: 1, play: 1, hwtest: 1 };
   var APP_NAME = { code: { ko: '코딩', en: 'Coding' }, tools: { ko: '도구', en: 'Tools' }, classifier: { ko: 'AI 가르치기', en: 'Teach AI' },
-                   llm: { ko: '대화', en: 'Chat' }, cards: { ko: '카드 코딩', en: 'Card coding' }, play: { ko: '로봇 놀이', en: 'Robot Play' },
+                   llm: { ko: '대화', en: 'Chat' }, cards: { ko: '카드 코딩', en: 'Card coding' }, play: { ko: '로봇 놀이', en: 'Robot play' },
                    hwtest: { ko: 'H/W 검수', en: 'H/W check' } };
   function rid() {
     var s = '', c = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -793,6 +797,53 @@
     document.body.appendChild(m);
     leaseBox = m;
     no.focus();   // 기본은 안전한 쪽(끊지 않기)
+  }
+  /* 확인창 한 벌(261215, 사용자 — 앱마다 브라우저 기본 confirm·따로 만든 창이 섞여 있었다)
+     PiboUI.confirm(글, {danger, okLabel}) → Promise<true|false>.
+     danger(true·'delete' = 지우기, 'clear' = 비우기) 면 [확인] 자리가 빨간 동사 버튼(okLabel 로 바꿀 수 있다)이고 처음 포커스는 [취소] — 코딩 confirm_popup 과 같은 규칙.
+     Esc·바깥 누르기 = 취소 */
+  /* 기본 목소리(대문 [설정], 261215) — IDE(80)의 /ui_voice. 고르는 곳이 있는 앱(대화·도구)이 처음 값으로 쓴다. 못 받으면 f1 */
+  function defaultVoice() {
+    var port = new URLSearchParams(location.search).get('ide') || 80;   // ?ide= 는 시험용(미리보기)
+    var ac = window.AbortController ? new AbortController() : null;   // IDE 가 답하지 않으면 3초 뒤 f1(화면이 기다리지 않게)
+    if (ac) setTimeout(function () { ac.abort(); }, 3000);
+    return fetch('http://' + location.hostname + ':' + port + '/ui_voice', ac ? { cache: 'no-store', signal: ac.signal } : { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) { return r && /^[mf][1-5]$/.test(r.voice) ? r.voice : 'f1'; }, function () { return 'f1'; });
+  }
+  function confirmBox(msg, opts) {
+    opts = opts || {};
+    return new Promise(function (resolve) {
+      var m = document.createElement('div');
+      m.className = 'pb-modal pb-confirm';
+      m.setAttribute('role', 'alertdialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-describedby', 'pb_confirm_t');
+      m.innerHTML = '<div class="pb-modal__box"><div class="pb-confirm__body"><p id="pb_confirm_t"></p></div>' +
+        '<div class="pb-modal__foot"><button type="button" class="pb-btn" data-c="no"></button>' +
+        '<button type="button" class="pb-btn ' + (opts.danger ? 'pb-btn--danger' : 'pb-btn--accent') + '" data-c="ok"></button></div></div>';
+      m.querySelector('#pb_confirm_t').textContent = String(msg == null ? '' : msg);
+      var no = m.querySelector('[data-c=no]'), ok = m.querySelector('[data-c=ok]');
+      no.textContent = opts.cancelLabel || tr('cf_cancel');
+      ok.textContent = opts.okLabel || (opts.danger === 'clear' ? tr('cf_clear') : opts.danger ? tr('cf_delete') : tr('cf_ok'));
+      var back = document.activeElement;
+      function done(v) {
+        document.removeEventListener('keydown', key, true); m.remove();
+        try { if (back && back.focus) back.focus(); } catch (e) { /* 무시 */ }
+        resolve(v);
+      }
+      function key(e) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); }
+        else if (e.key === 'Tab') {   // 두 버튼 안에서만 돈다
+          var a = [no, ok], i = a.indexOf(document.activeElement);
+          e.preventDefault(); a[(i + (e.shiftKey ? a.length - 1 : 1)) % a.length].focus();
+        }
+      }
+      no.addEventListener('click', function () { done(false); });
+      ok.addEventListener('click', function () { done(true); });
+      m.addEventListener('click', function (e) { if (e.target === m) done(false); });
+      document.addEventListener('keydown', key, true);
+      document.body.appendChild(m);
+      (opts.danger ? no : ok).focus();
+    });
   }
   // 대문에서 앱으로 들어가기 전에 묻는다. 됐으면 onOk(). 취소면 아무것도 안 한다
   function leaseAsk(app, onOk) {
@@ -861,6 +912,8 @@
   window.addEventListener('pageshow', function (e) { if (e.persisted && LS.app && !LS.out) leaseStart(); });   // 뒤로-앞으로 캐시에서 돌아옴
 
   window.PiboUI = {
+    confirm: confirmBox,
+    defaultVoice: defaultVoice,
     toast: toast, banner: banner, hideBanner: hideBanner, watchSocket: watchSocket,
     tabPrefix: tabPrefix, goHome: goHome, restartSelf: restartSelf, restartInPlace: restartInPlace, enterService: enterService,
     busy: busy, text: tr, lang: curLang,
@@ -1020,7 +1073,18 @@
     if (sel) sel.addEventListener('change', function () { setTimeout(function () { label(); if (appPop) appOpen(); }, 0); });
   }
 
-  function initAll() { leaseStart(); initShell(); addThemeButton(); syncThemeButtons(); initFullscreen(); watchTitle(); markAlerts(); initBrand(); initHomeButton(); addHelpButton(); initNames(); initSteppers(); addAppMenu(); }
+  /* 언어 — 고르면 쿠키 pibo_lang 에도 적는다(261215). 쿠키는 포트와 상관없이 같아 모든 앱·대기 페이지·도움말이 같은 언어로 뜬다.
+     읽는 쪽은 각 ko2en.js 끝(쿠키가 있으면 그 값). 밝기(pibo_theme)·스타일(pibo_style)과 같은 방식 */
+  function setLangCookie(v) {
+    if (v !== 'ko' && v !== 'en') return;
+    try { document.cookie = 'pibo_lang=' + v + '; path=/; max-age=31536000; SameSite=Lax'; } catch (e) { /* 무시 */ }
+  }
+  function initLangCookie() {
+    var sel = document.getElementById('language') || document.getElementById('lang_sel');
+    if (sel) sel.addEventListener('change', function () { setLangCookie(sel.value); });
+  }
+
+  function initAll() { leaseStart(); initShell(); addThemeButton(); syncThemeButtons(); initFullscreen(); watchTitle(); markAlerts(); initBrand(); initHomeButton(); addHelpButton(); initNames(); initSteppers(); addAppMenu(); initLangCookie(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
   else initAll();
 })();

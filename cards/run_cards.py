@@ -42,7 +42,7 @@ sys.path.insert(0, BASE_DIR)
 sys.path.insert(1, SHARED_DIR)
 
 import blocks                     # noqa: E402
-from robot import make_robot, robot_volume, SOUND_DIR  # noqa: E402
+from robot import make_robot, robot_volume, robot_voice, SOUND_DIR  # noqa: E402
 
 with open(os.path.join(BASE_DIR, 'content.json'), encoding='utf-8') as f:
   CONTENT = json.load(f)
@@ -98,12 +98,29 @@ def write_json(rel, data):
   os.replace(tmp, full)
 
 
-DEFAULT_SETTINGS = {'voice': 'f1'}   # 예전 'lesson'(오늘 차시, 261203)·'volume'(261215 — 소리 크기는 대문 [설정] 하나)은 읽을 때 버려진다
-settings = dict(DEFAULT_SETTINGS)
+DEFAULT_SETTINGS = {'voice': None}  # 예전 'lesson'(오늘 차시, 261203)·'volume'(261215 — 소리 크기는 대문 [설정] 하나)은 읽을 때 버려진다
+settings = dict(DEFAULT_SETTINGS)    # voice None = 대문 [설정] 기본 목소리를 따른다(261215). [설정]에서 바꾸면 그 목소리
+
+
+def chosen_voice(saved):
+  """settings.json 에서 [설정]으로 고른 목소리 — 없으면 None(기본 목소리를 따름).
+  예전 판은 고르지 않아도 'f1' 을 적어 두었다. 그래서 표시(voice_set)가 없는 f1 은 고른 적 없는 것으로 본다"""
+  v = (saved or {}).get('voice')
+  if v not in VOICES or (v == 'f1' and not saved.get('voice_set')):
+    return None
+  return v
 
 
 def save_settings():
-  write_json('settings.json', dict(settings))
+  s = {}
+  if settings.get('voice'):
+    s = {'voice': settings['voice'], 'voice_set': True}
+  write_json('settings.json', s)
+
+
+def settings_view():
+  """화면에 보일 설정 — 목소리는 지금 쓰는 것(고른 것 또는 기본 목소리)"""
+  return {'voice': settings.get('voice') or robot_voice()}
 profiles = {}             # {'7': {'icon': 'fa-cat', 'made': 시각}}
 
 
@@ -613,7 +630,7 @@ def load_profile(pid):
 
 
 def state():
-  s = dict(settings)
+  s = settings_view()
   prof = None
   if cur['id']:
     prof = {'id': cur['id'], 'icon': profiles.get(cur['id'], {}).get('icon')}
@@ -886,7 +903,7 @@ async def api_export(body: dict = Body(...)):
   lang = lang_of(body)
   name = time.strftime(f'kids{cur["id"]}_%y%m%d_%H%M%S')
   ws = blocks.to_workspace(program, card_of, tricks['items'], DEVICE, lambda a: say_text(a, lang),
-                           voice=settings['voice'], volume=robot_volume(), sound_file=lambda a: f'kids_{a}')
+                           voice=robot.voice, volume=robot_volume(), sound_file=lambda a: f'kids_{a}')
   os.makedirs(CODE_DIR, exist_ok=True)
   out = os.path.join(CODE_DIR, name + '.json')
   with open(out, 'w', encoding='utf-8') as f:
@@ -908,10 +925,10 @@ async def api_export(body: dict = Body(...)):
 @app.post('/api/settings')
 async def api_settings(body: dict = Body(...)):
   s = body.get('settings') or {}
-  if s.get('voice') in VOICES:
+  if s.get('voice') in VOICES and s['voice'] != robot.voice:   # 바꿨을 때만 기억한다 — 안 바꾸면 기본 목소리를 따른다(261215)
     settings['voice'] = robot.voice = s['voice']
-  save_settings()
-  return {'ok': True, 'settings': settings}
+    save_settings()
+  return {'ok': True, 'settings': settings_view()}
 
 
 @app.post('/api/report')
@@ -977,7 +994,7 @@ def main():
   DEVICE, DATA_DIR, CODE_DIR, MYMOTION_PATH = args.device, args.data_dir, args.code_dir, args.mymotion
 
   saved = read_json('settings.json', {})
-  settings = dict(DEFAULT_SETTINGS, **{k: v for k, v in saved.items() if k in DEFAULT_SETTINGS})
+  settings = {'voice': chosen_voice(saved)}
   profiles = {k: v for k, v in read_json('profiles.json', {}).items() if isinstance(v, dict)}
 
   kw = {'voice': settings['voice']}

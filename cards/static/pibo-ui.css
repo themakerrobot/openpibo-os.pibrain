@@ -1965,6 +1965,11 @@ html[data-style="dev"] body.pb-v2 #article_motion .m3card__val > input, html[dat
 
 /* ── 한 로봇 한 사용자 — '다른 곳에서 쓰고 있어요' 창(261129, pibo-ui.js leaseDialog) ── 모든 창·도움말 위 */
 .pb-lease { z-index: 1300; }
+.pb-confirm { z-index: 1310; }
+.pb-confirm .pb-modal__box { width: 420px; max-width: calc(100vw - 32px); }
+.pb-confirm__body { padding: 20px 20px 8px; }
+.pb-confirm__body p { margin: 0; font: 15px/1.6 var(--font-ui); color: var(--v2-ink); white-space: pre-line; word-break: keep-all; }
+.pb-confirm .pb-modal__foot .pb-btn { height: var(--ctl-md); min-width: 88px; }
 .pb-lease .pb-modal__box { width: 440px; }
 .pb-lease .pb-modal__head > i:first-child { color: var(--v2-red); }
 .pb-lease__body { padding: 16px 20px 8px; }

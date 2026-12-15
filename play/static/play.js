@@ -442,7 +442,10 @@
     arStop(); arLayout(); arDraw(); arFrames(); arSend(true);
   }
   function arCells() { return AR.frames[AR.cur]; }
-  function arConfirm(key) { return !AR.dirty || window.confirm(tr(key)); }
+  function arConfirm(key, then) {   // 저장 안 한 그림이 있으면 묻는다 — 확인창은 키트 한 벌(261215)
+    if (!AR.dirty) { then(); return; }
+    PiboUI.confirm(tr(key)).then(function (ok) { if (ok) then(); });
+  }
 
   // 고르는 칸(크기 · 도구 · 빠르기) — 같은 모양의 알약 묶음
   function seg(box, items, cur, pick) {
@@ -458,8 +461,7 @@
     seg($('ar_size'), C.art_sizes.map(function (s) { return { v: s[0] + 'x' + s[1], label: s[0] + '×' + s[1] }; }), AR.w + 'x' + AR.h, function (v) {
       var p = v.split('x').map(Number);
       if (p[0] === AR.w) return;
-      if (!arConfirm('play_art_size_q')) return;
-      arReset(p[0], p[1]); arControls();
+      arConfirm('play_art_size_q', function () { arReset(p[0], p[1]); arControls(); });
     });
     seg($('ar_tools'), AR_TOOLS.map(function (x) { return { v: x[0], icon: x[1], label: tr(x[2]) }; }), AR.tool, function (v) { AR.tool = v; arControls(); });
     seg($('ar_fps'), AR_FPS.map(function (x) { return { v: x[0], label: tr(x[1]) }; }), AR.fps, function (v) {
@@ -614,10 +616,12 @@
     arStop(); arDraw(); arFrames(); arSend(true);
   });
   $('ar_clear').addEventListener('click', function () {
-    if (!window.confirm(tr('play_art_clear_q'))) return;
+    PiboUI.confirm(tr('play_art_clear_q'), { danger: true }).then(function (ok) {
+    if (!ok) return;
     AR.undo.push({ cur: AR.cur, cells: arCells().slice(), n: AR.steps[AR.cur].length });
     AR.frames[AR.cur] = arBlank(); AR.steps[AR.cur] = []; AR.dirty = true;
     arStop(); arDraw(); arFrames(); arSend(true);
+    });
   });
   function arStop() {
     if (!AR.playing) return;
@@ -647,8 +651,7 @@
     }).catch(function () { toast(tr('kids_err_conn'), 'error'); });
   });
   $('ar_new').addEventListener('click', function () {
-    if (!arConfirm('play_art_new_q')) return;
-    arReset(AR.w, AR.h);
+    arConfirm('play_art_new_q', function () { arReset(AR.w, AR.h); });
   });
   function arGallery() {
     var box = $('ar_gallery');
@@ -660,21 +663,24 @@
       if (it.frames.length > 1) b.appendChild(el('b', 'kids-art__n', icon('fa-film') + ' ' + it.frames.length));
       b.title = tr('play_art_open');
       b.addEventListener('click', function () {
-        if (!arConfirm('play_art_load_q')) return;
+        arConfirm('play_art_load_q', function () {
         get('/api/art/get?id=' + encodeURIComponent(it.id)).then(function (d) {
           if (!d.frames) return;
           AR.w = d.w; AR.h = d.h; AR.frames = d.frames; AR.cur = 0; AR.undo = []; AR.id = d.id; AR.fps = d.fps || 4; AR.dirty = false;
           AR.steps = d.frames.map(function (f, k) { return (d.steps && d.steps[k]) || []; });
           arStop(); arLayout(); arDraw(); arFrames(); arGallery(); arSend(true);
         });
+        });
       });
       var x = el('span', 'kids-art__x', icon('fa-xmark'));
       x.title = tr('play_art_delete');
       x.addEventListener('click', function (e) {
         e.stopPropagation();
-        if (!window.confirm(tr('play_art_del_q'))) return;
-        post('/api/art/delete', { id: it.id }).then(function (r) {
-          if (r.items) { AR.items = r.items; if (AR.id === it.id) AR.id = null; arGallery(); }
+        PiboUI.confirm(tr('play_art_del_q'), { danger: true }).then(function (ok) {
+          if (!ok) return;
+          post('/api/art/delete', { id: it.id }).then(function (r) {
+            if (r.items) { AR.items = r.items; if (AR.id === it.id) AR.id = null; arGallery(); }
+          });
         });
       });
       b.appendChild(x);

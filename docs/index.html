@@ -3,7 +3,9 @@
     <meta charset="utf-8">
     <script>
       // IDE [도움말] 이 ?lang=en 을 붙여 연다(영문 화면이면 영문 도움말). 없으면 한국어
-      var en = /[?&]lang=en\b/.test(location.search);
+      // ?lang 이 없으면 앱들과 같은 언어 쿠키(pibo_lang, 261215)
+      var q = location.search.match(/[?&]lang=(ko|en)\b/), c = document.cookie.match(/(?:^|;\s*)pibo_lang=(ko|en)(?:;|$)/);
+      var en = (q ? q[1] : c ? c[1] : 'ko') === 'en';
       location.replace(en ? './build/en/index.html' : './build/html/index.html');
     </script>
     <noscript><meta http-equiv="refresh" content="0; url=./build/html/index.html"></noscript>

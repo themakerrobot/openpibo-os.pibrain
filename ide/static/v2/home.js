@@ -235,6 +235,12 @@
       '<i class="fa-solid fa-volume-low" aria-hidden="true"></i><input type="range" id="set_vol" min="0" max="100" step="10" value="80">' +
       '<output id="set_vol_val" for="set_vol">80</output><button type="button" id="set_vol_test"><i class="fa-solid fa-play" aria-hidden="true"></i>' + esc(t('home_volume_test')) + '</button>' +
       '</div><small class="home-set__note">' + esc(t('home_volume_note')) + '</small></div>' +
+      // 기본 목소리(261215) — 로봇에 저장(POST /ui_voice). 로봇 놀이는 늘 이 목소리, 고르는 곳이 있는 앱은 이 목소리로 시작
+      '<div class="home-set"><div class="home-set__lbl"><label for="set_voice">' + esc(t('home_set_voice')) + '</label></div><div class="home-voice">' +
+      '<i class="fa-solid fa-user" aria-hidden="true"></i><select class="pb-field" id="set_voice">' +
+      ['m1', 'm2', 'm3', 'm4', 'm5', 'f1', 'f2', 'f3', 'f4', 'f5'].map(function (v) {
+        return '<option value="' + v + '"' + (v === 'f1' ? ' selected' : '') + '>' + esc(t(v[0] === 'm' ? 'chat_voice_m' : 'chat_voice_f')) + ' ' + v[1] + '</option>';
+      }).join('') + '</select></div><small class="home-set__note">' + esc(t('home_voice_note')) + '</small></div>' +
       '<button type="button" class="home-set__row" id="set_wifi"><i class="fa-solid fa-wifi home-set__ic"></i><span><b>' + esc(t('home_set_wifi')) + '</b><small>' + esc(t('home_set_wifi_d')) + '</small></span><i class="fa-solid fa-chevron-right"></i></button>' +
       '<button type="button" class="home-set__row" id="set_screen"><i class="fa-solid fa-display home-set__ic"></i><span><b>' + esc(t('home_set_screen')) + '</b><small>' + esc(t('home_set_screen_d')) + '</small></span><i class="fa-solid fa-rotate-left"></i></button>' +
       '<button type="button" class="home-set__row" id="set_info"><i class="fa-solid fa-circle-info home-set__ic"></i><span><b>' + esc(t('home_info')) + '</b><small>' + esc(t('home_info_d')) + '</small></span><i class="fa-solid fa-chevron-right"></i></button>' +
@@ -275,6 +281,15 @@
       rg.addEventListener('input', function () { out.textContent = rg.value; });
       rg.addEventListener('change', function () { save(false); });
       $('set_vol_test').addEventListener('click', function () { save(true); });
+    })();
+    (function () {
+      var sel = $('set_voice');
+      fetch(location.origin + '/ui_voice').then(function (r) { return r.json(); }).then(function (r) { if (r && r.voice) sel.value = r.voice; }).catch(function () {});
+      sel.addEventListener('change', function () {
+        fetch(location.origin + '/ui_voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ voice: sel.value }) })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); })
+          .catch(function () { if (window.PiboUI) PiboUI.toast(t('home_voice_fail'), 'error', 3000); });
+      });
     })();
     $('set_wifi').addEventListener('click', openWifi);
     $('set_info').addEventListener('click', openRobotInfo);

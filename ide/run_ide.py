@@ -297,6 +297,40 @@ def ui_volume():
   except (OSError, ValueError):
     return 80
 
+VOICE_FILE = '/home/pi/.pibo_voice'     # 기본 목소리 m1~m5·f1~f5(261215, 사용자). 없으면 f1 — 공장 초기화가 지운다.
+VOICES = tuple(f'{g}{i}' for g in 'mf' for i in range(1, 6))
+                                          # 고르는 곳이 없는 기능(로봇 놀이)은 늘 이 목소리, 고르는 곳이 있는 앱(대화·도구·카드 코딩)은
+                                          # 이 목소리로 시작하고 거기서 바꾸면 바꾼 목소리(코딩은 블록에 적은 값)
+
+def ui_voice():
+  try:
+    with open(VOICE_FILE) as f:
+      v = f.read().strip()
+    return v if v in VOICES else 'f1'
+  except OSError:
+    return 'f1'
+
+@app.get('/ui_voice')
+async def get_ui_voice():
+  return {'voice': ui_voice()}
+
+@app.post('/ui_voice')
+async def set_ui_voice(data: dict = Body(...)):
+  v = data.get('voice')
+  if v not in VOICES:
+    return JSONResponse(content={'ok': False, 'error': 'bad voice'}, status_code=400)
+  try:
+    if v == 'f1':
+      if os.path.exists(VOICE_FILE):
+        os.remove(VOICE_FILE)
+    else:
+      with open(VOICE_FILE, 'w') as f:
+        f.write(f'{v}\n')
+      _chown_pi(VOICE_FILE)
+  except OSError as err:
+    return JSONResponse(content={'ok': False, 'error': str(err)}, status_code=500)
+  return {'ok': True, 'voice': v}
+
 @app.get('/ui_volume')
 async def get_ui_volume():
   return {'volume': ui_volume()}
@@ -1210,7 +1244,8 @@ def reset_extra():
   for p in (glob.glob('/home/pi/mymotion.json*') + ['/home/pi/custom_motion.json', '/home/pi/.motion.json', '/home/pi/capture.jpg',
             '/home/pi/.tmp.py', '/home/pi/.tmp.jpg', '/home/pi/.tmp_tools.wav', '/home/pi/tmp.mp3',
             '/home/pi/.pibo_style',    # 화면 스타일 → 학습지(261126)
-            '/home/pi/.pibo_volume']):  # 기본 소리 크기 → 80(261202)
+            '/home/pi/.pibo_volume',    # 기본 소리 크기 → 80(261202)
+            '/home/pi/.pibo_voice']):   # 기본 목소리 → 여성 1(261215)
     try:
       if os.path.isfile(p) or os.path.islink(p):
         os.remove(p)

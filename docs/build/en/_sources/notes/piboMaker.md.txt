@@ -4,9 +4,9 @@ piBrain Maker is the piBrain development environment you open in a web browser. 
 as piBrain, type **piBrain's IP address** (shown on the piBrain screen at startup) into the address bar. There is nothing to install.
 
 The address opens the **home screen**. Tap a big picture button to enter an app, and use [Home] (house button) in an app's top bar to come back.
-Row 1 **Make** (Coding · Tools · Teach AI · Chat), row 2 **Play & learn** (Card coding · Robot Play), row 3 **Settings and help** (Settings · Help).
+Row 1 **Make** (Coding · Tools · Teach AI · Chat), row 2 **Play & learn** (Card coding · Robot play), row 3 **Settings and help** (Settings · Help).
 The app that is running now gets a red 'Running' stamp and the one you used last gets a yellow tag; on the right are the robot status and [Continue] (recent files, AI you taught).
-[Settings] has screen brightness, **screen style** (Standard · Developer — Standard is for elementary and middle school; Developer is a gray-and-blue developer-tool look for high school and up, where Coding opens in Python. Applied to every device using this robot), **default volume** (Tools, Chat, Card coding and Robot play always speak at this volume — it is not changed inside the apps. Coding uses the volume in your code. [Test] plays a sound), WiFi settings (pick and join a WiFi right there), reset robot screen, H/W check, **robot info** (version, install date, storage and model versions — [Copy] it when you contact support), factory reset (deletes your files, models and Card coding/Robot play records and sets the WiFi and volume (80) back to the default), power off and the source code and license. The bottom of the home screen shows the product, version, Help and license.
+[Settings] has screen brightness, **screen style** (Standard · Developer — Standard is for elementary and middle school; Developer is a gray-and-blue developer-tool look for high school and up, where Coding opens in Python. Applied to every device using this robot), **default volume** (Tools, Chat, Card coding and Robot play always speak at this volume — it is not changed inside the apps. Coding uses the volume in your code. [Test] plays a sound), **default voice** (Robot play always speaks in this voice. Chat, Tools and Card coding start with it and keep your choice if you change it there; Coding uses the voice chosen in the block), WiFi settings (pick and join a WiFi right there), reset robot screen, H/W check, **robot info** (version, install date, storage and model versions — [Copy] it when you contact support), factory reset (deletes your files, models and Card coding/Robot play records and sets the WiFi and volume (80) back to the default), power off and the source code and license. The bottom of the home screen shows the product, version, Help and license.
 The robot status (battery, temperature, memory, WiFi, serial, uptime) is on the home screen too. Every app has the same top bar — the app name on the left, and (app actions) · **[How to]** · [Home] · [Full screen] · [Brightness] · language on the right. [How to] shows a few lines on what you can do on that screen and a link to the matching part of this help.
 **One robot is used from one screen at a time.** If it is already open on another tablet or window, a 'In use somewhere else' box appears before you enter an app. [Take over here] closes the other screen (it moves to a 'closed' page; a running program keeps running), and [Cancel] leaves things as they are. Refreshing or moving between apps in the same browser does not ask. When Coding is closed this way, unsaved code is kept in that browser, and opening Coding again asks whether to restore it (press [Save] afterwards to write it to the file). If the other tab was closed or the tablet has been asleep for 90 seconds, you go straight in.
 
@@ -17,7 +17,7 @@ The robot status (battery, temperature, memory, WiFi, serial, uptime) is on the 
 | **Chat** | Chat in text with the language model (LLM) running inside piBrain | Home screen [Chat] |
 | **Teach AI** | Collect examples with the camera and teach your own AI | Home screen [Teach AI] |
 | **Card coding** | Elementary students teach the robot friend tricks with cards (no coding) — Challenges · Make · My tricks. The top of its start screen shows challenges done, stars and tricks. Challenges are grouped by topic and can be done in any order | Home screen [Card coding] |
-| **Robot Play** | **Pet** (look after your robot friend) and **Pixel art** (color squares on the tablet and they appear on the LCD; animations, drawing replay and a sketchbook) | Home screen [Robot Play] |
+| **Robot play** | **Pet** (look after your robot friend) and **Pixel art** (color squares on the tablet and they appear on the LCD; animations, drawing replay and a sketchbook) | Home screen [Robot play] |
 | **Help** | This document | Home screen [Help] |
 
 ```{note}
@@ -126,7 +126,7 @@ TheMaker listens and **chooses a tool by itself**. The tool it ran appears in sm
 | Move | "Say hello", "Can you dance?" | Has no body, so it answers that it can't move |
 
 - Say "Let's just talk" to stop using tools, and "You can move now" to use them again.
-- Turn on [Speak out loud] and piBrain speaks the answer (you can choose the voice; the volume is the default volume in [Settings] on the home screen).
+- Turn on [Speak out loud] and piBrain speaks the answer (it starts with the default voice from [Settings] on the home screen and you can change it here; the volume is the default volume in [Settings]).
 
 **TheMaker Feelings** only lets the AI pick the feeling; the reply comes from prepared lines (it doesn't remember earlier messages). The feeling and light it chose appear in small text under the answer (for example `Feeling proud`). If someone was hit, hurt or bullied, it says to **tell a teacher or parent** instead and turns the light white. It is not in the `Choose chat model` block — only on this screen.
 
@@ -134,6 +134,6 @@ Programs can use it too, with the `Choose chat model`, `Start LLM server` and `S
 Blocks chat in text only and do not run tools.
 
 ```{note}
-Tools, Chat, Teach AI, Card coding/Robot Play and H/W check run **one at a time**. Opening one closes the others, and running a program in Coding closes them too
+Tools, Chat, Teach AI, Card coding/Robot play and H/W check run **one at a time**. Opening one closes the others, and running a program in Coding closes them too
 (they share the camera, speaker and memory). A closed screen shows [Restart].
 ```

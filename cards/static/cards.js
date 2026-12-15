@@ -589,13 +589,15 @@
   $('tk_run').addEventListener('click', function () { $('dlg_trick').hidden = true; runProgram([{ c: TK.id }], null); });
   $('tk_edit').addEventListener('click', function () { $('dlg_trick').hidden = true; openMake(null, TK.id); });
   $('tk_del').addEventListener('click', function () {
-    if (!window.confirm(tr('kids_trick_del_q', TK.name))) return;
+    PiboUI.confirm(tr('kids_trick_del_q', TK.name), { danger: true }).then(function (ok) {
+    if (!ok) return;
     post('/api/tricks/delete', { id: TK.id }).then(function (r) {
       if (r._status === 409) { toast(tr('kids_trick_in_use', (r.users || []).join(', ')), 'error'); return; }
       if (!r.ok) { toast(tr('kids_err'), 'error'); return; }
       S.tricks = r.tricks;
       $('dlg_trick').hidden = true;
       renderTricks();
+    });
     });
   });
 

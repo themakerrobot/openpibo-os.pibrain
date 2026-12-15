@@ -911,6 +911,24 @@ classifier 언어 토글, 검수 보고서 구조, Tools 서비스.
 - 카드 코딩 반복(주황)·만약(황토) 카드는 색 그대로 글자만 검정 `#1a1e29`(흰 글자 2.5·3.3:1 → 6.6·5.1:1) — 파이보와 같은 `cards.css`
 - 도움말 `tools_camera.png` 한·영을 새 화면으로. **실기기·실제 태블릿 확인 필요** — 픽셀 그림 손가락 칠하기
 
+## 일관성 정리 (261215, 사용자 — '일관성에 위배된 다른 것들도 확인해' · 1·2·3·5)
+
+앱마다 따로 놀던 것을 한 규칙으로 맞췄다. **두 제품 같은 코드.** 새 앱·새 화면도 이 규칙을 따를 것(`AUDIT.md` S10 이 잡는다).
+- **언어는 쿠키 `pibo_lang` 하나**(밝기 `pibo_theme`·스타일 `pibo_style` 과 같은 방식) — 전엔 포트마다 localStorage 가 따로라 대문에서 영어로 바꿔도 도구는 예전 언어였다.
+  키트가 언어 select(`#language`·`#lang_sel`)가 바뀔 때 쿠키에 적고(`initLangCookie`), 각 `ko2en.js`(IDE·도구·분류기 3종) **끝**에서 쿠키가 있으면 `lang` 과 그 앱의 localStorage 키(piBrain `tools_language`·`classifier_language` 포함)를 맞춘다.
+  1·2행(영문판 델타)은 건드리지 않으려고 끝에 둔다 — `ko2en.js` 1·2행을 고치지 말 것. 대기 페이지(`?lang` → 쿠키 → localStorage)·도움말(`docs/index.html`·`langswitch.js`)도 같은 쿠키
+- **확인창은 키트 한 벌 `PiboUI.confirm(글, {danger, okLabel})` → Promise** — `danger`(true·'delete' = [지우기], 'clear' = [비우기])면 빨간 동사 버튼 · 처음 포커스 [취소] · Esc·바깥 = 취소.
+  파이보 도구 `confirm_popup`·piBrain 도구 `faceConfirm`·AI 가르치기 `confirmDlg` 는 키트로 넘기고, 카드 코딩·로봇 놀이의 브라우저 기본 `window.confirm` 을 없앴다.
+  코딩은 원래 규칙대로인 자기 `confirm_popup` 그대로, **Blockly 의 묻는 창**(블록 모두 지우기·변수 이름)도 `ide.js` 15) 가 `Blockly.dialog.setConfirm/setPrompt/setAlert` 로 코딩 창에 넘긴다(전엔 브라우저 기본 창). 브라우저 기본 `confirm()` 은 H/W 검수(인쇄 보고서 화면)에만 남았다
+- **기본 목소리** — 대문 [설정] '기본 목소리'(남성 1~5·여성 1~5, 처음 여성 1), 로봇에 저장 `/home/pi/.pibo_voice`(f1 이면 파일 지움, 공장 초기화가 지운다), IDE `GET/POST /ui_voice`.
+  **고르는 곳이 없는 기능은 늘 기본 목소리, 고르는 곳이 있으면 기본 목소리로 시작하고 바꾸면 바꾼 목소리**(사용자):
+  로봇 놀이 = 늘 기본(`kids/robot.py` `voice` 속성이 부를 때마다 `robot_voice()`) · 카드 코딩 = [설정]에서 바꾼 적이 있으면 그 목소리(`settings.json` 의 `voice` + `voice_set`, 예전 판이 적어 둔 표시 없는 f1 은 고른 적 없는 것으로 봄 — `chosen_voice`) ·
+  대화 = `localStorage chat_voice` 가 없으면 기본 · 파이보·piBrain 도구 = 열 때 기본(기억은 안 함) · 코딩 = 블록에 고른 값(예외). 앱은 키트 `PiboUI.defaultVoice()`(IDE `/ui_voice`, 3초 안에 답이 없으면 f1)로 받는다.
+  `kids/make_voice.py` 는 기본 목소리 + 카드 코딩에서 고른 목소리 둘 다 만든다. [들어 보기]는 넣지 않았다(IDE 가 목소리 모델 약 330MB 를 올려야 해서)
+- **이름**: 로봇 놀이 조종 가운데·그림 재생·대화 도구 칩의 '멈춤' → **'정지'**(용어표), 영문 앱 이름 `Robot Play` → **`Robot play`**(문장형, `Card coding` 과 같게), AI 가르치기 저장 안내의 예전 블록 이름 → `[분류 모델 (mymodel) (이름) 을(를) 불러오기]`, H/W 검수 확인 문구의 '분류기'·'검수 창을 닫으면' → 지금 앱 이름·'검수 화면에서 나가면'
+- 대화의 [그만 말하기]는 그대로 — 대화 화면에는 대답 만들기를 멈추는 [정지]가 따로 있다
+- 확인(컨테이너, 실제 `run_ide.py` + 미리보기): 22/22 — 대문 영어 → 도구·AI 가르치기·대화·카드 코딩·로봇 놀이·piBrain 도구·AI 가르치기 모두 영어, 도구에서 한국어 → 대문 한국어, 대기 페이지 쿠키 언어, 기본 목소리 저장·대화/두 도구 처음 값·대화에서 바꾸면 유지, 카드 코딩(기본 따름 → 고르면 고정, 기본을 바꿔도 고른 것 유지), 네 앱 키트 확인창(취소|지우기·포커스 취소·Esc), 픽셀 그림 지우기에 브라우저 창 0, Blockly 묻는 창 → 코딩 창, pageerror 0. 회귀: 코딩 실제 서버 13/13 × 2, 체험 앱 5·3·5·4
+
 ## 기본 소리 크기 · 로봇이 할 수 있는 것 (261202, 사용자 — 시안 승인)
 
 - **기본 소리 크기**: 대문 [설정] → '기본 소리 크기'(0~100, 10씩) + [들어 보기](그 크기로 '딩'). 로봇에 저장 `/home/pi/.pibo_volume`(80 이면 파일을 지운다 — 없으면 80). IDE `GET/POST /ui_volume {volume[, test]}`
