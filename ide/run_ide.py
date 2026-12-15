@@ -6,7 +6,6 @@ import shutil
 import tempfile
 import zipfile
 import base64
-import datetime
 import signal
 import subprocess
 import time
@@ -887,7 +886,7 @@ async def screen_reset():
 
 @app.sio.on('reset_log')
 async def handle_reset_log(sid):
-  record_reset(f'[{datetime.datetime.now()}]: \n\n')
+  record_reset('')
   # 실행 중에 [지우기]를 누르면 출력만 지운다(261126) — 전엔 로봇 화면·모터도 처음으로 돌려 돌고 있는 프로그램을 건드렸다
   if is_running():
     return
@@ -1319,7 +1318,7 @@ async def execute(EXEC, codepath):
   # stderr 파이프(64KB)가 차면 학생 프로그램이 거기서 멈췄다. 합치면 찍힌 순서 그대로 나온다
   global ps, ps_pgid
   async with mutex:
-    record_reset(f'[{datetime.datetime.now()}]: \n\n')
+    record_reset('')
     await app.sio.emit('update', {'record': record_text()})
     files_before = read_directory(PATH)
     if EXEC == 'python3':
