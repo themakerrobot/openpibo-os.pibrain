@@ -1328,6 +1328,9 @@ function onSaveFailed() {
     result.classList.remove("has-error");
     tick(); timer = setInterval(tick, 1000);
   }
+  // 끝 알림(토스트)은 칩이 안 보일 때만 — 실행 화면을 접어 둔 때. 보이면 칩과 같은 말이 두 번 뜬다(261215)
+  const chipShown = () => !chip.hidden && chip.offsetParent !== null;
+  const isDev = () => document.documentElement.getAttribute("data-style") === "dev";
   function end() {
     running = false; clearInterval(timer);
     document.body.removeAttribute("data-running");
@@ -1338,10 +1341,11 @@ function onSaveFailed() {
       result.classList.add("has-error");
       if (window.PiboErr) PiboErr.show(result.value);   // 몇 번째 줄 · 무슨 뜻 · 어떻게 (v2/errhelp.js)
       set("error", t("run_error"));
-      PiboUI.toast(t("run_toast_error", sec), "error", 3500);
+      if (!chipShown()) PiboUI.toast(t("run_toast_error", sec), "error", 3500);
     } else {
-      set("done", t("run_done") + " · " + sec + t("sec_unit"));
-      PiboUI.toast(t("run_toast_done", sec), "ok");
+      // 개발자 스타일은 터미널 끝 표시(exit 0 · 0.8 s)에 시간이 있어 칩에는 안 쓴다(261215)
+      set("done", isDev() ? t("run_done") : t("run_done") + " · " + sec + t("sec_unit"));
+      if (!chipShown()) PiboUI.toast(t("run_toast_done", sec), "ok");
     }
   }
   new MutationObserver(() => {
