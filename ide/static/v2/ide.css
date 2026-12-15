@@ -866,3 +866,6 @@ html[data-style="dev"] .v2-term__bar #eraser { margin-left: auto; }
 @media (pointer: fine) {
   html[data-style="dev"] .v2-app .pb-header.v2-top { height: 40px; min-height: 40px; }
 }
+
+/* 파일을 열기 전(ide.js 3-1 의 data-nofile): [저장]·[파이썬 코드]는 흐리게, 눌리지 않게(261215) */
+body[data-nofile] #save, body[data-nofile] #pycode_bt { opacity: .45; pointer-events: none; box-shadow: none; }
