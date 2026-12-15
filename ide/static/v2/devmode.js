@@ -167,6 +167,7 @@
     var d = new Date(), p = function (n, w) { return String(n).padStart(w || 2, '0'); };
     return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + '.' + p(d.getMilliseconds(), 3);
   }
+  var START_RE = /^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(\.\d+)?\]:\s*$/;
   function near() { return pre.scrollHeight - pre.scrollTop - pre.clientHeight < 40; }
   function esc(s) { return s.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
   // 한 줄 꾸미기. 오류는 Traceback 부터 'XxxError: …' 까지, 그 밖의 '…Error:' 줄도 빨강
@@ -177,6 +178,9 @@
       var i = lines.indexOf(L); if (i > 0 && !lines[i - 1].text) lines[i - 1].el.className = cls + ' is-hidden';
       return;
     }
+    // 서버가 실행 첫머리에 넣는 시작 시각 줄([2026-12-15 14:23:44.698002]:)과 그 뒤 빈 줄 — 명령 줄·줄 앞 시각과 겹쳐 숨긴다
+    var at = lines.indexOf(L);
+    if ((at === 0 && START_RE.test(s)) || (at === 1 && !s && START_RE.test(lines[0].text))) { el.className = cls + ' is-hidden'; return; }
     if (/^Traceback \(most recent call last\):/.test(s)) inTrace = true;
     var err = inTrace || /^\s*\w*(Error|Exception)\b.*:/.test(s) || /^\s*\w+(Error|Exception)\s*$/.test(s);
     if (inTrace && /^\w[\w.]*(Error|Exception|Exit|Interrupt|Warning)\b/.test(s)) inTrace = false;
