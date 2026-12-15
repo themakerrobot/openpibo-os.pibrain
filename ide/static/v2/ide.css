@@ -859,6 +859,9 @@ html[data-theme="dark"] .v2-dterm { --t-bg: #181818; --t-ink: #cccccc; --t-dim: 
 .v2-find__card .v2-find__none { color: var(--c-ink-3); cursor: default; }
 html[data-style="dev"] .v2-find__card { border-radius: 4px; top: 52px; }
 html[data-style="dev"] .v2-find__card input { font-family: var(--mono); }
+/* 출력 칸 제목 줄의 실행 파일 경로 — 개발자 스타일은 터미널 명령 줄에 파일 이름이 있어 뺀다(261215, 사용자). 지우개는 오른쪽 끝 그대로 */
+html[data-style="dev"] .v2-term__path { display: none; }
+html[data-style="dev"] .v2-term__bar #eraser { margin-left: auto; }
 /* 조밀한 배치(키트 '개발자 스타일 — 조밀한 배치'와 같이) — 코딩 상단바는 높이를 따로 박아 두어 여기서도 줄인다. 마우스 화면만 */
 @media (pointer: fine) {
   html[data-style="dev"] .v2-app .pb-header.v2-top { height: 40px; min-height: 40px; }
