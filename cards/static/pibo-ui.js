@@ -697,6 +697,10 @@
     for (var pv = b.previousElementSibling; pv; pv = pv.previousElementSibling) {
       if (!pv.hidden && pv.offsetWidth > 0) { b.classList.add('pb-help--sep'); break; }
     }
+    // 코딩은 [⋯] 메뉴가 버튼 묶음 바로 앞 칸에 따로 있다(오른쪽 칸 안 — 머리줄 바로 아래 칸이면 제품 이름·가운데 탭이라 안 본다, 261215)
+    var grp = bar.previousElementSibling;
+    if (!b.classList.contains('pb-help--sep') && grp && bar.parentNode && !bar.parentNode.classList.contains('pb-header') &&
+        grp.matches && grp.matches('details, button, .pb-iconbtn') && !grp.hidden && grp.offsetWidth > 0) b.classList.add('pb-help--sep');
     document.addEventListener('click', function (e) { if (helpPop && !helpPop.contains(e.target)) helpClose(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && helpPop) { helpClose(); b.focus(); } });
     window.addEventListener('resize', helpClose);
