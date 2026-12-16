@@ -188,7 +188,9 @@ async def vision_loop():
         continue
       jpg = await asyncio.to_thread(to_jpeg, img)
       if jpg:
-        await sio.emit('camera_image', jpg)
+        for sid, vis in list(watchers.items()):   # 보이는 화면에만(261216 — 다른 화면이 보이면 가려진 탭에도 갔다)
+          if vis:
+            await sio.emit('camera_image', jpg, to=sid)
       await asyncio.sleep(frame_interval)
     except asyncio.CancelledError:
       raise
