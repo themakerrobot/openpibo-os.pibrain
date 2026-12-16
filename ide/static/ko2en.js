@@ -516,7 +516,7 @@ const translations = {
   home_sec_play:    { ko: "놀이 · 배우기", en: "Play & learn" },
   home_code:        { ko: "코딩", en: "Coding" },
   home_code_d:      { ko: "블록 · 파이썬", en: "Blocks · Python" },
-  home_tools_d:     { ko: "동작 · 카메라 · 음성", en: "Motion · Camera · Voice" },
+  home_tools_d:     { ko: "동작 · 카메라 · 음성 · 기기", en: "Motion · Camera · Voice · Device" },
   home_tools_d_pb:  { ko: "버튼 · LED · 카메라 · 음성", en: "Buttons · LED · Camera · Voice" },
   home_cls:         { ko: "AI 가르치기", en: "Teach AI" },
   home_cls_d:       { ko: "사진 · 손 · 얼굴 · 몸", en: "Photos · Hands · Faces · Bodies" },
