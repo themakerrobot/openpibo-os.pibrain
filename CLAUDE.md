@@ -925,6 +925,7 @@ classifier 언어 토글, 검수 보고서 구조, Tools 서비스.
 - **`system.sh` 의 SSID·비밀번호·아이디는 `,`→`%2C`·`%`→`%25`**(쉼표 든 SSID 가 잘렸다) — 읽는 곳 넷(`run_ide.py`·`booting.py` 둘·`network_disp.py`)이 `unquote`. 새로 읽는 곳을 만들면 같이
 - **대화**: [정지]가 춤을 못 끊었다 → 끊으면 `Motion.stop()`(`Robot.halt`), '멈춰'도 · '앞에 뭐가 보여?' 두 번째가 막힘 → 보기는 되풀이 막기에서 뺌(`run_chat` 에서, `pibo_chat.py` 는 글자 그대로) · [새 대화]가 '바로 앞 도구' 를 안 잊음 · 감정 모델은 모델 서버가 꺼져 있어도 낱말 규칙으로 대답(화면도 보내기 허용)
 - **AI 가르치기 점검 페이지(`check.html`)**: 손·얼굴·몸을 VIDEO 모드로 봐서 사진 순서에 따라 답이 달라졌다 → `loadLandmarker(source, {image: true})`(IMAGE 모드, `tl/landmarker.js` 첫 줄에 적음)
+- **AI 가르치기 로봇 판단 = 화면 판단(261216, 사용자 — 브라우저 [시험]과 로봇 답이 확신 낮은 사진에서 달랐다)**: ① 로봇(`vision_classify._as_stream_rgb`)도 태블릿과 같은 JPEG 80 을 거쳐 판단 ② 화면(`app.js`)의 손·얼굴·포즈도 로봇처럼 **IMAGE 모드**(`loadLandmarker(src, {image:true})`) — 전엔 VIDEO 모드라 앞 장면의 점을 이어 추적했다. 카메라 그림이 초당 2~7장이라 추적 이득이 거의 없다. 다시 VIDEO 로 바꾸지 말 것. ③ 화면의 손·얼굴·포즈 점 찾기는 **CPU 로만**(`tl/landmarker.js`) — GPU 로 돌리면 같은 그림에서 점이 최대 0.7% 달라(파이썬 CPU 와 견줌, CPU 는 1e-5) 확률 0.5 근처의 답이 갈렸다. 디코딩한 픽셀은 브라우저·OpenCV 가 같았다. **실제 태블릿 속도 확인 필요**(사진 특징 `embedder.js` 는 GPU 그대로 — 로봇은 ONNX 라 원래 엔진이 다르고 답 차이 0.003) 자세한 건 파이보 CLAUDE.md '분류기'
 - **그대로 둔 것**: `pibo_chat.REQUEST` 낱말 목록(openpibo-chat 원본 — 바꾸려면 그쪽에서), piBrain·파이보 EAP 비밀번호 8자 이상(학교 계정이 더 짧으면 **확인 필요**), 브라우저 [시험]과 로봇의 경계 사진 답 차이(51% 근처, 예전부터 적어 둔 것)
 
 ## 일관성 정리 (261215, 사용자 — '일관성에 위배된 다른 것들도 확인해' · 1~6)

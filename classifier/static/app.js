@@ -14,7 +14,7 @@
 // 로봇 카메라는 거울이 아니므로 어느 소스도 좌우를 뒤집지 않는다.
 
 import { EMBEDDER, loadEmbedder, cropTo, thumbFrom } from './tl/embedder.js?v=260924v1';
-import { loadLandmarker, drawResult } from './tl/landmarker.js?v=260924v1';
+import { loadLandmarker, drawResult } from './tl/landmarker.js?v=261216v2';
 import { extract, dimOf, VARIANTS } from './tl/features.js?v=260924v1';
 import { trainModel, EPOCHS } from './tl/trainer.js?v=260924v1';
 import { serialize, deserialize, predict, bytesToB64, b64ToBytes } from './tl/classifier.js?v=260924v1';
@@ -162,7 +162,9 @@ async function ensureExtractor(src) {
   renderStage();
   EXT_LOADING[src] = (async () => {
     try {
-      const ext = src === 'image' ? await loadEmbedder() : await loadLandmarker(src);
+      // 손·얼굴·포즈는 한 장씩 보는 IMAGE 모드(261216) — 로봇(teachlab landmarks.py)이 IMAGE 모드라 같은 그림이면 같은 점·같은 답이 나오게.
+      // VIDEO 모드는 앞 장면의 점을 이어 추적해 로봇과 답이 갈렸다(기능 전수 조사). 카메라 그림이 초당 2~7장이라 추적의 이득도 거의 없다
+      const ext = src === 'image' ? await loadEmbedder() : await loadLandmarker(src, { image: true });
       // 첫 추론은 준비 때문에 몇 초씩 걸린다. 빈 그림으로 한 번 미리 돌려 두지 않으면
       // 학생이 처음 [꾹 눌러 모으기] 를 누른 몇 초 동안 예시가 한 장도 안 모인다
       try {
