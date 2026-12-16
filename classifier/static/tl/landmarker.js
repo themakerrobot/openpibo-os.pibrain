@@ -1,4 +1,4 @@
-// [파이보] themakerrobot/teach-lab 74f421a lib/landmarker.js 에서 가져옴 (MIT). 바꾼 곳: 경로(/static/…)
+// [파이보] themakerrobot/teach-lab 74f421a lib/landmarker.js 에서 가져옴 (MIT). 바꾼 곳: 경로(/static/…), loadLandmarker(source, {image:true}) — 사진 한 장씩(check.html, 261216)
 // ═══════════════════════════════════════════════════════════
 // 랜드마커 — MediaPipe Tasks Vision 로드 / 전환 / 추론
 // ═══════════════════════════════════════════════════════════
@@ -20,22 +20,22 @@ const WASM_DIR = '/static/vendor/tasks-vision';
 const SOURCES = {
   hand: {
     model: '/static/models/hand_landmarker.task',
-    make: (vision, base) => HandLandmarker.createFromOptions(vision, {
-      baseOptions: base, runningMode: 'VIDEO', numHands: 2,
+    make: (vision, base, mode) => HandLandmarker.createFromOptions(vision, {
+      baseOptions: base, runningMode: mode, numHands: 2,
     }),
   },
   face: {
     model: '/static/models/face_landmarker.task',
-    make: (vision, base) => FaceLandmarker.createFromOptions(vision, {
-      baseOptions: base, runningMode: 'VIDEO', numFaces: 1,
+    make: (vision, base, mode) => FaceLandmarker.createFromOptions(vision, {
+      baseOptions: base, runningMode: mode, numFaces: 1,
       outputFaceBlendshapes: true,
     }),
   },
   pose: {
     // lite 고정 — full/heavy 는 쓰지 않는다 (저사양 노트북 기준)
     model: '/static/models/pose_landmarker_lite.task',
-    make: (vision, base) => PoseLandmarker.createFromOptions(vision, {
-      baseOptions: base, runningMode: 'VIDEO', numPoses: 1,
+    make: (vision, base, mode) => PoseLandmarker.createFromOptions(vision, {
+      baseOptions: base, runningMode: mode, numPoses: 1,
     }),
   },
 };
@@ -46,22 +46,25 @@ export function visionFileset() {
   return visionPromise;
 }
 
-export async function loadLandmarker(source) {
+export async function loadLandmarker(source, opts) {
+  // opts.image — 서로 상관없는 사진을 한 장씩 볼 때(IMAGE 모드). VIDEO 모드는 앞 사진의 점을 이어 추적해 사진 순서에 따라 답이 달라진다(261216)
+  const image = !!(opts && opts.image), mode = image ? 'IMAGE' : 'VIDEO';
   const cfg = SOURCES[source];
   if (!cfg) throw new Error('unknown source: ' + source);
   const vision = await visionFileset();
 
   let inst = null;
   try {
-    inst = await cfg.make(vision, { modelAssetPath: cfg.model, delegate: 'GPU' });
+    inst = await cfg.make(vision, { modelAssetPath: cfg.model, delegate: 'GPU' }, mode);
   } catch (e) {
     console.warn('[landmarker] GPU delegate failed, falling back to CPU', e);
-    inst = await cfg.make(vision, { modelAssetPath: cfg.model, delegate: 'CPU' });
+    inst = await cfg.make(vision, { modelAssetPath: cfg.model, delegate: 'CPU' }, mode);
   }
 
   // runningMode VIDEO 는 타임스탬프가 단조 증가해야 한다.
   let lastTs = -1;
   function detect(video, ts) {
+    if (image) return inst.detect(video);
     if (ts <= lastTs) ts = lastTs + 1;   // 같은 프레임 재호출 보호
     lastTs = ts;
     return inst.detectForVideo(video, ts);

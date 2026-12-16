@@ -32,7 +32,7 @@
     var k = e.key;
     if (k === 's' || k === 'S') {
       e.preventDefault();                       // 브라우저의 '페이지 저장' 을 막는다
-      if (!inDialog(e.target) && usable(saveBt)) saveBt.click();
+      if (!inDialog(e.target) && usable(saveBt)) { e.stopPropagation(); saveBt.click(); }   // index.js 의 Ctrl+S 가 한 번 더 저장하지 않게(261216 — 두 번 저장됐다)
     } else if (k === '.') {
       if (inDialog(e.target) || !usable(stopBt)) return;
       e.preventDefault(); stopBt.click();

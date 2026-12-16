@@ -46,7 +46,7 @@
 
 <script type="module">
 import { loadEmbedder, cropTo, EMBEDDER } from './tl/embedder.js';
-import { loadLandmarker } from './tl/landmarker.js';
+import { loadLandmarker } from './tl/landmarker.js?v=261216v1';
 import { extract } from './tl/features.js';
 import { deserialize, predict, bytesToB64 } from './tl/classifier.js';
 
@@ -108,7 +108,7 @@ $('run').onclick = async () => {
     const m = await fetchModel(name);
     const source = m.project.source || 'image';
     const variant = m.project.variant || (source === 'hand' ? 'one' : source === 'pose' ? 'upper' : null);
-    const ext = source === 'image' ? await loadEmbedder() : await loadLandmarker(source);
+    const ext = source === 'image' ? await loadEmbedder() : await loadLandmarker(source, { image: true });   // 사진마다 새로 찾는다 — 로봇(IMAGE 모드)과 같게(261216)
     const crop = document.createElement('canvas');
     const items = [];
     const files = [...$('files').files];

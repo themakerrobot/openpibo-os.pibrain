@@ -12,8 +12,10 @@
 
 ```bash
 # 파이보 리포에서. PY = numpy·opencv·babel·pillow 가 있는 파이썬(도움말 빌드와 같은 것)
-PY=<파이썬> bash design/audit/run.sh ../openpibo-os.pibrain            # 전부(화면 검사 약 10분)
+PY=<파이썬> bash design/audit/run.sh ../openpibo-os.pibrain            # 전부(S·B 약 10분 + F 약 1.5시간)
 PY=<파이썬> bash design/audit/run.sh ../openpibo-os.pibrain --quick    # 폭 1366·820 만
+PY=<파이썬> bash design/audit/run.sh ../openpibo-os.pibrain --no-func  # F(기능 실행)를 빼고 — 전수 조사 보고에는 쓰지 말 것
+PY=<파이썬> bash design/audit/func/run_all.sh ../openpibo-os.pibrain cards play   # F 묶음 몇 개만
 ```
 
 - `run.sh` = `static_check.py`(S) → 미리보기(`design/preview.py`)를 띄우고 `browser_check.js`(B) → 미리보기 끔. 캡처는 `design/audit/out/`(git 에 안 들어감)
@@ -70,6 +72,27 @@ PY=<파이썬> bash design/audit/run.sh ../openpibo-os.pibrain --quick    # 폭 
 | H/W 검수(`test/`, 261215) | 상단바에 제품 이름·앱 이름·[Home]만 — 밝기·전체화면·언어·[사용법]·[앱] 없음. 화면 글자는 모두 영어(상단바·탭 제목 `H/W check` 포함), 확인은 브라우저 기본 `confirm()` | 공장·납품 검수용 인쇄 보고서 화면(사용자 — 가안). 보고서가 영어라 상단바도 영어로 맞춤 |
 | 대문(`/`, 261123) | 왼쪽은 제품 이름만 · [처음 화면] 버튼 없음(자기가 처음 화면) · 본문은 활동지 한 장(철 구멍 · 여백선 · 활동 카드 8개 · 빨간 도장·노란 꼬리표) · **카드 그림은 캐릭터 장면**(파이보 / PiBrain 은 보드 머리) · 줄 2 는 [카드 코딩][로봇 놀이](로봇 놀이 안은 키우기 + 파이보 조종하기 / PiBrain 픽셀 그림) | 앱을 고르는 첫 화면. 학습지 컨셉(사용자, ai-lab 과 같게) |
 | 개발자 스타일(`html[data-style="dev"]`, 261126) | 대문 [설정] → 화면 스타일. 색·모서리·장식이 바뀌고(배치·버튼 순서는 학습지와 같다), **마우스 화면에서는 조밀하게 — 상단바 40px · 버튼 28/32/40px(261214, 태블릿은 48·터치 크기 그대로)**. 코딩 출력 칸은 터미널(명령 줄·시각·끝 코드), AI 가르치기는 학습 곡선·헷갈린 표 비율, 숫자는 같은 폭. 대문은 활동지 장식·캐릭터 그림을 끄고 제목이 '○○ 개발 환경'. **체험 앱(카드 코딩·로봇 놀이)·H/W 검수·도움말은 학습지 그대로** | 특성화고 납품용(사용자). 체험 앱은 아이용, 검수는 인쇄 보고서, 도움말은 Furo 문서 |
+
+## F — 기능 실행 (`func/run_all.sh`, 자동, 가짜 로봇 · 261216)
+
+**모든 버튼·카드·블록을 두 제품에서 실제로 돌려 결과(로봇이 받은 명령·그린 것·만든 파이썬·서버 응답)까지 본다.** 화면이 열리는 것(B)만으로는 못 잡는다 —
+카드 코딩 화면 카드가 3주 동안 깨진 채였다(261215). 묶음마다 `design/audit/out/func/<묶음>.log` 에 `F-…-n OK|FAIL` 줄. 가짜 장치는 실제 `openpibo` 의 이름·인자로 만들어 틀리게 부르면 FAIL
+
+| ID | 묶음 · 스크립트 | 무엇을 돌리나 |
+|---|---|---|
+| F1 | `blocks` · `blocks_check.py` | 전체·쉬움 툴박스 모든 블록(한/영, 드롭다운 선택지마다) + 예제(국내·영문) → 파이썬 만들기·컴파일·가짜 `openpibo` 로 실행(실제 인자 검사·motion_db) |
+| F2 | `ide` · `ide_check.py` | 실제 `run_ide.py`: 파일 서랍(추가·이름·지우기·올리기·내려받기·복사·옮기기·경로 밖 막기)·열기·저장·실행·입력·정지·사용권·설정 API·공장 초기화가 지우는 것 |
+| F3 | `ui` · `ui_check.py` | 대문(카드 8개·설정 줄마다·WiFi 창) · 코딩 화면(서랍·블록/파이썬·쉬움/전체·단축키·오류 상자·예제 갤러리) 브라우저로 |
+| F4 | `boot` · `boot_check.py` | `booting.py` WiFi 저장 검사(SSID·비밀번호·EAP·셸 문자)·AP 모드 저장·스캔 해석·도움말 언어 |
+| F5 | `cards` · `cards_check.py` | 카드 코딩 모든 카드(두 제품·교차)·반복·만약·센서·재주(한도·순환)·도전 20개 정답/오답·[블록으로 보기] → IDE 파이썬 → 가짜 실행·잘못된 입력 400·화면 14단계 |
+| F6 | `play` · `play_check.py` | 로봇 놀이 키우기 규칙(오라클 대조)·돌보기·입력·혼잣말·조종 동작 전부·픽셀 그림(LCD 픽셀까지)·그림첩·화면 버튼 전부 |
+| F7 | `tools` · `tools_check.py` | 두 도구 서버의 모든 기능(모터·표·내 동작·가져오기/내보내기·카메라 기능 15개·얼굴·USB 카메라·말하기·녹음·받아쓰기·LED·LCD·버튼) + 화면 |
+| F8 | `chat` · `chat_check.py` | 대화 모델 넷 × 해 볼 말·도구 호출·멈춰·안전·맞장구·감정·서버 꺼짐·[정지]·[새 대화]·말하기 |
+| F9 | `classifier` · `classifier_check.py` | AI 가르치기 네 소스 모으기·가르치기·저장 → 로봇 `CustomClassifier` 답 대조·보관함·카메라 고르기·떠날 때 묻기·점검 페이지 |
+| F10 | `launch` · `launch_check.py` | 대기 페이지 앱마다·사용권 묻기·종료 페이지·언어 |
+
+- 시험 그림(손 rps 예제·LFW 얼굴)은 **리포에 넣지 않는다** — `FUNC_SCRATCH`(기본 `/tmp/pibo_func`)의 `rps/`·`lfw/`, 없으면 그 소스는 SKIP. mediapipe 는 `CLS_PY`
+- 가짜로 못 보는 것(실제 서보·카메라·LCD 방향·소리·메모리)은 D 항목으로
 
 ## M — 사람이 보는 것 (도구 없음, 하나씩 확인하고 보고)
 

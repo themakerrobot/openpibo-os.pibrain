@@ -186,6 +186,7 @@
     S.ch = ch; S.editing = editId || null;
     var tk = editId ? trickById(editId) : null;
     S.program = tk ? JSON.parse(JSON.stringify(tk.program)) : (ch && ch.start ? ch.start.map(function (c) { return { c: c }; }) : []);
+    S.saved = tk ? JSON.stringify(tk.program) : '[]';   // 저장된 모습 — 그대로면 떠날 때 묻지 않는다(261216)
     S.cursor = -1;
     S.tab = null;
     renderTask();
@@ -486,7 +487,7 @@
         return;
       }
       S.tricks = r.tricks; S.progress = r.progress;
-      S.editing = r.trick.id;
+      S.editing = r.trick.id; S.saved = JSON.stringify(S.program);
       $('dlg_save').hidden = true;
       renderTask(); renderPalette();
       if (r.result) showResult(r.result);
@@ -628,7 +629,7 @@
   }
   // [만들기]에서 늘어놓은 카드는 저장(재주로 저장)하지 않으면 사라진다 — 떠나기 전에 묻는다(261126). 물을 때는 실제로 떠날 때(pagehide) 끈다
   var askedLeave = false;
-  function makeUnsaved() { return S.view === 'make' && !S.ch && S.program.length > 0; }
+  function makeUnsaved() { return S.view === 'make' && !S.ch && S.program.length > 0 && JSON.stringify(S.program) !== S.saved; }
   PiboUI.setLeaveGuard(makeUnsaved);   // [처음 화면]·[앱] 메뉴는 키트 창으로 묻는다(261215)
   window.addEventListener('beforeunload', function (e) {
     askedLeave = !PiboUI.leaveOk() && makeUnsaved();

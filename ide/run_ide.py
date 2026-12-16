@@ -1,3 +1,4 @@
+from urllib.parse import unquote   # system.sh 가 SSID 등의 , % 를 %2C %25 로 보낸다(261216)
 import os
 import glob
 import codecs
@@ -174,7 +175,7 @@ def stop_units_wait():
     pass
 
 def get_system_info():
-  return subprocess.check_output(['/home/pi/openpibo-os/system/system.sh'], timeout=5).decode().strip().split(',')
+  return [unquote(x) for x in subprocess.check_output(['/home/pi/openpibo-os/system/system.sh'], timeout=5).decode().strip().split(',')]
 
 def is_protect(p):
   # 적힌 경로와 링크를 따라간 실제 경로를 둘 다 본다(261126) — /home/pi/code/x 가 작업본을 가리키는 링크여도 막게

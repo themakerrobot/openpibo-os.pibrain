@@ -455,6 +455,7 @@
       if (!ssid || bytes(ssid) > 32) { say(t('wifi_err_ssid'), true); return; }
       // EAP(학교·회사 계정) WiFi 인데 아이디를 비우면 WPA 비밀번호로 보내 엉뚱하게 실패했다(261126)
       if (/eap/i.test(key) && !identity) { say(t('wifi_err_id'), true); return; }
+      if (/eap/i.test(key) && !psk) { say(t('wifi_err_psk'), true); return; }   // 비우면 열린 WiFi 로 저장됐다(261216)
       if (psk && !identity && !((bytes(psk) >= 8 && bytes(psk) <= 63) || /^[0-9a-fA-F]{64}$/.test(psk))) { say(t('wifi_err_psk'), true); return; }
       if (!armed) {   // 첫 번째: 무엇에 연결하는지 보여 준다(연결하면 로봇이 다시 켜진다)
         armed = true; go.setAttribute('data-armed', '');

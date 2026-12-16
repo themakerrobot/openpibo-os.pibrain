@@ -117,7 +117,7 @@
   }
   function send(msg) {
     msg = (msg || '').trim();
-    if (!msg || waiting || st.warm !== 'ready') return;
+    if (!msg || waiting || !canSend()) return;
     bubble('me', msg);
     clearSpeaking();                                        // 앞 대답 말하기는 서버가 멈춘다
     text.value = ''; autosize();
@@ -199,6 +199,14 @@
     return /emotion/.test(s) ? 'emotion' : /themaker/.test(s) ? 'tool' : 'chat';
   }
 
+  // 보낼 수 있나 — 준비됐거나, 감정 모델인데 모델 서버가 꺼져 있을 때(낱말 규칙만으로 대답 — '도움 필요' 를 놓치지 않게, 261216)
+  function canSend() {
+    if (st.warm === 'ready') return true;
+    var cur = null;
+    modelList.forEach(function (m) { if (m.name === st.model) cur = m; });
+    return kindOf(cur || (st.model ? { name: st.model } : null)) === 'emotion' && (st.llm === 'down' || st.llm === 'failed');
+  }
+
   /* ── 해 볼 말 ─────────────────────────────────────────────────────── */
   // 더메이커(도구 모델)면 도구를 쓰는 말 3개 — 파이보는 눈 불빛·보기·움직이기, PiBrain 은 몸이 없어 불빛·보기·불 끄기(261119, 사용자).
   // 일반 모델은 도구가 없어 예전 예시 그대로
@@ -222,7 +230,7 @@
       var ic = document.createElement('i'); ic.className = 'fa-solid ' + (ICON[k] || 'fa-comment'); ic.setAttribute('aria-hidden', 'true');
       var sp = document.createElement('span'); sp.textContent = tr(k);
       b.appendChild(ic); b.appendChild(sp);
-      b.disabled = st.warm !== 'ready';
+      b.disabled = !canSend();
       b.addEventListener('click', function () { send(sp.textContent); });
       box.appendChild(b);
     });
@@ -418,9 +426,9 @@
     $('status_sec').textContent = s;
     $('retry_bt').hidden = key !== 'chat_st_failed';
     el.hidden = !key;
-    sendBt.disabled = !waiting && st.warm !== 'ready';
+    sendBt.disabled = !waiting && !canSend();
     // 해 볼 말도 준비될 때까지 못 누르게(261126 — 전엔 눌러도 아무 일이 없었다)
-    Array.prototype.forEach.call($('try').querySelectorAll('button'), function (b) { b.disabled = st.warm !== 'ready'; });
+    Array.prototype.forEach.call($('try').querySelectorAll('button'), function (b) { b.disabled = !canSend(); });
   }
   function refreshStatus() {
     var asked = Date.now();

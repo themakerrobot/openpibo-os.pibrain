@@ -24,4 +24,8 @@ IDENTITY=${IDENTITY:-""}
 KEY_MGMT=$(cat /etc/NetworkManager/system-connections/pibo-wifi.nmconnection 2>/dev/null|grep key-mgmt= | sed 's/key-mgmt=//g')
 KEY_MGMT=${KEY_MGMT:-""}
 
-echo $RPI_SERIAL,$OS_VERSION,$RUNTIME,$TEMP,$MEM_TOTAL,$MEM_AVAIL,$WLAN0,$ETH1,$SSID,$PSK,$IDENTITY,$KEY_MGMT
+# 칸 사이는 ',' — SSID·비밀번호·아이디에 든 ',' 와 '%' 는 %2C·%25 로 바꿔 보낸다(261216 — 'Kim,s WiFi' 가 'Kim' 으로 잘렸다).
+# 읽는 곳(run_ide.py·booting.py·network_disp.py)이 urllib.parse.unquote 로 되돌린다. 따옴표로 감싸 빈칸 여러 개도 그대로
+enc() { printf '%s' "$1" | sed 's/%/%25/g; s/,/%2C/g'; }
+printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' "$RPI_SERIAL" "$OS_VERSION" "$RUNTIME" "$TEMP" "$MEM_TOTAL" "$MEM_AVAIL" "$WLAN0" "$ETH1" \
+  "$(enc "$SSID")" "$(enc "$PSK")" "$(enc "$IDENTITY")" "$KEY_MGMT"

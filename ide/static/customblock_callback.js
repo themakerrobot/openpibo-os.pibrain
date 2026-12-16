@@ -537,7 +537,7 @@ Blockly.Python.forBlock['vision_facedb_delete'] = function(block) {
   Blockly.Python.definitions_['from_vision_import_Face'] = 'from openpibo.vision_face import Face';
   Blockly.Python.definitions_['assign_face'] = '_face = Face()';
 
-  const name = Blockly.Python.valueToCode(block, 'filename', Blockly.Python.ORDER_ATOMIC);
+  const name = Blockly.Python.valueToCode(block, 'name', Blockly.Python.ORDER_ATOMIC) || "''";   // 입력 이름은 name(261216 — filename 을 읽어 늘 TypeError)
   return `_face.delete_face(${name})\n`;
 }
 Blockly.Python.forBlock['vision_facedb_recognize'] = function(block) {
@@ -763,8 +763,8 @@ Blockly.Python.forBlock['utils_current_time'] = function(block) {
   return ["time.strftime('%Y-%m-%d %H:%M:%S')", Blockly.Python.ORDER_ATOMIC];
 }
 Blockly.Python.forBlock['utils_include'] = function(block) {
-  const a = Blockly.Python.valueToCode(block, 'a', Blockly.Python.ORDER_RELATIONAL);
-  const b = Blockly.Python.valueToCode(block, 'b', Blockly.Python.ORDER_RELATIONAL);
+  const a = Blockly.Python.valueToCode(block, 'a', Blockly.Python.ORDER_RELATIONAL) || "''";   // 빈 칸이면 print( in ) 이 됐다(261216)
+  const b = Blockly.Python.valueToCode(block, 'b', Blockly.Python.ORDER_RELATIONAL) || "''";
 
   return [`${a} in ${b}`, Blockly.Python.ORDER_RELATIONAL];
 }

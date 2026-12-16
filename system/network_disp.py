@@ -4,7 +4,8 @@ def run():
     from openpibo.oled import OledByPiBrain as Oled
 
     # 정보를 먼저 다 읽고 그 다음에 화면을 연다(261126) — Oled() 가 화면을 검게 지우므로, 읽다가 실패하면 검은 채로 남았다
-    v = (os.popen('/home/pi/openpibo-os/system/system.sh').read().strip('\n').split(',') + [''] * 12)[:12]
+    from urllib.parse import unquote   # system.sh 가 SSID 의 , % 를 %2C %25 로 보낸다(261216)
+    v = ([unquote(x) for x in os.popen('/home/pi/openpibo-os/system/system.sh').read().strip('\n').split(',')] + [''] * 12)[:12]
     if v[7] != "" and v[7][0:3] != "169":
       wip, ssid, sn = v[7], "", v[0][-8:]
     elif v[6] != "" and v[6][0:3] != "169":

@@ -187,6 +187,8 @@ def content_for_device():
 
 # ── 카드 · 재주 ───────────────────────────────────────────────────────────
 def base_ok(cid):
+  if not isinstance(cid, str):     # 목록·사전이 오면 CARDS.get 이 TypeError → 500 이었다(261216)
+    return False
   c = CARDS.get(cid)
   return c is not None and DEVICE in c.get('device', [DEVICE])
 
@@ -789,7 +791,7 @@ async def api_trick_save(body: dict = Body(...)):
     tricks = cur['tricks']
     items = tricks['items']
     tid = body.get('id')
-    if tid is not None and tid not in items:
+    if tid is not None and (not isinstance(tid, str) or tid not in items):   # 목록이 오면 500 이었다(261216)
       return bad('bad trick')
     if tid is None and len(items) >= MAX_TRICKS:
       return bad('too many tricks')
@@ -868,7 +870,7 @@ async def api_trick_delete(body: dict = Body(...)):
   tid = body.get('id')
   with prof_lock:
     items = cur['tricks']['items']
-    if tid not in items:
+    if not isinstance(tid, str) or tid not in items:
       return bad('bad trick')
     users = [t['name'] for k, t in items.items() if k != tid and tid in trick_refs(t['program'])]
     if users:
@@ -887,7 +889,7 @@ async def api_say(body: dict = Body(...)):
     if ch is None:
       return bad('bad challenge')
     text = fmt(ch[lang], lang)
-  elif body.get('guide') in CONTENT['guides']:
+  elif isinstance(body.get('guide'), str) and body['guide'] in CONTENT['guides']:
     text = fmt(CONTENT['guides'][body['guide']][lang], lang)
   else:
     return bad('bad say')
@@ -906,8 +908,17 @@ async def api_export(body: dict = Body(...)):
   why = check_program(program, card_of)
   if why or not program:
     return bad(why or 'empty')
+  try:
+    trace_of(program, card_of, tricks)   # 재주 안의 지운 내 동작 등 — 실행과 같은 400(261216 — 전엔 500)
+  except ValueError as exc:
+    return bad(str(exc))
   lang = lang_of(body)
   name = time.strftime(f'kids{cur["id"]}_%y%m%d_%H%M%S')
+  if os.path.exists(os.path.join(CODE_DIR, name + '.json')):   # 같은 초에 두 번 누르면 앞 파일을 덮었다(261216)
+    k = 1
+    while os.path.exists(os.path.join(CODE_DIR, f'{name}_{k}.json')):
+      k += 1
+    name = f'{name}_{k}'
   ws = blocks.to_workspace(program, card_of, tricks['items'], DEVICE, lambda a: say_text(a, lang),
                            voice=robot.voice, volume=robot_volume(), sound_file=lambda a: f'kids_{a}')
   os.makedirs(CODE_DIR, exist_ok=True)
@@ -931,6 +942,8 @@ async def api_export(body: dict = Body(...)):
 @app.post('/api/settings')
 async def api_settings(body: dict = Body(...)):
   s = body.get('settings') or {}
+  if not isinstance(s, dict):
+    return bad('bad settings')
   if s.get('voice') in VOICES and s['voice'] != robot.voice:   # 바꿨을 때만 기억한다 — 안 바꾸면 기본 목소리를 따른다(261215)
     settings['voice'] = robot.voice = s['voice']
     save_settings()

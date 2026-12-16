@@ -190,7 +190,16 @@ def make_robot(device, fake=False):
 
     def stop(self):
       if self.can_move:
+        self.halt()               # 하던 동작을 먼저 끊는다(Motion.stop — stopped 가 서야 HOME_AFTER 를 건너뛴다)
         return self._log('stop', '', super().stop)
+
+    def halt(self):
+      """도는 동작을 끊는다([정지]·멈춰). 원본 stop 은 set_motion('stop') 만 해서 춤이 끝날 때까지 기다렸다(261216)"""
+      if self.can_move and not self.fake and 'motion' in self._parts:
+        try:
+          self._parts['motion'].stop()
+        except Exception:  # noqa: BLE001
+          pass
 
     def look(self):
       return self._log('look', '', self._look)
@@ -474,6 +483,8 @@ def tool_turn(text, speak_as, vol, ctl):
     out = {'said': said, 'tools': [], 'switch': 'on' if use_tools[0] else 'off'}
   else:
     try:
+      if getattr(robot, 'last_call', None) and robot.last_call[0] == 'look':
+        robot.last_call = None   # 보기는 다시 해도 탈이 없다(앞이 바뀌었을 수 있다) — '앞에 뭐가 보여?' 두 번째가 막혔다(261216)
       said = pibo_chat.turn(LLM, history, text, robot, pick_system(state['model']), use_tools[0])
     except OSError as exc:                 # 서버 오류(HTTPError 포함)·연결 끊김
       detail = exc.read().decode('utf-8', 'ignore')[:300] if hasattr(exc, 'read') else ''
@@ -520,6 +531,8 @@ async def tool_async(fut, ctl):
     out = await asyncio.shield(fut)
   except asyncio.CancelledError:
     ctl['cancel'] = True
+    if robot is not None and hasattr(robot, 'halt'):
+      threading.Thread(target=robot.halt, daemon=True).start()   # [정지] — 하던 동작도 끊는다(261216 — 춤이 끝날 때까지 못 멈췄다)
     raise
   if out.get('error'):
     yield json.dumps({'error': out['error']}) + '\n'
@@ -670,7 +683,8 @@ async def chat(body: dict = Body(...)):
   text = str(body.get('text', '')).strip()[:500]
   if not text:
     return JSONResponse({'error': 'chat_err_empty'}, status_code=400)
-  if state['warm'] != 'ready':
+  if state['warm'] != 'ready' and not (is_emotion_model(state['model']) and state['llm'] in ('down', 'failed')):
+    # 감정 모델은 서버가 꺼져 있어도 낱말 규칙만으로 대답한다('도움 필요' 를 놓치지 않게, 261216)
     return JSONResponse({'error': 'chat_err_not_ready'}, status_code=503)
   if not turn_lock.acquire(blocking=False):
     return JSONResponse({'error': 'chat_err_busy'}, status_code=409)
@@ -730,6 +744,8 @@ async def reset():
   history.clear()
   emo_last[0] = None
   use_tools[0] = True
+  if robot is not None:
+    robot.last_call = None    # 새 대화면 '바로 앞 도구' 도 잊는다(261216)
   return {'ok': True}
 
 

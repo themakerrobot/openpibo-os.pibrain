@@ -430,6 +430,15 @@ Functions:
     ImageDraw.Draw(self.image).line(points, fill=(255,255,255))
 
 
+  def invert(self):
+    """
+    화면을 반전합니다.
+
+    블록 [화면 반전하기] 가 PiBrain 에서도 보인다(261216 — 전엔 Oled 에만 있어 AttributeError).
+    """
+
+    self.image = ImageOps.invert(self.image.convert("RGB"))
+
   def imshow(self, img):
     """
     이미지 데이터(cv2)를 바로 OLED에 표시합니다.
