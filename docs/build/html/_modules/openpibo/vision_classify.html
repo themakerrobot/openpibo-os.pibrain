@@ -375,6 +375,8 @@
 <span class="c1"># 분류기 화면이 학습할 때 본 그림의 짧은 변. 로봇 카메라 그림을 짧은 변 240 으로 줄여(파이보 640x480 → 320x240,</span>
 <span class="c1"># PiBrain 480x640 → 240x320) 보낸다(classifier/run_classify.py). 추론할 때도 같은 크기로 줄여야 같은 숫자가 나온다.</span>
 <span class="n">STREAM_SHORT_SIDE</span> <span class="o">=</span> <span class="mi">240</span>
+<span class="c1"># 분류기 화면이 받는 카메라 그림의 JPEG 화질(classifier/run_classify.py 의 JPEG_QUALITY 와 같아야 한다)</span>
+<span class="n">STREAM_JPEG_QUALITY</span> <span class="o">=</span> <span class="mi">80</span>
 
 <span class="n">LANDMARK_SOURCES</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'hand'</span><span class="p">,</span> <span class="s1">'face'</span><span class="p">,</span> <span class="s1">'pose'</span><span class="p">)</span>
 
@@ -665,7 +667,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_as_stream_rgb</span><span class="p">(</span><span class="n">img</span><span class="p">):</span>
-<span class="w">  </span><span class="sd">"""카메라 그림을 분류기 화면이 학습할 때 본 크기로 줄이고 RGB 로 바꾼다.</span>
+<span class="w">  </span><span class="sd">"""카메라 그림을 분류기 화면이 학습할 때 본 모양(크기·JPEG 화질 80)으로 맞추고 RGB 로 바꾼다.</span>
 
 <span class="sd">  파이보 640x480 → 320x240, PiBrain 480x640 → 240x320 (run_classify.py 와 같은 cv2.resize).</span>
 <span class="sd">  비율은 그대로 두고 짧은 변만 맞춘다. 더 작은 그림은 키우지 않는다.</span>
@@ -678,6 +680,11 @@
   <span class="n">s</span> <span class="o">=</span> <span class="n">STREAM_SHORT_SIDE</span> <span class="o">/</span> <span class="nb">min</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
   <span class="k">if</span> <span class="n">s</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
     <span class="n">img</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="n">s</span><span class="p">)),</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">h</span> <span class="o">*</span> <span class="n">s</span><span class="p">))))</span>
+  <span class="c1"># 화면은 JPEG(화질 80)로 받은 그림으로 배우고 [시험] 한다 — 로봇도 같은 압축을 한 번 거쳐야 경계 그림의 답이 같다(261216, 사용자 결정).</span>
+  <span class="c1"># 같은 그림을 그대로 넣으면 12/12 같았고, 압축 안 한 그림과 견주면 확신이 낮은 그림 1~2장이 갈렸다</span>
+  <span class="n">ok</span><span class="p">,</span> <span class="n">buf</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imencode</span><span class="p">(</span><span class="s1">'.jpg'</span><span class="p">,</span> <span class="n">img</span><span class="p">,</span> <span class="p">[</span><span class="n">cv2</span><span class="o">.</span><span class="n">IMWRITE_JPEG_QUALITY</span><span class="p">,</span> <span class="n">STREAM_JPEG_QUALITY</span><span class="p">])</span>
+  <span class="k">if</span> <span class="n">ok</span><span class="p">:</span>
+    <span class="n">img</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imdecode</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">IMREAD_COLOR</span><span class="p">)</span>
   <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">img</span><span class="p">[:,</span> <span class="p">:,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
 </pre></div>
         </article>

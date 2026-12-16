@@ -30,7 +30,7 @@ EXTRACTOR_DIR = os.path.join(
 # 분류기 화면이 학습할 때 본 그림의 짧은 변. 로봇 카메라 그림을 짧은 변 240 으로 줄여(파이보 640x480 → 320x240,
 # PiBrain 480x640 → 240x320) 보낸다(classifier/run_classify.py). 추론할 때도 같은 크기로 줄여야 같은 숫자가 나온다.
 STREAM_SHORT_SIDE = 240
-#: 분류기 화면이 받는 카메라 그림의 JPEG 화질(classifier/run_classify.py 의 JPEG_QUALITY 와 같아야 한다)
+# 분류기 화면이 받는 카메라 그림의 JPEG 화질(classifier/run_classify.py 의 JPEG_QUALITY 와 같아야 한다)
 STREAM_JPEG_QUALITY = 80
 
 LANDMARK_SOURCES = ('hand', 'face', 'pose')
