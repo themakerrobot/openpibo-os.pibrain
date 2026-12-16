@@ -130,7 +130,7 @@ class BaseRobot:
       self.stop_flag.wait(0.05)
     return False
 
-  def face(self, kind, look=None, stats=None, pose=None, bubble=None):
+  def face(self, kind, look=None, stats=None, pose=None, bubble=None, move=True):
     """키우기 얼굴(sleep·hungry·sleepy·sad·happy·normal). look = 꾸미기 {color, hat, glasses}.
     화면이 있는 제품은 stats(점수 [(이름, 값, 열쇠)]) · pose(반응 포즈, 없으면 kind) · bubble(말풍선 글)도 그린다.
     화면이 없는 제품(파이보)은 kind 로 눈 색·동작만"""
@@ -230,7 +230,7 @@ class FakeRobot(BaseRobot):
       return True
     return False
 
-  def face(self, kind, look=None, stats=None, pose=None, bubble=None):
+  def face(self, kind, look=None, stats=None, pose=None, bubble=None, move=True):
     self.log.append(('face', kind))
     if self.has_screen:
       self.log.append(('screen', pose or kind, bubble, [v for _, v, _ in (stats or [])]))
@@ -254,7 +254,7 @@ class PiboRobot(BaseRobot):
   #: 키우기 얼굴 → 눈 색(파이보 화면은 128x64 흑백이라 얼굴 그림은 첫 판에서 안 쓴다)
   FACE_EYE = {'sleep': (0, 0, 40), 'hungry': (255, 120, 0), 'sleepy': (60, 60, 160),
               'sad': (40, 80, 255), 'happy': (255, 200, 0), 'normal': (255, 255, 255)}
-  FACE_MOTION = {'sleep': 'sleep', 'hungry': 'think1', 'sad': 'sad1', 'happy': 'happy1'}
+  FACE_MOTION = {'sleep': 'sleep', 'hungry': 'think1', 'sad': 'sad1', 'happy': 'happy2'}   # happy1 은 발(M0·M6)을 써서 happy2 로(261216)
 
   def __init__(self, cache_dir, **kw):
     super().__init__(cache_dir, **kw)
@@ -319,10 +319,10 @@ class PiboRobot(BaseRobot):
       pass
     return False
 
-  def face(self, kind, look=None, stats=None, pose=None, bubble=None):
+  def face(self, kind, look=None, stats=None, pose=None, bubble=None, move=True):
     self.colour(self.FACE_EYE.get(kind, (255, 255, 255)))
     name = self.FACE_MOTION.get(kind)
-    if name:
+    if name and move:
       try:
         self.m.set_motion(name)
       except Exception as exc:  # noqa: BLE001 — 동작 이름이 없어도 키우기는 계속
@@ -389,7 +389,7 @@ class PiBrainRobot(BaseRobot):
       self._lcd = OledByPiBrain(self.W, self.H)
     return self._lcd
 
-  def face(self, kind, look=None, stats=None, pose=None, bubble=None):
+  def face(self, kind, look=None, stats=None, pose=None, bubble=None, move=True):
     from face import draw_face
     lcd = self._lcd_open()
     lcd.image = draw_face(pose or kind, self.W, self.H, look, stats, bubble)

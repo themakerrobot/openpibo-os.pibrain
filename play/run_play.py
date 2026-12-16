@@ -7,7 +7,7 @@
 
 예전 체험 앱(kids/run_kids.py)에서 카드 코딩(cards/, 50060)을 따로 뺐다. 로봇·화면 그림·효과음은 두 앱이 같이 쓰는
 kids/(robot.py · screen.py · sounds/), 저장 폴더(/home/pi/.kids)도 같이 쓴다 — 키우기는 p/1/pet.json, 픽셀 그림첩은 p/1/art/<번호>.json
-(카드 코딩 [설정]의 [처음부터 하기]가 p/1 을 통째로 지운다). 목소리는 카드 코딩이 저장한 settings.json 을 읽기만 하고, 소리 크기는 상단바 [소리]에서도 바꾼다(같은 파일, 261130).
+(카드 코딩 [설정]의 [처음부터 하기]가 p/1 을 통째로 지운다). 목소리·소리 크기는 대문 [설정]의 기본값을 따른다(261215 — 앱 안 소리 조절은 없앴다).
 두 앱은 같은 모터·화면·스피커를 쓰므로 한 번에 하나만 뜬다(IDE 가 하나를 켤 때 다른 것을 끈다).
 
 보통은 대문 [로봇 놀이] → 대기 페이지 → IDE 서버(80)의 /play?enable=on 이 띄운다. 손으로 띄울 때:
@@ -154,7 +154,7 @@ def react_worker():
           robot.rest()
         if face and (pose or text):            # 말풍선·반응 포즈는 2.5초 이상 보이고 지금 얼굴로 돌아간다
           robot.wait(max(0.0, 2.5 - (time.time() - t0)))
-          robot.face(pet.face(), dict(pet_profile), screen_stats(lang))
+          robot.face(pet.face(), dict(pet_profile), screen_stats(lang), move=False)   # 돌아갈 때는 동작 없이(261216 — 파이보에서 think1 등이 두 번 돌았다)
           pet_state['screen'] = screen_key()
     except Exception as exc:  # noqa: BLE001
       print(f'[play] 반응 오류: {exc}', flush=True)
@@ -203,7 +203,7 @@ def pet_act(what, source='screen'):
     r = pet.act(what)
     after = pet.to_dict()
     pet_save()
-  pet_state['face'] = pet.face()
+    pet_state['face'] = pet.face()     # 잠금 안에서 — 밖이면 pet_loop 가 '얼굴 바뀜' 을 따로 알려 반응 앞에서 한 번 더 그렸다(261216)
   pet_state['last_talk'] = time.time()
   speak_async((PET_REACT.get(r), r, pet.face(), REACT_POSE.get(r)), pet_state['lang'])
   return {'reaction': r, 'before': before, 'after': after, 'source': source}
@@ -263,6 +263,8 @@ def pet_loop():
           print(f'[play] 화면 오류: {exc}', flush=True)
         finally:
           robot.lock.release()
+    if not pet_state['mode']:
+      robot.poll_inputs()      # 키우기 밖에서 누른 버튼은 버린다(261216 — 쌓여 있다가 키우기에 들어가자마자 돌보기로 실행됐다)
     if pet_state['mode'] and not busy():
       for inp in robot.poll_inputs():
         what = 'pet' if inp == 'touch' else PIBRAIN_BUTTON.get(inp)
@@ -330,6 +332,17 @@ def art_post(job):
     art_cv.notify()
 
 
+def art_pause(seq, sec):
+  """재생·다시 보기 사이 쉬기 — 새 요청(seq 가 바뀜)이 오면 바로 깬다(261216 — 전엔 time.sleep 이라 다시 보기 중 칠한 것이 최대 4초 늦게 나왔다)"""
+  end = time.time() + max(0.0, sec)
+  with art_cv:
+    while art['seq'] == seq and art['mode']:
+      left = end - time.time()
+      if left <= 0:
+        break
+      art_cv.wait(left)
+
+
 def art_worker():
   while True:
     with art_cv:
@@ -351,7 +364,7 @@ def art_worker():
           t0 = time.time()
           robot.lcd(imgs[k % len(imgs)])
           k += 1
-          time.sleep(max(0.0, 1.0 / fps - (time.time() - t0)))
+          art_pause(seq, 1.0 / fps - (time.time() - t0))
       elif kind == 'replay':                     # 그린 순서 다시 보기 — 약 4초, 끝나면 다 그린 그림
         w, h, steps = job[1:]
         art['playing'] = 'replay'
@@ -361,7 +374,7 @@ def art_worker():
             break
           t0 = time.time()
           robot.lcd(pixel.render(w, h, sc))
-          time.sleep(max(0.0, 4.0 / len(scenes) - (time.time() - t0)))
+          art_pause(seq, 4.0 / len(scenes) - (time.time() - t0))
       if art['seq'] == seq:
         art['playing'] = None
     except Exception as exc:  # noqa: BLE001 — LCD 를 못 그려도 앱은 계속
@@ -427,6 +440,12 @@ def need_profile():
 @app.get('/')
 async def index():
   return FileResponse(os.path.join(BASE_DIR, 'templates', 'index.html'), headers={'Cache-Control': 'no-cache'})
+
+
+@app.get('/api/alive')
+async def api_alive():
+  """화면이 5초마다 '서버 살아 있나' 묻는 곳(261216 — 전엔 HEAD /api/content 라 405 가 콘솔에 쌓였다)"""
+  return {'ok': True}
 
 
 @app.get('/api/content')
@@ -659,7 +678,8 @@ async def api_pet_profile(body: dict = Body(...)):
   """꾸미기 — 이름·색·머리 소품·안경·성격. 아이가 직접 고른다(잠금 없음)"""
   if need_profile():
     return need_profile()
-  name = str(body.get('name', pet_profile['name']))[:8].strip()
+  name = body.get('name', pet_profile['name'])
+  name = (name if isinstance(name, str) else pet_profile['name'] or '')[:8].strip()   # null·숫자는 이름을 바꾸지 않는다(261216 — 'None' 으로 저장됐다)
   color = body.get('color', pet_profile['color'])
   kind = body.get('kind', pet.kind)
   hat = body.get('hat', pet_profile['hat'])

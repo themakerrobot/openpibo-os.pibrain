@@ -676,6 +676,12 @@ async def index():
   return FileResponse(os.path.join(BASE_DIR, 'templates', 'index.html'), headers={'Cache-Control': 'no-cache'})   # 업데이트 뒤 옛 화면이 남지 않게(261029)
 
 
+@app.get('/api/alive')
+async def api_alive():
+  """화면이 5초마다 '서버 살아 있나' 묻는 곳(261216 — 전엔 HEAD /api/content 라 405 가 콘솔에 쌓였다)"""
+  return {'ok': True}
+
+
 @app.get('/api/content')
 async def api_content():
   return content_for_device()
