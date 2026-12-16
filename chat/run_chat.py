@@ -45,7 +45,7 @@ import pibrain_chat
 import emotion_chat
 
 from fastapi import FastAPI, Body
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -687,6 +687,12 @@ async def chat(body: dict = Body(...)):
     # 감정 모델은 서버가 꺼져 있어도 낱말 규칙만으로 대답한다('도움 필요' 를 놓치지 않게, 261216)
     return JSONResponse({'error': 'chat_err_not_ready'}, status_code=503)
   if not turn_lock.acquire(blocking=False):
+    if robot is not None and is_tool_model(state['model']) and pibo_chat.STOP.search(text):
+      # 움직이는 중에 '멈춰' — 차례를 기다리지 않고 바로 끊는다(안전, 261216 — 춤이 끝날 때까지 409 였다)
+      threading.Thread(target=robot.halt, daemon=True).start()
+      said = "네, 멈출게요." if pibo_chat.lang_of(text) == "ko" else "Okay, I'll stop."
+      body = json.dumps({'d': said}, ensure_ascii=False) + '\n' + json.dumps({'done': True, 'sec': 0, 'speak': False, 'tools': [['stop', '', True]]}, ensure_ascii=False) + '\n'
+      return Response(body, media_type='application/x-ndjson', headers={'Cache-Control': 'no-cache'})
     return JSONResponse({'error': 'chat_err_busy'}, status_code=409)
   voice_stop()                          # 앞 대답을 아직 말하고 있으면 멈춘다
   speak_as = None
