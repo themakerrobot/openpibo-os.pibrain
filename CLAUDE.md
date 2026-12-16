@@ -165,7 +165,7 @@ ls -ld /home/pi/openpibo-os      # l 로 시작해야 한다. d 면 이미 깨�
 깨졌으면 이렇게 되돌린다.
 
 ```bash
-sudo systemctl stop ide.service booting.service
+sudo systemctl stop ide.service booting.service tools.service classify.service 'llama-server@*'   # 도구·분류기·대화도 — 켜진 채 바꾸면 지운 폴더에서 계속 돈다(261216)
 sudo mv /home/pi/.openpibo-os.pibrain /home/pi/.openpibo-os.old2   # 고아 실체를 치운다
 sudo mv /home/pi/openpibo-os          /home/pi/.openpibo-os.pibrain
 sudo ln -sfn /home/pi/.openpibo-os.pibrain /home/pi/openpibo-os
@@ -206,7 +206,7 @@ cd /home/pi && sudo rm -rf /home/pi/.openpibo-os.new
 git clone --depth 1 --branch $B https://github.com/themakerrobot/openpibo-os.pibrain.git .openpibo-os.new
 git -C /home/pi/.openpibo-os.new log --oneline -1            # 받은 커밋 확인
 head -n1 /home/pi/.openpibo-os.new/ide/static/ko2en.js        # main 이면 navigator..., global 이면 const blang = 'en';
-sudo systemctl stop ide.service booting.service
+sudo systemctl stop ide.service booting.service tools.service classify.service 'llama-server@*'   # 도구·분류기·대화도 — 켜진 채 바꾸면 지운 폴더에서 계속 돈다(261216)
 sudo rm -rf /home/pi/.openpibo-os.old
 sudo mv /home/pi/.openpibo-os.pibrain /home/pi/.openpibo-os.old
 mv /home/pi/.openpibo-os.new /home/pi/.openpibo-os.pibrain
@@ -217,6 +217,8 @@ sudo nice -n 10 /home/pi/.pyenv/bin/python3 /home/pi/openpibo-os/kids/make_voice
 sudo rm -rf /home/pi/.openpibo-os.old
 ```
 브라우저는 Ctrl+Shift+R.
+
+**업데이트 때 도구·분류기·대화 서비스도 끈다(261216, 파이보 기기 — [기기] LED 가 안 켜짐).** `tools.service`·`classify.service`·`llama-server@*` 는 `ide`·`booting` 을 꺼도 그대로 돈다. 켜진 채 작업본을 바꾸면 예전 서버가 지운 폴더(`.openpibo-os.old`)를 작업 폴더로 쥔 채 돌고, 페이지 HTML 은 새것(절대 경로)인데 정적 파일(상대 경로 `static`)은 404 라 새 화면 스크립트가 안 실린다. 대문에서 다시 눌러도 이미 켜진 서비스는 다시 켜지 않는다. 그래서 위 두 명령의 `stop` 에 세 서비스를 같이 넣었다(대화 웹·체험 앱·H/W 검수는 IDE 의 자식이라 `ide.service` 와 같이 꺼진다)
 
 
 - 3번이 끝나도 링크는 그대로 `.openpibo-os.pibrain` 을 가리킨다. 그래서 링크를 다시 걸 필요가 없다.
