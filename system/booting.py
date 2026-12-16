@@ -1,3 +1,4 @@
+from urllib.parse import unquote   # system.sh 가 SSID 등의 , % 를 %2C %25 로 보낸다(261216)
 from openpibo.oled import OledByPiBrain as Oled
 from openpibo.audio import Audio
 from fastapi import FastAPI, Body, Request
@@ -48,6 +49,11 @@ async def f():
 
 CONWIFI = '/home/pi/openpibo-os/system/conwifi.sh'
 
+def fail(reason, data):
+  """WiFi 저장 실패 — 재부팅하지 않고 화면에 이유(문구 키)를 돌려준다(261216 — 정의가 없어 EAP 아이디 없음이 500 이었다)"""
+  return JSONResponse(content={'result': 'fail', 'reason': reason, 'data': data}, status_code=200)
+
+
 @app.post('/wifi')
 async def f(data: dict = Body(...)):
   # 입력값은 셸을 거치지 않고 인자 목록으로 넘긴다(260929). 전엔 f"... '{ssid}' '{psk}'" 를 os.system 에 넘겨서
@@ -64,6 +70,8 @@ async def f(data: dict = Body(...)):
     return JSONResponse(content={'result':'fail', 'reason':'wifi_err_ssid', 'data':'ssid must be 1-32 bytes.'}, status_code=200)   # 전엔 정의 안 된 ex 를 불러 500
   if 'eap' in key_mgmt.lower() and identity == "":
     return fail('wifi_err_id', 'identity is required for eap.')   # 아이디 없이 오면 WPA 로 잘못 보냈다(261126)
+  if 'eap' in key_mgmt.lower() and psk == "":
+    return fail('wifi_err_psk', 'password is required for eap.')   # 비워 두면 열린 WiFi 로 저장하고 재부팅했다(261216)
   if psk == "":                 # open
     args = ['open', ssid]
   elif identity == "":          # wpa
@@ -118,7 +126,7 @@ def wifi_saved(ssid):
 def wifi_update():
   global winfo, apmode
   try:
-    tmp = os.popen('/home/pi/openpibo-os/system/system.sh').read().strip('\n').split(',')
+    tmp = [unquote(x) for x in os.popen('/home/pi/openpibo-os/system/system.sh').read().strip('\n').split(',')]
     has_ip = (tmp[6] != '' and tmp[6][0:3] != '169') or (tmp[7] != '' and tmp[7][0:3] != '169')
     # 전엔 IP 가 한 번만 없어도 바로 AP 로 넘어갔다 → 판단은 netwatch 가 한다(저장된 SSID 가 보이면 90초 기다림 등, 261102 파이보와 같게)
     was_ap = apmode
@@ -160,7 +168,7 @@ def boot():
   ole.show()
   time.sleep(5)
   for i in range(1,10):
-    tmp = os.popen('/home/pi/openpibo-os/system/system.sh').read().strip('\n').split(',')
+    tmp = [unquote(x) for x in os.popen('/home/pi/openpibo-os/system/system.sh').read().strip('\n').split(',')]
     if (tmp[6] != '' and tmp[6][0:3] != '169') or (tmp[7] != '' and tmp[7][0:3] != '169'):
       #os.system("/home/pi/openpibo-os/system/hotspot.sh stop")
       break

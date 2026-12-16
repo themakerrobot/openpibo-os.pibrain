@@ -356,9 +356,13 @@
     c.push(cat('CAT_IF', '#9C81BA', 'fa fa-code-branch', [
       blk('controls_if'), blk('controls_if', { extraState: { hasElse: true } }), pick('logic_compare'), pick('logic_operation'), pick('logic_negate')]));
     if (!PIBRAIN) c.push(cat('CAT_MOTION', COL.motion, 'fa-solid fa-person-walking', [blk('ez_motion'), blk('ez_mymotion')]));
+    // 불빛은 색 고르기 칸을 넣어 둔다 — 전체 툴박스 것은 변수(색상) 칸이라 쉬움에서 고칠 수 없어 실행하면 오류였다(261216).
+    // 파이보는 따로 끄는 블록이 없어 검은색(= 끔) 블록을 하나 더
+    var col = function (hex) { return { shadow: { type: 'colour_picker', fields: { COLOUR: hex } } }; };
     c.push(cat('CAT_LIGHT', COL.light, 'fa-solid fa-lightbulb', PIBRAIN
-      ? [pick('device_pibrain_led_colour_on'), pick('device_pibrain_led_off')]
-      : [pick('device_eye_colour_on'), pick('device_eye_off')]));
+      ? [blk('device_pibrain_led_colour_on', { inputs: { color: col('#ff0000') } }), pick('device_pibrain_led_off')]
+      : [blk('device_eye_colour_on', { inputs: { left: col('#ff0000'), right: col('#ff0000') } }),
+         blk('device_eye_colour_on', { inputs: { left: col('#000000'), right: col('#000000') } })]));
     c.push(cat('CAT_SOUND', COL.sound, 'fa-solid fa-comment', [pick('speech_tts_play'), blk('ez_sound'), blk('ez_note'), blk('ez_music'), blk('ez_music_stop')]));
     c.push(cat('CAT_SCREEN', COL.screen, 'fa-solid fa-display', [
       blk('ez_picture'), blk('ez_text', { inputs: { TEXT: txt(M().HELLO) } }), blk('ez_clear')]));

@@ -353,7 +353,7 @@ function setVision(type, btn) {
   if (type === 'face_id') faceLoad();
   fetch(`/vision_type?t=${type}&ml=${ml}`);
   clearInterval(resultInterval);
-  const noResult = ['camera','grayscale','canny','edgePreservingFilter','cartoon','sketch_rgb','detail','pose'];
+  const noResult = ['camera','grayscale','canny','edgePreservingFilter','cartoon','sketch_rgb','detail'];   // pose 는 결과가 있다(261216 — 빠져 있어 포즈 인식 결과가 안 보였다)
   if (!noResult.includes(type)) {
     resultInterval = setInterval(() => {
       fetch('/vision_result').then(r => r.json()).then(d => {
@@ -528,14 +528,18 @@ async function speakTTS() {
   const ttsBtn = document.getElementById('tts-btn');
   ttsBtn.disabled = true;
   setSt('tts-status', 'tts_speaking', 'busy');
+  ttsStopped = false;
   const no = devSay(text);
   const res = await fetch(`/tts?text=${encodeURIComponent(text)}&voice=${selectedVoice}`).then(r => r.json()).catch(() => ({ ok: false }));
   devSayEnd(no);
-  if (res.ok) setSt('tts-status', 'tts_done', 'ok'); else setSt('tts-status', res.error || 'net_fail', 'err');
+  if (ttsStopped) { /* [정지]가 이미 '멈췄어요' 를 띄웠다 — '다 말했어요' 로 덮지 않는다(261216) */ }
+  else if (res.ok) setSt('tts-status', 'tts_done', 'ok'); else setSt('tts-status', res.error || 'net_fail', 'err');
   ttsBtn.disabled = false;
 }
 
+let ttsStopped = false;
 function stopTTS() {
+  ttsStopped = true;
   fetch('/tts_stop');
   devSayEnd();
   setSt('tts-status', 'tts_stopped', 'ok');
