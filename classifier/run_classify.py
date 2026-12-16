@@ -58,7 +58,7 @@ NAME_BAD = re.compile(r'[/\\:*?"<>|\x00-\x1f]')
 # 보이는 화면이 하나도 없으면(탭을 가렸거나 아무도 안 붙음) 읽지도 보내지도 않는다(watchers)
 FRAME_SLOW = 0.5
 FRAME_FAST = 0.15
-JPEG_QUALITY = 80
+JPEG_QUALITY = 80   # openpibo.vision_classify.STREAM_JPEG_QUALITY 와 같아야 한다 — 로봇도 같은 압축을 거쳐 판단한다(261216)
 
 camera = None
 cam_no = 0                    # 0 = 보드 카메라, 1~ = USB 카메라(261120, 카메라 고르기). 꺼져 있을 때 고르면 다음에 켤 때 쓴다
@@ -188,7 +188,9 @@ async def vision_loop():
         continue
       jpg = await asyncio.to_thread(to_jpeg, img)
       if jpg:
-        await sio.emit('camera_image', jpg)
+        for sid, vis in list(watchers.items()):   # 보이는 화면에만(261216 — 다른 화면이 보이면 가려진 탭에도 갔다)
+          if vis:
+            await sio.emit('camera_image', jpg, to=sid)
       await asyncio.sleep(frame_interval)
     except asyncio.CancelledError:
       raise

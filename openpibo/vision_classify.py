@@ -30,6 +30,8 @@ EXTRACTOR_DIR = os.path.join(
 # 분류기 화면이 학습할 때 본 그림의 짧은 변. 로봇 카메라 그림을 짧은 변 240 으로 줄여(파이보 640x480 → 320x240,
 # PiBrain 480x640 → 240x320) 보낸다(classifier/run_classify.py). 추론할 때도 같은 크기로 줄여야 같은 숫자가 나온다.
 STREAM_SHORT_SIDE = 240
+#: 분류기 화면이 받는 카메라 그림의 JPEG 화질(classifier/run_classify.py 의 JPEG_QUALITY 와 같아야 한다)
+STREAM_JPEG_QUALITY = 80
 
 LANDMARK_SOURCES = ('hand', 'face', 'pose')
 
@@ -305,7 +307,7 @@ def _put_label(img, text, xy, size):
 
 
 def _as_stream_rgb(img):
-  """카메라 그림을 분류기 화면이 학습할 때 본 크기로 줄이고 RGB 로 바꾼다.
+  """카메라 그림을 분류기 화면이 학습할 때 본 모양(크기·JPEG 화질 80)으로 맞추고 RGB 로 바꾼다.
 
   파이보 640x480 → 320x240, PiBrain 480x640 → 240x320 (run_classify.py 와 같은 cv2.resize).
   비율은 그대로 두고 짧은 변만 맞춘다. 더 작은 그림은 키우지 않는다.
@@ -318,4 +320,9 @@ def _as_stream_rgb(img):
   s = STREAM_SHORT_SIDE / min(h, w)
   if s < 1:
     img = cv2.resize(img, (int(round(w * s)), int(round(h * s))))
+  # 화면은 JPEG(화질 80)로 받은 그림으로 배우고 [시험] 한다 — 로봇도 같은 압축을 한 번 거쳐야 경계 그림의 답이 같다(261216, 사용자 결정).
+  # 같은 그림을 그대로 넣으면 12/12 같았고, 압축 안 한 그림과 견주면 확신이 낮은 그림 1~2장이 갈렸다
+  ok, buf = cv2.imencode('.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, STREAM_JPEG_QUALITY])
+  if ok:
+    img = cv2.imdecode(buf, cv2.IMREAD_COLOR)
   return np.ascontiguousarray(img[:, :, ::-1])

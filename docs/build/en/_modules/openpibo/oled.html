@@ -840,6 +840,17 @@
 
 
 
+<div class="viewcode-block" id="OledByPiBrain.invert">
+<a class="viewcode-back" href="../../libraries/oled.html#openpibo.oled.OledByPiBrain.invert">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">invert</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    화면을 반전합니다.</span>
+<span class="sd">    """</span>
+
+    <span class="c1"># 블록 [화면 반전하기] 가 PiBrain 툴박스에도 있다(261216 — 전엔 Oled 에만 있어 AttributeError)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">image</span> <span class="o">=</span> <span class="n">ImageOps</span><span class="o">.</span><span class="n">invert</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"RGB"</span><span class="p">))</span></div>
+
+
 <div class="viewcode-block" id="OledByPiBrain.imshow">
 <a class="viewcode-back" href="../../libraries/oled.html#openpibo.oled.OledByPiBrain.imshow">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">imshow</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">img</span><span class="p">):</span>

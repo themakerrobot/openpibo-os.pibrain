@@ -1,4 +1,4 @@
-// [파이보] themakerrobot/teach-lab 74f421a lib/landmarker.js 에서 가져옴 (MIT). 바꾼 곳: 경로(/static/…), loadLandmarker(source, {image:true}) — 사진 한 장씩(check.html, 261216)
+// [파이보] themakerrobot/teach-lab 74f421a lib/landmarker.js 에서 가져옴 (MIT). 바꾼 곳: 경로(/static/…), loadLandmarker(source, {image:true}) — 사진 한 장씩(check.html · app.js, 261216 — 로봇과 같은 IMAGE 모드), CPU 로만(로봇과 같은 점, 261216)
 // ═══════════════════════════════════════════════════════════
 // 랜드마커 — MediaPipe Tasks Vision 로드 / 전환 / 추론
 // ═══════════════════════════════════════════════════════════
@@ -53,13 +53,9 @@ export async function loadLandmarker(source, opts) {
   if (!cfg) throw new Error('unknown source: ' + source);
   const vision = await visionFileset();
 
-  let inst = null;
-  try {
-    inst = await cfg.make(vision, { modelAssetPath: cfg.model, delegate: 'GPU' }, mode);
-  } catch (e) {
-    console.warn('[landmarker] GPU delegate failed, falling back to CPU', e);
-    inst = await cfg.make(vision, { modelAssetPath: cfg.model, delegate: 'CPU' }, mode);
-  }
+  // CPU 로만 돈다(261216) — 로봇(파이썬 MediaPipe, CPU)과 같은 점을 내려고. GPU 로 돌리면 점 위치가 최대 0.7% 달라
+  // 확률 0.5 근처 그림의 답이 로봇과 갈렸다(기능 전수 조사). CPU 는 1e-5 안으로 같다. 카메라 그림이 초당 2~7장이라 CPU 로도 넉넉하다
+  const inst = await cfg.make(vision, { modelAssetPath: cfg.model, delegate: 'CPU' }, mode);
 
   // runningMode VIDEO 는 타임스탬프가 단조 증가해야 한다.
   let lastTs = -1;
