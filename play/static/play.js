@@ -127,10 +127,8 @@
       if (!p.stats) return;
       var first = !S.pet;
       var li = p.last_input || {};
-      if (li.t && li.t !== S.lastInputT) {
-        if (S.lastInputT) showInput(li);
-        S.lastInputT = li.t;
-      }
+      if (S.lastInputT === undefined) S.lastInputT = li.t || 0;   // 처음 받은 것(들어오기 전 입력)은 건너뛴다 — 0 이면 첫 입력도 안 보였다(261216)
+      else if (li.t && li.t !== S.lastInputT) { showInput(li); S.lastInputT = li.t; }
       var say = p.say || {};
       if (say.t && say.t !== S.lastSayT) {      // 혼잣말(261130) — 처음 받은 것(들어오기 전 것)은 건너뛴다
         if (S.lastSayT !== undefined && C.guides[say.key]) { bubble(txt(C.guides[say.key])); wiggle(); }
@@ -342,6 +340,16 @@
     }).catch(function () { toast(tr('kids_err_conn'), 'error'); });
   });
 
+  /* 대화상자 [취소]·[닫기] — 카드 코딩과 같다. 261123 에 둘로 나눌 때 빠져 꾸미기 [취소]·관찰 일기 [닫기]가 아무 일도 안 했다(261216).
+     Esc 로도 닫는다 */
+  each('.kids-modal [data-close]', function (b) {
+    b.addEventListener('click', function () { b.closest('.kids-modal').hidden = true; });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    each('.kids-modal', function (m) { if (!m.hidden && m.querySelector('[data-close]')) m.hidden = true; });
+  });
+
   /* 관찰 일기 — 지난 20분 수치 그래프. '변수가 시간에 따라 바뀐다' 를 눈으로 */
   var LINE = { hunger: '#ff8a3d', mood: '#e8467c', sleepy: '#5b6cff' };
   $('graph_bt').addEventListener('click', function () {
@@ -543,7 +551,7 @@
       var add = btn('kids-art__frame kids-art__frame--add', icon('fa-plus') + '<span></span>');
       add.lastChild.textContent = tr('play_art_frame_add');
       add.addEventListener('click', function () {   // 지금 장을 베껴 다음 장으로 — 조금만 바꿔 움직이게
-        AR.frames.splice(AR.cur + 1, 0, arCells().slice()); AR.steps.splice(AR.cur + 1, 0, []);
+        AR.frames.splice(AR.cur + 1, 0, arCells().slice()); AR.steps.splice(AR.cur + 1, 0, AR.steps[AR.cur].slice());   // 칠한 순서도 같이(261216 — 빈 순서면 다시 보기가 흰 화면으로 끝났다)
         AR.cur++; AR.dirty = true; AR.undo = [];
         arStop(); arDraw(); arFrames(); arSend(true);
       });
@@ -597,7 +605,7 @@
     var cv = $('ar_canvas');
     cv.addEventListener('pointerdown', function (e) {
       e.preventDefault();
-      AR.undo.push({ cur: AR.cur, cells: arCells().slice(), n: AR.steps[AR.cur].length });
+      AR.undo.push({ cur: AR.cur, cells: arCells().slice(), steps: AR.steps[AR.cur].slice() });
       if (AR.undo.length > 40) AR.undo.shift();
       AR.down = AR.tool !== 'fill';
       try { cv.setPointerCapture(e.pointerId); } catch (x) { /* 무시 */ }
@@ -612,13 +620,13 @@
   $('ar_undo').addEventListener('click', function () {
     var u = AR.undo.pop();
     if (!u || !AR.frames[u.cur]) return;
-    AR.cur = u.cur; AR.frames[u.cur] = u.cells; AR.steps[u.cur].length = u.n;
+    AR.cur = u.cur; AR.frames[u.cur] = u.cells; AR.steps[u.cur] = u.steps;   // 복사본으로 — 길이만 늘리면 [모두 지우기] 뒤 빈 칸(null)이 생겨 저장이 400 이었다(261216)
     arStop(); arDraw(); arFrames(); arSend(true);
   });
   $('ar_clear').addEventListener('click', function () {
     PiboUI.confirm(tr('play_art_clear_q'), { danger: true }).then(function (ok) {
     if (!ok) return;
-    AR.undo.push({ cur: AR.cur, cells: arCells().slice(), n: AR.steps[AR.cur].length });
+    AR.undo.push({ cur: AR.cur, cells: arCells().slice(), steps: AR.steps[AR.cur].slice() });
     AR.frames[AR.cur] = arBlank(); AR.steps[AR.cur] = []; AR.dirty = true;
     arStop(); arDraw(); arFrames(); arSend(true);
     });
@@ -751,7 +759,7 @@
   var alive = { connected: true }, missed = 0;
   function beat() {
     if (document.hidden) return;
-    fetch('/api/content', { method: 'HEAD', cache: 'no-store' }).then(function () {
+    fetch('/api/alive', { cache: 'no-store' }).then(function () {
       missed = 0;
       if (!alive.connected) { alive.connected = true; if (window.PiboUI) { PiboUI.hideBanner('conn'); PiboUI.toast(PiboUI.text('conn_back'), 'ok'); } }
     }).catch(function () {

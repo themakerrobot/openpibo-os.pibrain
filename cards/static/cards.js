@@ -611,7 +611,7 @@
   var alive = { connected: true }, missed = 0;
   function beat() {
     if (document.hidden) return;
-    fetch('/api/content', { method: 'HEAD', cache: 'no-store' }).then(function () {
+    fetch('/api/alive', { cache: 'no-store' }).then(function () {
       missed = 0;
       if (!alive.connected) { alive.connected = true; if (window.PiboUI) { PiboUI.hideBanner('conn'); PiboUI.toast(PiboUI.text('conn_back'), 'ok'); } }
     }).catch(function () {
