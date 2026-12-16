@@ -216,6 +216,8 @@ def read_directory(d):
 async def get_directory(folderName: str):
   #file_types = filetype.split(",")
   files = []
+  if user_path(folderName) is None:   # /home/pi·USB 밖은 보여 주지 않는다(261216 — /etc 도 목록이 나왔다)
+    return files
   try:
     for p in os.scandir(folderName):
       if not p.is_dir() and not p.is_symlink() and not p.name.startswith('.'):
@@ -1035,7 +1037,7 @@ async def handle_delete(sid, d):
   if is_protect(d):
     await app.sio.emit('update', {'dialog': 'err_delete_protected'}, to=sid)
     return
-  if d == codePath:
+  if d == codePath or codePath.startswith(d.rstrip('/') + '/'):   # 열린 파일이 든 폴더를 지워도(261216)
     codePath = ""
     codeText = ""
   def _rm():
@@ -1076,6 +1078,9 @@ async def handle_rename(sid, d):
     return
   directory_data = read_directory(PATH)
   await app.sio.emit('update_file_manager', {'data': directory_data})
+  if codePath.startswith(oldpath.rstrip('/') + '/'):
+    codePath = newpath.rstrip('/') + codePath[len(oldpath.rstrip('/')):]   # 열린 파일이 든 폴더 이름을 바꿔도 따라간다(261216)
+    await app.sio.emit('update', {'code': codeText, 'filepath': codePath}, to=sid)
   if oldpath == codePath:
     try:
       with open(newpath, 'r') as f:
@@ -1132,7 +1137,9 @@ def copy_move(src, dst_dir, move):
   """돌려주는 값: (오류 키 또는 None, 새 이름)"""
   if dst_dir not in COPY_DESTS:
     return 'err_copy_dest', None
-  src = src.rstrip('/')
+  src = src.rstrip('/') if isinstance(src, str) else src
+  if user_path(src) is None:          # /home/pi·USB 안의 것만(261216 — /etc/passwd 도 복사·옮기기가 됐다)
+    return 'err_copy_protected', None
   if not os.path.lexists(src):
     return 'err_copy_parse', None
   if is_protect(src) or is_protect(dst_dir):

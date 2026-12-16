@@ -777,9 +777,13 @@
            '&app=' + encodeURIComponent(app || LS.app || '') + (force ? '&force=1' : '');
   }
   function leaseCall(op, app, force) {
-    return fetch(leaseUrl(op, app, force), { cache: 'no-store' })
+    // IDE 가 답하지 않으면 3초 뒤 null(막지 않는다) — 전엔 끝없이 기다려 [다시 켜기]가 아무 일도 안 했다(261216)
+    var ac = window.AbortController ? new AbortController() : null;
+    var timer = ac ? setTimeout(function () { ac.abort(); }, 3000) : null;
+    return fetch(leaseUrl(op, app, force), ac ? { cache: 'no-store', signal: ac.signal } : { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(null, function () { return null; });
+      .then(null, function () { return null; })
+      .then(function (v) { clearTimeout(timer); return v; });
   }
   function appName(a) { var n = APP_NAME[a]; return n ? (n[curLang()] || n.en) : (a || ''); }
   function whoText(w) {
