@@ -128,7 +128,7 @@ TheMaker listens and **chooses a tool by itself**. The tool it ran appears in sm
 - Say "Let's just talk" to stop using tools, and "You can move now" to use them again.
 - Turn on [Speak out loud] and piBrain speaks the answer (it starts with the default voice from [Settings] on the home screen and you can change it here; the volume is the default volume in [Settings]).
 
-**TheMaker Feelings** only lets the AI pick the feeling; the reply comes from prepared lines (it doesn't remember earlier messages). The feeling and light it chose appear in small text under the answer (for example `Feeling proud`). If someone was hit, hurt or bullied, it says to **tell a teacher or parent** instead and turns the light white. It is not in the `Choose chat model` block — only on this screen.
+**TheMaker Feelings** only lets the AI pick the feeling; the reply comes from prepared lines (it doesn't remember earlier messages). The feeling and light it chose appear in small text under the answer (for example `Feeling proud`). If someone was hit, hurt or bullied, it says to **tell a teacher or parent** instead and turns the light white. You can also pick it in the `Choose chat model` block; then `Say … to AI` returns only **one emotion name**, without the prepared lines or light (기쁨 happy, 뿌듯함 proud, 슬픔 sad, 화남 angry, 걱정 worried, 심심함 bored, 피곤함 tired, 보통 neutral, 도움필요 needs help — the names stay in Korean). It does not tell the child to talk to an adult, so add a reaction for 도움필요 that tells an adult.
 
 Programs can use it too, with the `Choose chat model`, `Start LLM server` and `Say … to AI` blocks in [Speech].
 Blocks chat in text only and do not run tools.
