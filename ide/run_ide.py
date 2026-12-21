@@ -1,5 +1,6 @@
 from urllib.parse import unquote   # system.sh 가 SSID 등의 , % 를 %2C %25 로 보낸다(261216)
 import os
+import errno
 import glob
 import codecs
 import asyncio
@@ -147,6 +148,12 @@ LOG_FLUSH_SEC = 0.05
 # 학생 프로그램 본체가 끝난 뒤 남은 출력을 이만큼 더 기다린다. 그동안 새 출력이 없으면 끝난 것으로 본다 —
 # 배경 소리(Audio.play) 같은 하위 프로세스가 출력 통로를 물려받아 쥐고 있어도 [exit] 가 바로 뜨게(261027)
 EXIT_DRAIN_SEC = 0.3
+# 화면으로 보내는 출력의 양(261221). 기다리기 없는 while True: print(…) 이면 56Mbps 가 나가 공유기를 채웠고, 느린 WiFi 에서는
+# 안 보낸 출력이 서버에 쌓여 [정지] 뒤에도 50초 넘게 옛 출력이 이어졌다. 처음 LOG_BURST 글자는 그대로 보내고(보통 프로그램은 여기서 끝난다),
+# 그 뒤로는 초당 LOG_RATE 글자까지만 — 넘치면 중간을 '[skip N lines]' 로 줄이고 가장 최근 LOG_TAIL 글자를 보낸다
+LOG_BURST = 200 * 1024   # 화면이 들고 있는 양(index.js RESULT_MAX)과 같다
+LOG_RATE = 32 * 1024
+LOG_TAIL = 8 * 1024
 
 async def run_blocking(fn, *args):
   # 동기 호출(subprocess)을 이벤트 루프 밖에서 돌린다.
@@ -670,6 +677,46 @@ async def upload_file(files: List[UploadFile] = File(...)):
   return JSONResponse(content={"message": "msg_upload_done"}, status_code=200)
 
 
+# 화면마다 '받았다'(ack)는 답이 온 뒤에 다음 그림을 보내고, 그사이 온 그림은 가장 최근 한 장만 둔다(261221).
+# 전엔 오는 대로 보내서 WiFi 가 느리면 옛 그림이 쌓여 [정지] 뒤에도 십몇 초 동안 이어졌다. WiFi 가 빠르면 속도는 그대로다
+LIVE_ACK_SEC = 5
+live_next = {}        # sid → 다음에 보낼 그림(가장 최근 한 장)
+live_tasks = {}       # sid → 보내는 중인 작업
+live_acked = set()    # 답한 적이 있는 화면
+live_noack = set()    # 답할 줄 모르는 화면(옛 페이지·외부 도구) — 예전처럼 오는 대로 보낸다
+
+def live_show(msg):
+  sids = [s for s, _ in app.sio.manager.get_participants('/', None)]
+  for known in (live_next, live_acked, live_noack):   # 끊긴 화면 정리
+    for s in [s for s in known if s not in sids]:
+      known.pop(s, None) if known is live_next else known.discard(s)
+  for sid in sids:
+    live_next[sid] = msg
+    if sid not in live_tasks:
+      live_tasks[sid] = asyncio.create_task(live_send(sid))
+
+async def live_send(sid):
+  try:
+    while sid in live_next:
+      msg = live_next.pop(sid)
+      if sid in live_noack:
+        await app.sio.emit('update', msg, to=sid)
+        continue
+      got = asyncio.Event()
+      def on_ack(*_, got=got):
+        live_acked.add(sid)
+        got.set()
+      await app.sio.emit('update', msg, to=sid, callback=on_ack)
+      try:
+        await asyncio.wait_for(got.wait(), LIVE_ACK_SEC)
+      except asyncio.TimeoutError:
+        if sid not in live_acked:
+          live_noack.add(sid)
+  except Exception as err:
+    print(f'[show] {err}')
+  finally:
+    live_tasks.pop(sid, None)
+
 @app.post('/show')
 async def show_file(data: UploadFile = File(...)):
   try:
@@ -678,7 +725,7 @@ async def show_file(data: UploadFile = File(...)):
     tmp_path = '/home/pi/.tmp.jpg'
     # 바이트 그대로 보낸다(261221, 네트워크 점검 — base64 는 +33%). 화면은 'image_bin' 을 Blob 으로 그린다(index.js)
     content = await data.read()
-    await socket_manager.emit('update', {'image_bin': content, 'filepath': tmp_path})
+    live_show({'image_bin': content, 'filepath': tmp_path})
   except Exception as err:
     print(err)
     await socket_manager.emit('update', {'dialog': 'err_view', 'detail': str(err)})
@@ -1324,6 +1371,35 @@ async def handle_add_directory(sid, p):
   except Exception as err:
     await app.sio.emit('update', {'dialog': 'err_mkdir', 'detail': str(err)}, to=sid)
 
+save_lock = asyncio.Lock()   # 저장은 한 번에 하나씩, 온 순서대로
+
+def write_user_file(path, text):
+  """학생 파일을 안전하게 쓴다(261221) — 같은 폴더의 임시 파일에 다 쓴 뒤 바꿔 끼운다. 전엔 open(path, 'w') 가 먼저 파일을 비워서
+  저장 공간이 꽉 찼거나 쓰는 중 전원이 꺼지면 원래 내용까지 잃었다. 링크면 가리키는 파일을 바꾼다"""
+  dst = os.path.realpath(path)
+  fd, tmp = tempfile.mkstemp(prefix='.save-', suffix='.tmp', dir=os.path.dirname(dst))
+  try:
+    with os.fdopen(fd, 'w', encoding='utf-8') as f:
+      f.write(text)
+      f.flush()
+      os.fsync(f.fileno())
+    try:
+      os.chmod(tmp, os.stat(dst).st_mode & 0o777 if os.path.exists(dst) else 0o644)   # mkstemp 는 600 으로 만든다
+    except OSError:
+      pass   # USB(exFAT)는 권한을 못 바꾼다
+    _chown_pi(tmp)
+    os.replace(tmp, dst)
+  except BaseException:
+    try:
+      os.remove(tmp)
+    except OSError:
+      pass
+    raise
+
+def save_err(err, key):
+  # 저장 공간이 꽉 찬 것은 쉬운 말로 따로 알린다
+  return 'err_save_space' if getattr(err, 'errno', None) == errno.ENOSPC else key
+
 @app.sio.on('save')
 async def handle_save(sid, d):
   global codeText, codePath
@@ -1337,12 +1413,12 @@ async def handle_save(sid, d):
     if usb_missing(d['codepath']):
       await app.sio.emit('update', {'dialog': 'err_copy_no_usb'}, to=sid)
       return
-    codeText = d['codetext']
-    codePath = d['codepath']
-    created = not os.path.exists(codePath)
-    os.makedirs(os.path.dirname(codePath), exist_ok=True)
-    with open(codePath, 'w') as f:
-      f.write(codeText)
+    text, path = d['codetext'], d['codepath']
+    async with save_lock:
+      created = not os.path.exists(path)
+      os.makedirs(os.path.dirname(path), exist_ok=True)
+      await run_blocking(write_user_file, path, text)
+      codeText, codePath = text, path   # 다 쓴 뒤에 — 실패하면 열린 파일은 그대로다
     shutil.chown(os.path.dirname(codePath), user='pi', group='pi')
     # 다 썼다는 확인. 클라이언트는 이걸 받아야 미저장 표시를 지운다
     await app.sio.emit('update', {'saved': codePath}, to=sid)
@@ -1350,7 +1426,7 @@ async def handle_save(sid, d):
     if created and os.path.dirname(codePath) == PATH.rstrip('/'):
       await app.sio.emit('update_file_manager', {'data': read_directory(PATH), 'path': PATH}, to=sid)
   except Exception as err:
-    await app.sio.emit('update', {'dialog': 'err_save', 'detail': str(err)}, to=sid)
+    await app.sio.emit('update', {'dialog': save_err(err, 'err_save'), 'detail': str(err)}, to=sid)
 
 async def execute(EXEC, codepath):
   # 실행 로그 프로토콜
@@ -1386,14 +1462,32 @@ async def execute(EXEC, codepath):
     loop = asyncio.get_running_loop()
     pending = []
     last_flush = loop.time() - LOG_FLUSH_SEC   # 첫 줄은 기다리지 않고 바로 보낸다
+    budget, budget_at = float(LOG_BURST), loop.time()   # 지금 더 보낼 수 있는 글자 수
+    skipping, skipped = False, 0                        # 줄이는 중인지 · 버린 줄 수
 
-    async def flush():
-      nonlocal pending, last_flush
-      if pending:
-        chunk = ''.join(pending)
-        pending = []
-        await app.sio.emit('update', {'record_add': chunk})
-      last_flush = loop.time()
+    async def flush(final=False):
+      nonlocal pending, last_flush, budget, budget_at, skipping, skipped
+      now = loop.time()
+      budget = min(LOG_BURST, budget + (now - budget_at) * LOG_RATE)
+      budget_at = last_flush = now
+      if not pending:
+        return
+      chunk = ''.join(pending)
+      if skipping or len(chunk) > budget:
+        if len(chunk) > LOG_TAIL:         # 뒤쪽만 남긴다. 줄 중간에서 시작하지 않게 다음 줄부터(줄바꿈이 없으면 그대로)
+          keep = len(chunk) - LOG_TAIL
+          cut = chunk.find('\n', keep - 1, -1) + 1 or keep
+          skipping, skipped = True, skipped + chunk.count('\n', 0, cut)
+          chunk = chunk[cut:]
+        if not final and len(chunk) > budget:
+          pending = [chunk]               # 보낼 수 있을 때까지 들고 있는다
+          return
+        if skipping:
+          chunk = f'\n[skip {skipped:,} lines]\n' + chunk
+          skipping, skipped = False, 0
+      pending = []
+      budget = max(0.0, budget - len(chunk))
+      await app.sio.emit('update', {'record_add': chunk})
 
     # 줄 단위(readline)가 아니라 조각 단위로 읽는다. readline 은 64KB(StreamReader 기본 한도)보다 긴 줄에서
     # 예외를 내 실행이 중간에 끊겼다(print('x' * 100000) 같은 것). 한글이 조각 경계에서 잘리지 않게
@@ -1410,7 +1504,7 @@ async def execute(EXEC, codepath):
           wait = EXIT_DRAIN_SEC
         else:
           wait = 0.5    # 본체가 끝났는지 이 간격으로 본다
-        data = await asyncio.wait_for(ps.stdout.read(4096), timeout=wait)
+        data = await asyncio.wait_for(ps.stdout.read(65536), timeout=wait)
       except asyncio.TimeoutError:
         await flush()
         if wait == EXIT_DRAIN_SEC:
@@ -1425,11 +1519,13 @@ async def execute(EXEC, codepath):
       pending.append(text)
       if loop.time() - last_flush >= LOG_FLUSH_SEC:
         await flush()
+      if skipping:
+        await asyncio.sleep(0.05)   # 넘치는 동안은 천천히 읽는다 — 읽는 만큼 프로그램이 더 찍어 CPU 한 코어를 다 썼다
     text = decoder.decode(b'', final=True)
     if text:
       record_append(text)
       pending.append(text)
-    await flush()
+    await flush(final=True)
 
     await ps.wait()
     exit_code = ps.returncode   # 끝 코드 — 개발자 스타일 출력 칸이 'exit 1' 처럼 보인다(261214). [정지] 로 끈 것은 음수(시그널). update 의 'code' 는 파일 내용이라 다른 이름
@@ -1495,12 +1591,12 @@ async def handle_execute(sid, d):
     if ps and ps.returncode is None:
       await ps.wait()
     os.makedirs(os.path.dirname(codePath), exist_ok=True)
-    with open(codePath, 'w') as f:
-      f.write(codeText)
+    async with save_lock:
+      await run_blocking(write_user_file, codePath, codeText)
     shutil.chown(os.path.dirname(codePath), user='pi', group='pi')
     await execute(codeExec[d["codetype"]], codePath)
   except Exception as err:
-    await app.sio.emit('update', {'dialog': 'err_run', 'detail': str(err), 'exit': True})
+    await app.sio.emit('update', {'dialog': save_err(err, 'err_run'), 'detail': str(err), 'exit': True})
 
 # executeb 핸들러 수정
 @app.sio.on('executeb')
@@ -1520,7 +1616,7 @@ async def handle_executeb(sid, d):
     shutil.chown(os.path.dirname(d['codepath']), user='pi', group='pi')
     await execute(codeExec[d["codetype"]], d['codepath'])
   except Exception as err:
-    await app.sio.emit('update', {'dialog': 'err_run', 'detail': str(err), 'exit': True})
+    await app.sio.emit('update', {'dialog': save_err(err, 'err_run'), 'detail': str(err), 'exit': True})
 
 # stop 핸들러 수정
 @app.sio.on('stop')

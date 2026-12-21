@@ -106,6 +106,8 @@ Functions:
     #self.profile_path=current_path+"/data/models/motion_db.json"
     with open(self.profile_path, 'r') as f:
       self.profile = json.load(f)
+    self.stopped = False
+    self._stop_count = 0   # stop() 을 부른 횟수 — 멈춘 동작이 다음 동작 때 되살아나지 않게(set_motion_raw)
 
   def set_motor(self, n, pos):
     """
@@ -361,6 +363,8 @@ Functions:
 
     seq,cnt,cycle_cnt = 0,0,0
     self.stopped = False
+    # 다음 동작이 바로 시작되면 stopped 가 다시 내려가서, 멈춘 동작(자는 중)이 깨어나 이어서 돌며 두 동작의 명령이 섞였다(261221)
+    stop_count = self._stop_count
 
     # 도구에서 빈 표는 {}, 한 줄(0초)만 있으면 pos 가 [] 로 저장된다
     if exe.get("init_def") == 1 and "init" in exe:
@@ -371,7 +375,7 @@ Functions:
 
     time.sleep(1)
     while True:
-      if self.stopped:
+      if self.stopped or self._stop_count != stop_count:
         break
 
       d, intv = exe["pos"][cnt]["d"], exe["pos"][cnt]["seq"]-seq
@@ -450,4 +454,5 @@ Functions:
       # 동작을 수행 중일 때,
       motion.stop()
     """
+    self._stop_count += 1
     self.stopped = True

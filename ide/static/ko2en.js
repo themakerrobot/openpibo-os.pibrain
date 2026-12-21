@@ -185,6 +185,7 @@ const translations = {
   err_init:   { ko: (d) => `공장 초기화를 하지 못했어요.\n${d}`, en: (d) => `Could not factory reset.\n${d}` },
   err_create: { ko: (d) => `파일을 만들지 못했어요.\n${d}`,    en: (d) => `Could not create the file.\n${d}` },
   err_mkdir:  { ko: (d) => `폴더를 만들지 못했어요.\n${d}`,    en: (d) => `Could not create the folder.\n${d}` },
+  err_save_space: { ko: "저장 공간이 꽉 차서 저장하지 못했어요. 원래 파일은 그대로 있어요.\n안 쓰는 파일을 지우고 다시 저장해 주세요.", en: "Could not save. The storage is full. Your original file is unchanged.\nDelete files you don't need, then save again." },
   err_save:   { ko: (d) => `저장하지 못했어요.\n${d}`,         en: (d) => `Could not save.\n${d}` },
   err_run:    { ko: (d) => `실행하지 못했어요.\n${d}`,         en: (d) => `Could not run.\n${d}` },
   // 소스 위치와 라이선스 안내(261027 에 AGPL-3.0 → Apache-2.0)
