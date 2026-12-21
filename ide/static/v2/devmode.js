@@ -153,7 +153,7 @@
   if (!desc || !desc.get || !desc.set) return;
   var pre = document.createElement('pre');
   pre.className = 'v2-dterm'; pre.id = 'v2_dterm';
-  pre.setAttribute('tabindex', '0'); pre.setAttribute('aria-live', 'off');
+  pre.setAttribute('tabindex', '0'); pre.setAttribute('role', 'log'); pre.setAttribute('aria-live', 'off');   // role 없이 aria-label 을 달면 안 된다(Lighthouse aria-prohibited-attr, 261221 M9)
   pre.setAttribute('aria-label', ta.getAttribute('aria-label') || 'Output');
   ta.parentNode.insertBefore(pre, ta.nextSibling);
   document.documentElement.classList.add('v2-has-dterm');

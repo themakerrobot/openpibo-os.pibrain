@@ -176,7 +176,7 @@ async def main():
         '이 블록은 고르기만 하므로 **[대화 서버 시작하기] 앞에** 놓습니다. 안 고르면 일반 모델로 시작하고, 고른 모델은 그 프로그램 안에서만 씁니다. '
         '더메이커는 학습한 말투가 모델 안에 들어 있어 [AI에게 … 말하기]의 역할 칸을 **비워 두는 것**이 가장 자연스럽습니다. 램 때문에 모델은 한 번에 하나만 뜹니다.',
         'There are four models: **General** (Korean and English, no tools — currently Google Gemma3 1B), **TheMaker KO** (Korean only, short and polite), **TheMaker EN** (English only) and '
-        '**TheMaker emotion**, which recognizes the emotion of what is said — [Say … to AI] returns one emotion name instead of a reply (기쁨 happy, 뿌듯함 proud, 슬픔 sad, 화남 angry, 걱정 worried, 심심함 bored, 피곤함 tired, 보통 neutral, 도움필요 needs help; the names stay in Korean), so compare it with [if] to make a reaction. '
+        '**TheMaker Feelings**, which recognizes the emotion of what is said — [Say … to AI] returns one emotion name instead of a reply (기쁨 happy, 뿌듯함 proud, 슬픔 sad, 화남 angry, 걱정 worried, 심심함 bored, 피곤함 tired, 보통 neutral, 도움필요 needs help; the names stay in Korean), so compare it with [if] to make a reaction. '
         'Words like being hit, hurt or a stranger give **도움필요**, so add a reaction that tells an adult. '
         'TheMaker KO and EN learned tools (light, look, move), but the [Say … to AI] block is text only — if the model tries to answer with a tool, that part is dropped and you get only the text. '
         'This block only chooses, so put it **before [Start LLM server]**. Without it the general model starts, and the choice lasts only in that program. '
