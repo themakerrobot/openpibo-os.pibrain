@@ -600,7 +600,7 @@ woman1)는 제거됐습니다. 자연스러운 음성이 필요하면
 </div></blockquote>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="openpibo.speech.Dialog.LLM_MODELS">
-<span class="sig-name descname"><span class="pre">LLM_MODELS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('general',</span> <span class="pre">'themaker-ko',</span> <span class="pre">'themaker-en')</span></span><a class="headerlink" href="#openpibo.speech.Dialog.LLM_MODELS" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">LLM_MODELS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('general',</span> <span class="pre">'themaker-ko',</span> <span class="pre">'themaker-en',</span> <span class="pre">'themaker-emotion')</span></span><a class="headerlink" href="#openpibo.speech.Dialog.LLM_MODELS" title="Link to this definition">¶</a></dt>
 <dd><p>고를 수 있는 대화 모델. 파일은 <code class="docutils literal notranslate"><span class="pre">/home/pi/.model/llm/&lt;이름&gt;.gguf</span></code> (이미지 만들 때 넣는 실제 파일, 판은 <code class="docutils literal notranslate"><span class="pre">.model/VERSION</span></code>)</p>
 </dd></dl>
 
@@ -608,6 +608,12 @@ woman1)는 제거됐습니다. 자연스러운 음성이 필요하면
 <dt class="sig sig-object py" id="openpibo.speech.Dialog.LLM_DIR">
 <span class="sig-name descname"><span class="pre">LLM_DIR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'/home/pi/.model/llm'</span></span><a class="headerlink" href="#openpibo.speech.Dialog.LLM_DIR" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openpibo.speech.Dialog.EMOTIONS">
+<span class="sig-name descname"><span class="pre">EMOTIONS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('기쁨',</span> <span class="pre">'뿌듯함',</span> <span class="pre">'슬픔',</span> <span class="pre">'화남',</span> <span class="pre">'걱정',</span> <span class="pre">'심심함',</span> <span class="pre">'피곤함',</span> <span class="pre">'보통',</span> <span class="pre">'도움필요')</span></span><a class="headerlink" href="#openpibo.speech.Dialog.EMOTIONS" title="Link to this definition">¶</a></dt>
+<dd><p>감정 모델(<code class="docutils literal notranslate"><span class="pre">themaker-emotion</span></code>)이 고르는 감정 9가지 — <code class="docutils literal notranslate"><span class="pre">call_llm</span></code> 이 이 가운데 하나를 돌려준다</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="openpibo.speech.Dialog.set_llm_model">
@@ -622,12 +628,13 @@ woman1)는 제거됐습니다. 자연스러운 음성이 필요하면
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>model</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">general</span></code> (일반 — 지금은 젬마3 1B, 한국어·영어, 도구 없음) · <code class="docutils literal notranslate"><span class="pre">themaker-ko</span></code> (더메이커 한국어) · <code class="docutils literal notranslate"><span class="pre">themaker-en</span></code> (더메이커 영어).
-더메이커 둘은 도구(불빛·보기·움직이기)가 있는 모델이지만 <code class="docutils literal notranslate"><span class="pre">call_llm</span></code> 은 글자 대화만 합니다 — 도구 호출로 답하면 그 부분은 빼고 글만 돌려줍니다</p>
+<dd class="field-odd"><p><strong>model</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">general</span></code> (일반 — 지금은 젬마3 1B, 한국어·영어, 도구 없음) · <code class="docutils literal notranslate"><span class="pre">themaker-ko</span></code> (더메이커 한국어) · <code class="docutils literal notranslate"><span class="pre">themaker-en</span></code> (더메이커 영어) ·
+<code class="docutils literal notranslate"><span class="pre">themaker-emotion</span></code> (더메이커 감정 — 말의 감정을 알아봅니다. <code class="docutils literal notranslate"><span class="pre">call_llm</span></code> 이 대답 대신 감정 이름 하나를 돌려줍니다).
+더메이커 KO·EN 은 도구(불빛·보기·움직이기)가 있는 모델이지만 <code class="docutils literal notranslate"><span class="pre">call_llm</span></code> 은 글자 대화만 합니다 — 도구 호출로 답하면 그 부분은 빼고 글만 돌려줍니다</p>
 </dd>
 <dt class="field-even">예외 발생<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>ValueError</strong> – 모델 이름이 셋 중 하나가 아닐 때</p></li>
+<li><p><strong>ValueError</strong> – 모델 이름이 넷 중 하나가 아닐 때</p></li>
 <li><p><strong>FileNotFoundError</strong> – 그 모델 파일이 기기에 아직 없을 때</p></li>
 </ul>
 </dd>
@@ -672,9 +679,18 @@ woman1)는 제거됐습니다. 자연스러운 음성이 필요하면
 </ul>
 </dd>
 <dt class="field-even">반환<span class="colon">:</span></dt>
-<dd class="field-even"><p>생성된 텍스트 또는 API 응답 전체 JSON.</p>
+<dd class="field-even"><p>생성된 텍스트 또는 API 응답 전체 JSON.
+감정 모델(<code class="docutils literal notranslate"><span class="pre">themaker-emotion</span></code>)을 골랐으면 <code class="docutils literal notranslate"><span class="pre">prompt</span></code> 의 감정 이름 하나 —
+<code class="docutils literal notranslate"><span class="pre">기쁨</span></code> <code class="docutils literal notranslate"><span class="pre">뿌듯함</span></code> <code class="docutils literal notranslate"><span class="pre">슬픔</span></code> <code class="docutils literal notranslate"><span class="pre">화남</span></code> <code class="docutils literal notranslate"><span class="pre">걱정</span></code> <code class="docutils literal notranslate"><span class="pre">심심함</span></code> <code class="docutils literal notranslate"><span class="pre">피곤함</span></code> <code class="docutils literal notranslate"><span class="pre">보통</span></code> <code class="docutils literal notranslate"><span class="pre">도움필요</span></code> (<code class="docutils literal notranslate"><span class="pre">EMOTIONS</span></code>).
+이때 <code class="docutils literal notranslate"><span class="pre">system_prompt</span></code> · <code class="docutils literal notranslate"><span class="pre">temperature</span></code> · <code class="docutils literal notranslate"><span class="pre">max_tokens</span></code> 는 쓰지 않습니다(학습 때와 같은 시스템 글로 묻습니다)</p>
 </dd>
 </dl>
+<p>example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">dialog</span><span class="o">.</span><span class="n">set_llm_model</span><span class="p">(</span><span class="s1">'themaker-emotion'</span><span class="p">)</span>
+<span class="n">dialog</span><span class="o">.</span><span class="n">start_llm</span><span class="p">()</span>
+<span class="n">dialog</span><span class="o">.</span><span class="n">call_llm</span><span class="p">(</span><span class="s1">'오늘 그림 대회에서 상 받았어'</span><span class="p">)</span>   <span class="c1"># '뿌듯함'</span>
+</pre></div>
+</div>
 </dd></dl>
 
 <dl class="py method">
@@ -759,6 +775,7 @@ woman1)는 제거됐습니다. 자연스러운 음성이 필요하면
 <li><a class="reference internal" href="#openpibo.speech.Dialog"><code class="docutils literal notranslate"><span class="pre">Dialog</span></code></a><ul>
 <li><a class="reference internal" href="#openpibo.speech.Dialog.LLM_MODELS"><code class="docutils literal notranslate"><span class="pre">Dialog.LLM_MODELS</span></code></a></li>
 <li><a class="reference internal" href="#openpibo.speech.Dialog.LLM_DIR"><code class="docutils literal notranslate"><span class="pre">Dialog.LLM_DIR</span></code></a></li>
+<li><a class="reference internal" href="#openpibo.speech.Dialog.EMOTIONS"><code class="docutils literal notranslate"><span class="pre">Dialog.EMOTIONS</span></code></a></li>
 <li><a class="reference internal" href="#openpibo.speech.Dialog.set_llm_model"><code class="docutils literal notranslate"><span class="pre">Dialog.set_llm_model()</span></code></a></li>
 <li><a class="reference internal" href="#openpibo.speech.Dialog.start_llm"><code class="docutils literal notranslate"><span class="pre">Dialog.start_llm()</span></code></a></li>
 <li><a class="reference internal" href="#openpibo.speech.Dialog.call_llm"><code class="docutils literal notranslate"><span class="pre">Dialog.call_llm()</span></code></a></li>

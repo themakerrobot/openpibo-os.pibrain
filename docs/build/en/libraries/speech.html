@@ -587,7 +587,7 @@
 </div></blockquote>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="openpibo.speech.Dialog.LLM_MODELS">
-<span class="sig-name descname"><span class="pre">LLM_MODELS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('general',</span> <span class="pre">'themaker-ko',</span> <span class="pre">'themaker-en')</span></span><a class="headerlink" href="#openpibo.speech.Dialog.LLM_MODELS" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">LLM_MODELS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('general',</span> <span class="pre">'themaker-ko',</span> <span class="pre">'themaker-en',</span> <span class="pre">'themaker-emotion')</span></span><a class="headerlink" href="#openpibo.speech.Dialog.LLM_MODELS" title="Link to this definition">¶</a></dt>
 <dd><p>Chat models you can choose. The file is <code class="docutils literal notranslate"><span class="pre">/home/pi/.model/llm/&lt;name&gt;.gguf</span></code> (a real file put in with the system image; its version is in <code class="docutils literal notranslate"><span class="pre">.model/VERSION</span></code>)</p>
 </dd></dl>
 
@@ -595,6 +595,12 @@
 <dt class="sig sig-object py" id="openpibo.speech.Dialog.LLM_DIR">
 <span class="sig-name descname"><span class="pre">LLM_DIR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'/home/pi/.model/llm'</span></span><a class="headerlink" href="#openpibo.speech.Dialog.LLM_DIR" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="openpibo.speech.Dialog.EMOTIONS">
+<span class="sig-name descname"><span class="pre">EMOTIONS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('기쁨',</span> <span class="pre">'뿌듯함',</span> <span class="pre">'슬픔',</span> <span class="pre">'화남',</span> <span class="pre">'걱정',</span> <span class="pre">'심심함',</span> <span class="pre">'피곤함',</span> <span class="pre">'보통',</span> <span class="pre">'도움필요')</span></span><a class="headerlink" href="#openpibo.speech.Dialog.EMOTIONS" title="Link to this definition">¶</a></dt>
+<dd><p>The 9 emotions the emotion model (<code class="docutils literal notranslate"><span class="pre">themaker-emotion</span></code>) chooses from — <code class="docutils literal notranslate"><span class="pre">call_llm</span></code> returns one of them</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="openpibo.speech.Dialog.set_llm_model">
@@ -607,11 +613,11 @@
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>model</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">general</span></code> (General — currently Gemma3 1B, Korean and English, no tools) · <code class="docutils literal notranslate"><span class="pre">themaker-ko</span></code> (TheMaker Korean) · <code class="docutils literal notranslate"><span class="pre">themaker-en</span></code> (TheMaker English). Both TheMaker models have tools (light, look, move), but <code class="docutils literal notranslate"><span class="pre">call_llm</span></code> is text only — if the model answers with a tool call, that part is removed and only the text is returned</p>
+<dd class="field-odd"><p><strong>model</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">general</span></code> (General — currently Gemma3 1B, Korean and English, no tools) · <code class="docutils literal notranslate"><span class="pre">themaker-ko</span></code> (TheMaker Korean) · <code class="docutils literal notranslate"><span class="pre">themaker-en</span></code> (TheMaker English) · <code class="docutils literal notranslate"><span class="pre">themaker-emotion</span></code> (TheMaker emotion — finds the emotion of what was said. <code class="docutils literal notranslate"><span class="pre">call_llm</span></code> returns one emotion name instead of an answer). TheMaker KO and EN have tools (light, look, move), but <code class="docutils literal notranslate"><span class="pre">call_llm</span></code> is text only — if the model answers with a tool call, that part is removed and only the text is returned</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>ValueError</strong> – when the model name is not one of the three</p></li>
+<li><p><strong>ValueError</strong> – when the model name is not one of the four</p></li>
 <li><p><strong>FileNotFoundError</strong> – when that model file is not on the robot yet</p></li>
 </ul>
 </dd>
@@ -656,9 +662,15 @@
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The generated text, or the full API response JSON.</p>
+<dd class="field-even"><p>The generated text, or the full API response JSON. If the emotion model (<code class="docutils literal notranslate"><span class="pre">themaker-emotion</span></code>) is chosen, one emotion name for <code class="docutils literal notranslate"><span class="pre">prompt</span></code>, in Korean — <code class="docutils literal notranslate"><span class="pre">기쁨</span></code> (happy) <code class="docutils literal notranslate"><span class="pre">뿌듯함</span></code> (proud) <code class="docutils literal notranslate"><span class="pre">슬픔</span></code> (sad) <code class="docutils literal notranslate"><span class="pre">화남</span></code> (angry) <code class="docutils literal notranslate"><span class="pre">걱정</span></code> (worried) <code class="docutils literal notranslate"><span class="pre">심심함</span></code> (bored) <code class="docutils literal notranslate"><span class="pre">피곤함</span></code> (tired) <code class="docutils literal notranslate"><span class="pre">보통</span></code> (no clear emotion) <code class="docutils literal notranslate"><span class="pre">도움필요</span></code> (needs an adult) (<code class="docutils literal notranslate"><span class="pre">EMOTIONS</span></code>). Then <code class="docutils literal notranslate"><span class="pre">system_prompt</span></code>, <code class="docutils literal notranslate"><span class="pre">temperature</span></code> and <code class="docutils literal notranslate"><span class="pre">max_tokens</span></code> are not used (it asks with the same system text as in training)</p>
 </dd>
 </dl>
+<p>example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">dialog</span><span class="o">.</span><span class="n">set_llm_model</span><span class="p">(</span><span class="s1">'themaker-emotion'</span><span class="p">)</span>
+<span class="n">dialog</span><span class="o">.</span><span class="n">start_llm</span><span class="p">()</span>
+<span class="n">dialog</span><span class="o">.</span><span class="n">call_llm</span><span class="p">(</span><span class="s1">'오늘 그림 대회에서 상 받았어'</span><span class="p">)</span>   <span class="c1"># '뿌듯함'</span>
+</pre></div>
+</div>
 </dd></dl>
 
 <dl class="py method">
@@ -743,6 +755,7 @@
 <li><a class="reference internal" href="#openpibo.speech.Dialog"><code class="docutils literal notranslate"><span class="pre">Dialog</span></code></a><ul>
 <li><a class="reference internal" href="#openpibo.speech.Dialog.LLM_MODELS"><code class="docutils literal notranslate"><span class="pre">Dialog.LLM_MODELS</span></code></a></li>
 <li><a class="reference internal" href="#openpibo.speech.Dialog.LLM_DIR"><code class="docutils literal notranslate"><span class="pre">Dialog.LLM_DIR</span></code></a></li>
+<li><a class="reference internal" href="#openpibo.speech.Dialog.EMOTIONS"><code class="docutils literal notranslate"><span class="pre">Dialog.EMOTIONS</span></code></a></li>
 <li><a class="reference internal" href="#openpibo.speech.Dialog.set_llm_model"><code class="docutils literal notranslate"><span class="pre">Dialog.set_llm_model()</span></code></a></li>
 <li><a class="reference internal" href="#openpibo.speech.Dialog.start_llm"><code class="docutils literal notranslate"><span class="pre">Dialog.start_llm()</span></code></a></li>
 <li><a class="reference internal" href="#openpibo.speech.Dialog.call_llm"><code class="docutils literal notranslate"><span class="pre">Dialog.call_llm()</span></code></a></li>

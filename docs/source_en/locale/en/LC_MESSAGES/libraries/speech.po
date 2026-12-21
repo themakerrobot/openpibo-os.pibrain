@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid "speech · Voice, speech recognition, chat"
 msgstr ""
@@ -178,17 +178,20 @@ msgstr "The n-gram chatbot (``load`` ``reset`` ``ngram`` ``diff_ngram`` ``get_di
 msgid "고를 수 있는 대화 모델. 파일은 ``/home/pi/.model/llm/<이름>.gguf`` (이미지 만들 때 넣는 실제 파일, 판은 ``.model/VERSION``)"
 msgstr "Chat models you can choose. The file is ``/home/pi/.model/llm/<name>.gguf`` (a real file put in with the system image; its version is in ``.model/VERSION``)"
 
+msgid "감정 모델(``themaker-emotion``)이 고르는 감정 9가지 — ``call_llm`` 이 이 가운데 하나를 돌려준다"
+msgstr "The 9 emotions the emotion model (``themaker-emotion``) chooses from — ``call_llm`` returns one of them"
+
 msgid "대화 서버를 시작하기 전에 쓸 모델을 고릅니다. 고르지 않으면 ``general`` 로 시작합니다. 고른 모델은 이 ``Dialog`` 안에서만 기억합니다. 이미 서버를 띄운 뒤에 고르면 고른 모델로 다시 띄웁니다."
 msgstr "Chooses the model to use before starting the chat server. Without it, ``general`` starts. The choice is kept only in this ``Dialog``. If the server is already running, it restarts with the chosen model."
 
-msgid "``general`` (일반 — 지금은 젬마3 1B, 한국어·영어, 도구 없음) · ``themaker-ko`` (더메이커 한국어) · ``themaker-en`` (더메이커 영어). 더메이커 둘은 도구(불빛·보기·움직이기)가 있는 모델이지만 ``call_llm`` 은 글자 대화만 합니다 — 도구 호출로 답하면 그 부분은 빼고 글만 돌려줍니다"
-msgstr "``general`` (General — currently Gemma3 1B, Korean and English, no tools) · ``themaker-ko`` (TheMaker Korean) · ``themaker-en`` (TheMaker English). Both TheMaker models have tools (light, look, move), but ``call_llm`` is text only — if the model answers with a tool call, that part is removed and only the text is returned"
+msgid "``general`` (일반 — 지금은 젬마3 1B, 한국어·영어, 도구 없음) · ``themaker-ko`` (더메이커 한국어) · ``themaker-en`` (더메이커 영어) · ``themaker-emotion`` (더메이커 감정 — 말의 감정을 알아봅니다. ``call_llm`` 이 대답 대신 감정 이름 하나를 돌려줍니다). 더메이커 KO·EN 은 도구(불빛·보기·움직이기)가 있는 모델이지만 ``call_llm`` 은 글자 대화만 합니다 — 도구 호출로 답하면 그 부분은 빼고 글만 돌려줍니다"
+msgstr "``general`` (General — currently Gemma3 1B, Korean and English, no tools) · ``themaker-ko`` (TheMaker Korean) · ``themaker-en`` (TheMaker English) · ``themaker-emotion`` (TheMaker emotion — finds the emotion of what was said. ``call_llm`` returns one emotion name instead of an answer). TheMaker KO and EN have tools (light, look, move), but ``call_llm`` is text only — if the model answers with a tool call, that part is removed and only the text is returned"
 
 msgid "Raises"
 msgstr ""
 
-msgid "모델 이름이 셋 중 하나가 아닐 때"
-msgstr "when the model name is not one of the three"
+msgid "모델 이름이 넷 중 하나가 아닐 때"
+msgstr "when the model name is not one of the four"
 
 msgid "그 모델 파일이 기기에 아직 없을 때"
 msgstr "when that model file is not on the robot yet"
@@ -223,8 +226,8 @@ msgstr "System prompt. (keeps the default if not given)"
 msgid "대답을 기다리는 최대 시간(초). 넘으면 예외가 납니다"
 msgstr "Maximum time to wait for the answer (seconds). Raises an exception if exceeded"
 
-msgid "생성된 텍스트 또는 API 응답 전체 JSON."
-msgstr "The generated text, or the full API response JSON."
+msgid "생성된 텍스트 또는 API 응답 전체 JSON. 감정 모델(``themaker-emotion``)을 골랐으면 ``prompt`` 의 감정 이름 하나 — ``기쁨`` ``뿌듯함`` ``슬픔`` ``화남`` ``걱정`` ``심심함`` ``피곤함`` ``보통`` ``도움필요`` (``EMOTIONS``). 이때 ``system_prompt`` · ``temperature`` · ``max_tokens`` 는 쓰지 않습니다(학습 때와 같은 시스템 글로 묻습니다)"
+msgstr "The generated text, or the full API response JSON. If the emotion model (``themaker-emotion``) is chosen, one emotion name for ``prompt``, in Korean — ``기쁨`` (happy) ``뿌듯함`` (proud) ``슬픔`` (sad) ``화남`` (angry) ``걱정`` (worried) ``심심함`` (bored) ``피곤함`` (tired) ``보통`` (no clear emotion) ``도움필요`` (needs an adult) (``EMOTIONS``). Then ``system_prompt``, ``temperature`` and ``max_tokens`` are not used (it asks with the same system text as in training)"
 
 msgid "LLM 서비스를 중지합니다."
 msgstr "Stops the LLM service."
@@ -237,4 +240,7 @@ msgstr "Stops the LLM service."
 
 #~ msgid "piBrain 은 아직 마이크가 없다. STT(``Speech.stt`` · ``SpeechToText``)는 Pibo 와 같은 마이크 (2-mic HAT, ``arecord -D plug:dmic_sv``)를 달 때를 위해 넣어 둔 것이고, 블록은 막혀 있다."
 #~ msgstr "piBrain does not have a microphone yet. STT (``Speech.stt`` · ``SpeechToText``) is included for when the same microphone as piBo (2-mic HAT, ``arecord -D plug:dmic_sv``) is attached, and its blocks are disabled."
+
+#~ msgid "생성된 텍스트 또는 API 응답 전체 JSON."
+#~ msgstr "The generated text, or the full API response JSON."
 

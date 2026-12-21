@@ -178,9 +178,9 @@ Make speech on the robot and say it. Korean and English are detected automatical
 
 <img src="img/speech_set_llm_model.png" alt="Choose chat model [TheMaker KO ▾]" width="418" class="blk">
 
-Choose the model before starting the chat server. Without it, the general model starts.
+Choose the model before starting the chat server. Without it, the general model starts. With TheMaker emotion, [Say to AI] returns one emotion name instead of a reply: 기쁨 (happy), 뿌듯함 (proud), 슬픔 (sad), 화남 (angry), 걱정 (worried), 심심함 (bored), 피곤함 (tired), 보통 (neutral) or 도움필요 (needs help). The names stay in Korean.
 
-There are three models: **General** (Korean and English, no tools — currently Google Gemma3 1B), **TheMaker KO** (Korean only, short and polite) and **TheMaker EN** (English only). Both TheMaker models learned tools (light, look, move), but the [Say … to AI] block is text only — if the model tries to answer with a tool, that part is dropped and you get only the text. This block only chooses, so put it **before [Start LLM server]**. Without it the general model starts, and the choice lasts only in that program. TheMaker already has its speaking style inside the model, so it works best with the role of the [Say … to AI] block **left empty**. Only one model runs at a time.
+There are four models: **General** (Korean and English, no tools — currently Google Gemma3 1B), **TheMaker KO** (Korean only, short and polite), **TheMaker EN** (English only) and **TheMaker emotion**, which recognizes the emotion of what is said — [Say … to AI] returns one emotion name instead of a reply (기쁨 happy, 뿌듯함 proud, 슬픔 sad, 화남 angry, 걱정 worried, 심심함 bored, 피곤함 tired, 보통 neutral, 도움필요 needs help; the names stay in Korean), so compare it with [if] to make a reaction. Words like being hit, hurt or a stranger give **도움필요**, so add a reaction that tells an adult. TheMaker KO and EN learned tools (light, look, move), but the [Say … to AI] block is text only — if the model tries to answer with a tool, that part is dropped and you get only the text. This block only chooses, so put it **before [Start LLM server]**. Without it the general model starts, and the choice lasts only in that program. TheMaker already has its speaking style inside the model, so it works best with the role of the [Say … to AI] block **left empty**. Only one model runs at a time.
 
 <img src="img/speech_start_llm.png" alt="Start LLM server" width="218" class="blk">
 
@@ -188,7 +188,7 @@ Start LLM server.
 
 <img src="img/speech_call_llm.png" alt="Say ([Hello]) to AI, as role (값)" width="449" class="blk">
 
-Send text to the LLM server and get a reply. The role sets how the robot should answer. *returns a value*
+Send text to the LLM server and get a reply. The role sets how the robot should answer. With the TheMaker emotion model, the role is not used and one emotion name comes back. *returns a value*
 
 <img src="img/speech_stop_llm.png" alt="Stop LLM server" width="215" class="blk">
 

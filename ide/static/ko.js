@@ -628,14 +628,15 @@ Blockly.Msg["SPEECH_TTS_TOOLTIP"] = "입력한 글자를 목소리로 만들어 
 Blockly.Msg["SPEECH_TTS_PLAY"] = "%1 %2 %3 을(를) %4 목소리 %5 크기로 말하기";
 Blockly.Msg["SPEECH_TTS_PLAY_TOOLTIP"] = "입력한 글자를 목소리로 만들어 말합니다. 로봇 안에서 만들고, 한국어·영어는 자동으로 알아봅니다.";
 Blockly.Msg["SPEECH_SET_LLM_MODEL"] = "%1 대화 모델 고르기 %2";
-Blockly.Msg["SPEECH_SET_LLM_MODEL_TOOLTIP"] = "대화 서버 시작하기 전에 쓸 모델을 고릅니다. 안 고르면 일반 모델로 시작합니다.";
+Blockly.Msg["SPEECH_SET_LLM_MODEL_TOOLTIP"] = "대화 서버 시작하기 전에 쓸 모델을 고릅니다. 안 고르면 일반 모델로 시작합니다. 더메이커 감정을 고르면 [AI에게 말하기]가 대답 대신 감정 이름 하나(기쁨·뿌듯함·슬픔·화남·걱정·심심함·피곤함·보통·도움필요)를 돌려줍니다.";
 Blockly.Msg["SPEECH_LLM_GENERAL"] = "일반";
 Blockly.Msg["SPEECH_LLM_THEMAKER_KO"] = "더메이커 KO";
 Blockly.Msg["SPEECH_LLM_THEMAKER_EN"] = "더메이커 EN";
+Blockly.Msg["SPEECH_LLM_THEMAKER_EMOTION"] = "더메이커 감정";
 Blockly.Msg["SPEECH_START_LLM"] = "%1 %2 대화 서버 시작하기(LLM)";
 Blockly.Msg["SPEECH_START_LLM_TOOLTIP"] = "대화 서버를 시작합니다.";
 Blockly.Msg["SPEECH_CALL_LLM"] = "%1 %2 AI에게 %3 (이)라고 말하기, %4 역할로";
-Blockly.Msg["SPEECH_CALL_LLM_TOOLTIP"] = "대화 서버(LLM)에 글을 보내고 대답을 받습니다. 역할에는 로봇이 어떤 말투·역할로 대답할지 적습니다.";
+Blockly.Msg["SPEECH_CALL_LLM_TOOLTIP"] = "대화 서버(LLM)에 글을 보내고 대답을 받습니다. 역할에는 로봇이 어떤 말투·역할로 대답할지 적습니다. 더메이커 감정 모델이면 역할은 쓰지 않고 감정 이름 하나를 돌려줍니다.";
 Blockly.Msg["SPEECH_STOP_LLM"] = "%1 %2 대화 서버 종료하기(LLM)";
 Blockly.Msg["SPEECH_STOP_LLM_TOOLTIP"] = "대화 서버를 끕니다.";
 
