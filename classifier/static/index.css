@@ -231,6 +231,8 @@ body[data-tab="store"] .pb-resizer { display: none !important; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { background: var(--pb-surface-2); border-radius: 999px; padding: 3px 9px; font-size: 12px; }
 .store-card { position: relative; }
+.store-card.is-new { box-shadow: 0 0 0 2px var(--v2-accent), var(--pb-shadow); }   /* 방금 가져온 모델(261221) */
+.store-empty .empty-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: var(--sp-1); }
 /* 코드 줄은 한 줄로 자르고(…) 전체는 title 로 */
 .store-code { display: block; background: var(--pb-surface); border-radius: 6px; padding: 5px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 버튼: [시험](주) · [이어서 배우기] · [⋯](이름 바꾸기·내려받기·지우기). 다섯 개를 다 늘어놓으면 1024 에서 들쭉날쭉 접혔다 */

@@ -810,10 +810,10 @@ function renderTestLeft() {
 // 모델이 하나도 없을 때의 빈 화면: 안내 + [학습하러 가기](학습 탭으로)
 function noModelsHtml(cls) {
   return `<div class="pb-empty ${cls}"><i class="fa-solid fa-box-open" aria-hidden="true"></i><p>${esc(t('no_models'))}</p>` +
-    `<button type="button" class="pb-btn pb-btn--sm pb-btn--tint" data-goto="learn"><i class="fa-solid fa-graduation-cap"></i><span>${esc(t('go_train'))}</span></button>` +
+    `<div class="empty-acts"><button type="button" class="pb-btn pb-btn--sm pb-btn--tint" data-goto="learn"><i class="fa-solid fa-graduation-cap"></i><span>${esc(t('go_train'))}</span></button>` +
     // 보관함이 비었을 때도 가져올 수 있게(261221) — 처음 쓰는 로봇에 다른 로봇에서 받은 모델을 넣는 경우
     (cls === 'store-empty' ? `<button type="button" class="pb-btn pb-btn--sm" data-import><i class="fa-solid fa-file-import"></i><span>${esc(t('st_import'))}</span></button>` : '') +
-    `</div>`;
+    `</div></div>`;
 }
 
 function renderTestRight() {
@@ -998,6 +998,7 @@ $('store_refresh').addEventListener('click', refreshModels);
 
 // 가져오기(261221) — [내려받기]로 받은 zip 을 다시 넣는다. 같은 이름이 있으면 서버가 '이름_1' 로 넣는다(덮어쓰지 않음)
 let importing = false;
+const IMPORT_MAX = 64 * 1024 * 1024;   // 서버 run_classify.IMPORT_MAX 와 같게
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-import]');
   if (b && !importing) $('import_input').click();
@@ -1006,6 +1007,7 @@ $('import_input').addEventListener('change', async e => {
   const f = e.target.files[0];
   e.target.value = '';
   if (!f || importing) return;
+  if (f.size > IMPORT_MAX) { toast(t('err_import_big'), 'error'); return; }   // 올리기 전에 — 큰 파일을 다 보낸 뒤 거절당하지 않게
   importing = true;
   document.querySelectorAll('[data-import]').forEach(x => { x.disabled = true; });
   toast(t('import_busy'));
@@ -1018,6 +1020,13 @@ $('import_input').addEventListener('change', async e => {
     const n = body.model.name;
     toast(body.renamed ? t('import_renamed', n) : t('import_done', n), 'ok');
     await refreshModels();
+    // 들어간 카드를 보여 준다(잠깐 테두리)
+    const card = [...document.querySelectorAll('#store_list .store-card')].find(c => (c.querySelector('h3') || {}).title === n);
+    if (card) {
+      card.classList.add('is-new');
+      card.scrollIntoView({ block: 'nearest' });
+      setTimeout(() => card.classList.remove('is-new'), 2500);
+    }
   } catch (err) {
     toast(t('err_model_save'), 'error');
   } finally {

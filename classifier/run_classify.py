@@ -497,6 +497,7 @@ def write_model(folder, proj, clf, weights, samples_data=b''):
 # 받는 모양: <폴더>/project.json … (우리 [내려받기]) 또는 맨 위에 project.json … (파일만 압축)
 IMPORT_MAX = 64 * 1024 * 1024        # 올리는 zip
 IMPORT_FILE_MAX = 64 * 1024 * 1024   # 풀었을 때 읽는 파일 합(samples.json 이 가장 크다 — 보통 수 MB)
+IMPORT_LOCK = threading.Lock()       # 둘이 같이 가져오면 같은 '이름_1' 을 고를 수 있다 — 이름 고르기·쓰기를 한 번에 하나씩
 IMPORT_READ = ('project.json', 'classifier.json', 'classifier.bin', 'samples.json')
 OLD_FORMAT = ('model.json', 'weightsspecs.json', 'weights.bin', 'model.keras', 'model.h5')
 
@@ -576,10 +577,13 @@ async def import_model(file: UploadFile = File(...), name: str = Form('')):
   for cand in (name, folder_name, proj.get('name') if isinstance(proj, dict) else '', stem, 'model'):
     if clean_name(str(cand or '')):
       base = clean_name(str(cand)); break
-  target = free_model_name(base)
-  if target is None:
-    return err('err_model_name')
-  res = await asyncio.to_thread(write_model, model_dir(target), proj, clf, files['classifier.bin'], files.get('samples.json', b''))
+  def pick_and_write():
+    with IMPORT_LOCK:
+      target = free_model_name(base)
+      if target is None:
+        return err('err_model_name'), None
+      return write_model(model_dir(target), proj, clf, files['classifier.bin'], files.get('samples.json', b'')), target
+  res, target = await asyncio.to_thread(pick_and_write)
   if isinstance(res, dict):
     res['renamed'] = target != base
   return res
