@@ -1346,6 +1346,7 @@ Blockly.defineBlocksWithJsonArray(
               [ '%{BKY_SPEECH_LLM_GENERAL}', 'general' ],
               [ '%{BKY_SPEECH_LLM_THEMAKER_KO}', 'themaker-ko' ],
               [ '%{BKY_SPEECH_LLM_THEMAKER_EN}', 'themaker-en' ],
+              [ '%{BKY_SPEECH_LLM_THEMAKER_EMOTION}', 'themaker-emotion' ],   // 261221 — [AI에게 말하기] 가 감정 이름 하나를 돌려준다
             ]
           }
         ],

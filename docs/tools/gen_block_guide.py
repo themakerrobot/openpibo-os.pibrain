@@ -169,12 +169,16 @@ async def main():
     # 블록 그림 아래 툴팁만으로 모자란 설명(블록 type → (한국어, 영어)). 생성할 때마다 다시 붙는다
     EXTRA = {
       'speech_set_llm_model': (
-        '모델은 셋입니다. **일반** 한국어·영어, 도구 없음(지금은 구글 젬마3 1B) / **더메이커 KO** 한국어 전용, 짧은 존댓말 / **더메이커 EN** 영어 전용. '
-        '더메이커 둘은 도구(불빛·보기·움직이기)를 배운 모델이지만 [AI에게 … 말하기] 블록은 글자 대화만 합니다 — 도구로 답하려 하면 그 부분은 빠지고 글만 옵니다. '
+        '모델은 넷입니다. **일반** 한국어·영어, 도구 없음(지금은 구글 젬마3 1B) / **더메이커 KO** 한국어 전용, 짧은 존댓말 / **더메이커 EN** 영어 전용 / '
+        '**더메이커 감정** 말의 감정을 알아봅니다 — [AI에게 … 말하기]가 대답 대신 감정 이름 하나(기쁨·뿌듯함·슬픔·화남·걱정·심심함·피곤함·보통·도움필요)를 돌려주므로 [만약]으로 비교해 반응을 만듭니다. '
+        '맞았다·아프다·낯선 사람처럼 어른이 알아야 할 말이면 **도움필요**가 나오니 어른에게 알리는 반응을 넣어 주세요. '
+        '더메이커 KO·EN 은 도구(불빛·보기·움직이기)를 배운 모델이지만 [AI에게 … 말하기] 블록은 글자 대화만 합니다 — 도구로 답하려 하면 그 부분은 빠지고 글만 옵니다. '
         '이 블록은 고르기만 하므로 **[대화 서버 시작하기] 앞에** 놓습니다. 안 고르면 일반 모델로 시작하고, 고른 모델은 그 프로그램 안에서만 씁니다. '
         '더메이커는 학습한 말투가 모델 안에 들어 있어 [AI에게 … 말하기]의 역할 칸을 **비워 두는 것**이 가장 자연스럽습니다. 램 때문에 모델은 한 번에 하나만 뜹니다.',
-        'There are three models: **General** (Korean and English, no tools — currently Google Gemma3 1B), **TheMaker KO** (Korean only, short and polite) and **TheMaker EN** (English only). '
-        'Both TheMaker models learned tools (light, look, move), but the [Say … to AI] block is text only — if the model tries to answer with a tool, that part is dropped and you get only the text. '
+        'There are four models: **General** (Korean and English, no tools — currently Google Gemma3 1B), **TheMaker KO** (Korean only, short and polite), **TheMaker EN** (English only) and '
+        '**TheMaker emotion**, which recognizes the emotion of what is said — [Say … to AI] returns one emotion name instead of a reply (기쁨 happy, 뿌듯함 proud, 슬픔 sad, 화남 angry, 걱정 worried, 심심함 bored, 피곤함 tired, 보통 neutral, 도움필요 needs help; the names stay in Korean), so compare it with [if] to make a reaction. '
+        'Words like being hit, hurt or a stranger give **도움필요**, so add a reaction that tells an adult. '
+        'TheMaker KO and EN learned tools (light, look, move), but the [Say … to AI] block is text only — if the model tries to answer with a tool, that part is dropped and you get only the text. '
         'This block only chooses, so put it **before [Start LLM server]**. Without it the general model starts, and the choice lasts only in that program. '
         'TheMaker already has its speaking style inside the model, so it works best with the role of the [Say … to AI] block **left empty**. Only one model runs at a time.'),
     }

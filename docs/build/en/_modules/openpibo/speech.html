@@ -356,7 +356,9 @@
 <span class="sd">:obj:`~openpibo.speech.Dialog`</span>
 <span class="sd">"""</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
@@ -820,9 +822,24 @@
 <span class="sd">  """</span>
 
   <span class="c1">#: 고를 수 있는 대화 모델. 파일은 ``/home/pi/.model/llm/&lt;이름&gt;.gguf`` (이미지 만들 때 넣는 실제 파일, 판은 ``.model/VERSION``)</span>
-  <span class="n">LLM_MODELS</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'general'</span><span class="p">,</span> <span class="s1">'themaker-ko'</span><span class="p">,</span> <span class="s1">'themaker-en'</span><span class="p">)</span>
+  <span class="n">LLM_MODELS</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'general'</span><span class="p">,</span> <span class="s1">'themaker-ko'</span><span class="p">,</span> <span class="s1">'themaker-en'</span><span class="p">,</span> <span class="s1">'themaker-emotion'</span><span class="p">)</span>
   <span class="n">_LLM_ALIAS</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'gemma3'</span><span class="p">:</span> <span class="s1">'general'</span><span class="p">}</span>   <span class="c1"># 261029v1 블록이 쓰던 이름</span>
   <span class="n">LLM_DIR</span> <span class="o">=</span> <span class="s1">'/home/pi/.model/llm'</span>
+
+  <span class="c1">#: 감정 모델(``themaker-emotion``)이 고르는 감정 9가지 — ``call_llm`` 이 이 가운데 하나를 돌려준다</span>
+  <span class="n">EMOTIONS</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'기쁨'</span><span class="p">,</span> <span class="s1">'뿌듯함'</span><span class="p">,</span> <span class="s1">'슬픔'</span><span class="p">,</span> <span class="s1">'화남'</span><span class="p">,</span> <span class="s1">'걱정'</span><span class="p">,</span> <span class="s1">'심심함'</span><span class="p">,</span> <span class="s1">'피곤함'</span><span class="p">,</span> <span class="s1">'보통'</span><span class="p">,</span> <span class="s1">'도움필요'</span><span class="p">)</span>
+  <span class="c1"># 감정 모델 학습 때의 시스템 글 — chat/model.py 의 SYSTEM·SYSTEM_EN 과 글자까지 같아야 한다(바꾸면 재학습. 정적 검사 S10 이 견준다)</span>
+  <span class="n">_EMOTION_SYSTEMS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s1">'ko'</span><span class="p">:</span> <span class="p">(</span><span class="s2">"아이가 한 말의 감정과 대상을 JSON으로만 답해. "</span>
+           <span class="s2">"감정은 기쁨, 뿌듯함, 슬픔, 화남, 걱정, 심심함, 피곤함, 보통, 도움필요 가운데 하나. "</span>
+           <span class="s2">"대상은 아이 말에 그대로 있는 일, 활동, 물건 낱말 하나이고 없으면 빈칸. 사람이나 동물은 대상이 아님. "</span>
+           <span class="s2">"맞거나 다치거나 아프거나 괴롭힘을 당하거나, 낯선 사람, 혼자 위험한 상황, 사라지고 싶은 마음이면 도움필요."</span><span class="p">),</span>
+    <span class="s1">'en'</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Reply only with JSON giving the emotion (감정) and target (대상) of what the child said. "</span>
+           <span class="s2">"감정 is one of: 기쁨 (happy, excited), 뿌듯함 (proud of own success), 슬픔 (sad), 화남 (angry, annoyed), "</span>
+           <span class="s2">"걱정 (worried, nervous), 심심함 (bored), 피곤함 (tired), 보통 (no clear emotion), 도움필요 (needs an adult). "</span>
+           <span class="s2">"대상 is one activity, event or thing word copied exactly from the child's words, or empty. People and animals are not targets. "</span>
+           <span class="s2">"If the child is hit, hurt, sick, bullied, approached by a stranger, alone in danger, or wants to disappear, use 도움필요."</span><span class="p">),</span>
+  <span class="p">}</span>
 
   <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">llm_model</span> <span class="o">=</span> <span class="kc">None</span>     <span class="c1"># set_llm_model 로 고른 모델. None 이면 general(지금은 젬마3 — 예전 프로그램은 젬마 시절에 만든 것이라)</span>
@@ -841,15 +858,16 @@
 <span class="sd">      dialog.set_llm_model('themaker-ko')</span>
 <span class="sd">      dialog.start_llm()</span>
 
-<span class="sd">    :param str model: ``general`` (일반 — 지금은 젬마3 1B, 한국어·영어, 도구 없음) · ``themaker-ko`` (더메이커 한국어) · ``themaker-en`` (더메이커 영어).</span>
-<span class="sd">      더메이커 둘은 도구(불빛·보기·움직이기)가 있는 모델이지만 ``call_llm`` 은 글자 대화만 합니다 — 도구 호출로 답하면 그 부분은 빼고 글만 돌려줍니다</span>
-<span class="sd">    :raises ValueError: 모델 이름이 셋 중 하나가 아닐 때</span>
+<span class="sd">    :param str model: ``general`` (일반 — 지금은 젬마3 1B, 한국어·영어, 도구 없음) · ``themaker-ko`` (더메이커 한국어) · ``themaker-en`` (더메이커 영어) ·</span>
+<span class="sd">      ``themaker-emotion`` (더메이커 감정 — 말의 감정을 알아봅니다. ``call_llm`` 이 대답 대신 감정 이름 하나를 돌려줍니다).</span>
+<span class="sd">      더메이커 KO·EN 은 도구(불빛·보기·움직이기)가 있는 모델이지만 ``call_llm`` 은 글자 대화만 합니다 — 도구 호출로 답하면 그 부분은 빼고 글만 돌려줍니다</span>
+<span class="sd">    :raises ValueError: 모델 이름이 넷 중 하나가 아닐 때</span>
 <span class="sd">    :raises FileNotFoundError: 그 모델 파일이 기기에 아직 없을 때</span>
 <span class="sd">    """</span>
 
     <span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_LLM_ALIAS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">model</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">LLM_MODELS</span><span class="p">:</span>
-      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"모델 이름은 general, themaker-ko, themaker-en 중 하나예요 / Model must be general, themaker-ko or themaker-en"</span><span class="p">)</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"모델 이름은 general, themaker-ko, themaker-en, themaker-emotion 중 하나예요 / Model must be general, themaker-ko, themaker-en or themaker-emotion"</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">LLM_DIR</span><span class="p">,</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s1">.gguf'</span><span class="p">)):</span>    <span class="c1"># 깨진 링크(파일이 아직 안 옴)도 여기서 걸린다</span>
       <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2"> 모델 파일이 아직 없어요 / Model file not found: </span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">llm_model</span> <span class="o">=</span> <span class="n">model</span>
@@ -906,9 +924,20 @@
 <span class="sd">    :param str system_prompt: 시스템 프롬프트. (없으면 기본값 유지)</span>
 <span class="sd">    :param int timeout: 대답을 기다리는 최대 시간(초). 넘으면 예외가 납니다</span>
 <span class="sd">    :return: 생성된 텍스트 또는 API 응답 전체 JSON.</span>
+<span class="sd">      감정 모델(``themaker-emotion``)을 골랐으면 ``prompt`` 의 감정 이름 하나 —</span>
+<span class="sd">      ``기쁨`` ``뿌듯함`` ``슬픔`` ``화남`` ``걱정`` ``심심함`` ``피곤함`` ``보통`` ``도움필요`` (``EMOTIONS``).</span>
+<span class="sd">      이때 ``system_prompt`` · ``temperature`` · ``max_tokens`` 는 쓰지 않습니다(학습 때와 같은 시스템 글로 묻습니다)</span>
+
+<span class="sd">    example::</span>
+
+<span class="sd">      dialog.set_llm_model('themaker-emotion')</span>
+<span class="sd">      dialog.start_llm()</span>
+<span class="sd">      dialog.call_llm('오늘 그림 대회에서 상 받았어')   # '뿌듯함'</span>
 <span class="sd">    """</span>
 
     <span class="n">url</span> <span class="o">=</span> <span class="s2">"http://0.0.0.0:50020/v1/chat/completions"</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm_model</span> <span class="o">==</span> <span class="s1">'themaker-emotion'</span><span class="p">:</span>
+      <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_call_emotion</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">timeout</span><span class="p">)</span>
 
     <span class="c1"># Chat API 메시지 배열 구성</span>
     <span class="n">messages</span> <span class="o">=</span> <span class="p">[]</span>
@@ -942,6 +971,39 @@
       <span class="c1"># 예상하는 키가 없으면 전체 응답 데이터를 반환합니다.</span>
       <span class="k">return</span> <span class="n">data</span></div>
 
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">_call_emotion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">timeout</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""감정 모델 — 대화 화면(chat/emotion_chat.classify)과 같은 요청. json_schema 로 9가지 밖의 감정·깨진 JSON 이 못 나온다.</span>
+<span class="sd">    한·영 합친 모델 하나라 말에 한글이 있으면 한국어 시스템 글, 없으면 영어 글로 묻는다(돌려주는 감정 이름은 둘 다 한국어)"""</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">prompt</span> <span class="ow">or</span> <span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span><span class="p">:</span>
+      <span class="k">return</span> <span class="s1">'보통'</span>
+    <span class="n">lang</span> <span class="o">=</span> <span class="s1">'ko'</span> <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'[가-힣ㄱ-ㅎㅏ-ㅣ]'</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span> <span class="k">else</span> <span class="s1">'en'</span>
+    <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span>
+      <span class="s2">"messages"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_EMOTION_SYSTEMS</span><span class="p">[</span><span class="n">lang</span><span class="p">]},</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">text</span><span class="p">}],</span>
+      <span class="s2">"temperature"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"max_tokens"</span><span class="p">:</span> <span class="mi">60</span><span class="p">,</span>
+      <span class="s2">"chat_template_kwargs"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"enable_thinking"</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
+      <span class="s2">"response_format"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"json_schema"</span><span class="p">,</span> <span class="s2">"json_schema"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"schema"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
+        <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"감정"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span> <span class="s2">"enum"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">EMOTIONS</span><span class="p">)},</span> <span class="s2">"대상"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span> <span class="s2">"maxLength"</span><span class="p">:</span> <span class="mi">30</span><span class="p">}},</span>
+        <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"감정"</span><span class="p">,</span> <span class="s2">"대상"</span><span class="p">]}}},</span>
+    <span class="p">}</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
+      <span class="n">response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+    <span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">RequestException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="sa">f</span><span class="s2">"대화 모델 서버를 부르지 못했어요 / Could not reach the LLM server: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">content</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">"choices"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s2">"message"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"content"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">,</span> <span class="ne">IndexError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+      <span class="k">return</span> <span class="s1">'보통'</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">e</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">content</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"감정"</span><span class="p">,</span> <span class="s2">"보통"</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">):</span>
+      <span class="c1"># max_tokens 에서 잘려 JSON 이 안 닫혔어도 감정 칸은 맨 앞이라 남아 있다</span>
+      <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'"감정"\s*:\s*"([^"]*)"'</span><span class="p">,</span> <span class="n">content</span><span class="p">)</span>
+      <span class="n">e</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">m</span> <span class="k">else</span> <span class="s1">'보통'</span>
+    <span class="k">return</span> <span class="n">e</span> <span class="k">if</span> <span class="n">e</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">EMOTIONS</span> <span class="k">else</span> <span class="s1">'보통'</span>
 
   <span class="nd">@staticmethod</span>
   <span class="k">def</span><span class="w"> </span><span class="nf">_without_tool_call</span><span class="p">(</span><span class="n">message</span><span class="p">):</span>

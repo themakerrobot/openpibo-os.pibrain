@@ -52,8 +52,8 @@ from fastapi.middleware.gzip import GZipMiddleware
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LLM = 'http://127.0.0.1:50020'
-MODELS = ('general', 'themaker-ko', 'themaker-en', 'themaker-emotion')  # 앞 셋은 openpibo Dialog.LLM_MODELS 와 같게. general 은 지금 젬마3.
-#   themaker-emotion(감정, 261214)은 대화 화면에만 — 블록 call_llm 으로는 JSON 만 나와서 Dialog 에는 넣지 않았다
+MODELS = ('general', 'themaker-ko', 'themaker-en', 'themaker-emotion')  # openpibo Dialog.LLM_MODELS 와 같게. general 은 지금 젬마3.
+#   themaker-emotion(감정, 261214): 대화 화면은 감정 + 멘트·불빛·동작, 블록 call_llm 은 감정 이름 하나만 돌려준다(261221)
 MODEL_DIR = '/home/pi/.model/llm'                   # <이름>.gguf 실제 파일(261106~, 이미지 작업). 판 이름은 .model/VERSION
 
 #: 일반(젬마3)에 보내는 시스템 글(예전 Qwen 학습 판의 글을 그대로 둔다). 더메이커는 tools.SYSTEM / SYSTEM_EN

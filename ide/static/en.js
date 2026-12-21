@@ -627,14 +627,15 @@ Blockly.Msg["SPEECH_TTS_TOOLTIP"] = "Make speech on the robot and save it to a f
 Blockly.Msg["SPEECH_TTS_PLAY"] = "%1 %2 Say %3 with %4 voice at %5 volume";
 Blockly.Msg["SPEECH_TTS_PLAY_TOOLTIP"] = "Make speech on the robot and say it. Korean and English are detected automatically.";
 Blockly.Msg["SPEECH_SET_LLM_MODEL"] = "%1 Choose chat model %2";
-Blockly.Msg["SPEECH_SET_LLM_MODEL_TOOLTIP"] = "Choose the model before starting the chat server. Without it, the general model starts.";
+Blockly.Msg["SPEECH_SET_LLM_MODEL_TOOLTIP"] = "Choose the model before starting the chat server. Without it, the general model starts. With TheMaker emotion, [Say to AI] returns one emotion name instead of a reply: 기쁨 (happy), 뿌듯함 (proud), 슬픔 (sad), 화남 (angry), 걱정 (worried), 심심함 (bored), 피곤함 (tired), 보통 (neutral) or 도움필요 (needs help). The names stay in Korean.";
 Blockly.Msg["SPEECH_LLM_GENERAL"] = "General";
 Blockly.Msg["SPEECH_LLM_THEMAKER_KO"] = "TheMaker KO";
 Blockly.Msg["SPEECH_LLM_THEMAKER_EN"] = "TheMaker EN";
+Blockly.Msg["SPEECH_LLM_THEMAKER_EMOTION"] = "TheMaker emotion";
 Blockly.Msg["SPEECH_START_LLM"] = "%1 %2 Start LLM server";
 Blockly.Msg["SPEECH_START_LLM_TOOLTIP"] = "Start LLM server.";
 Blockly.Msg["SPEECH_CALL_LLM"] = "%1 %2 Say %3 to AI, as role %4";
-Blockly.Msg["SPEECH_CALL_LLM_TOOLTIP"] = "Send text to the LLM server and get a reply. The role sets how the robot should answer.";
+Blockly.Msg["SPEECH_CALL_LLM_TOOLTIP"] = "Send text to the LLM server and get a reply. The role sets how the robot should answer. With the TheMaker emotion model, the role is not used and one emotion name comes back.";
 Blockly.Msg["SPEECH_STOP_LLM"] = "%1 %2 Stop LLM server";
 Blockly.Msg["SPEECH_STOP_LLM_TOOLTIP"] = "Stop the LLM server.";
 
