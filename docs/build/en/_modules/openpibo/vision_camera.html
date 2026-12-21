@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
         <link rel="canonical" href="https://themakerrobot.github.io/openpibo-os.pibrain/_modules/openpibo/vision_camera.html">
 
-    <link rel="shortcut icon" href="../../_static/icon.png"><!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+    <link rel="shortcut icon" href="../../_static/icon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
         <title>openpibo.vision_camera - Help · piBrain</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
@@ -363,6 +363,9 @@
 
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'LIBCAMERA_LOG_LEVELS'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'3'</span>
 
+
+<span class="n">_IDE_JPEG_QUALITY</span> <span class="o">=</span> <span class="mi">70</span>   <span class="c1"># imshow_to_ide 가 모니터 화면(IDE)으로 보내는 그림 화질</span>
+
 <div class="viewcode-block" id="Camera">
 <a class="viewcode-back" href="../../libraries/vision_camera.html#openpibo.vision_camera.Camera">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Camera</span><span class="p">:</span>
@@ -636,7 +639,10 @@
 
     <span class="n">img</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">fx</span><span class="o">=</span><span class="n">ratio</span><span class="p">,</span> <span class="n">fy</span><span class="o">=</span><span class="n">ratio</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="n">cv2</span><span class="o">.</span><span class="n">INTER_AREA</span><span class="p">)</span>
     <span class="c1"># curl -X 'POST' -so /dev/null 'http://0.0.0.0/show' -H 'accept: application/json' -H 'Content-Type: multipart/form-data' -F 'data=@{filename};type=image/png'</span>
-    <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s1">'http://0.0.0.0/show'</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s1">'accept'</span><span class="p">:</span> <span class="s1">'application/json'</span><span class="p">},</span> <span class="n">files</span><span class="o">=</span><span class="p">{</span><span class="s1">'data'</span><span class="p">:</span> <span class="p">(</span><span class="s1">'filename'</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imencode</span><span class="p">(</span><span class="s1">'.jpg'</span><span class="p">,</span> <span class="n">img</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">tobytes</span><span class="p">(),</span> <span class="s1">'image/png'</span><span class="p">)})</span></div>
+    <span class="c1"># 화질 70(261221, 네트워크 점검) — 기본값 95 는 한 장이 약 2배였다. 도구 카메라와 같은 화질. [계속 반복] 안이면 쉬지 않고 보내서</span>
+    <span class="c1"># 20대가 같은 공유기를 쓰면 이것만으로 채널이 찬다</span>
+    <span class="n">ok</span><span class="p">,</span> <span class="n">buf</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imencode</span><span class="p">(</span><span class="s1">'.jpg'</span><span class="p">,</span> <span class="n">img</span><span class="p">,</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">cv2</span><span class="o">.</span><span class="n">IMWRITE_JPEG_QUALITY</span><span class="p">),</span> <span class="n">_IDE_JPEG_QUALITY</span><span class="p">])</span>
+    <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s1">'http://0.0.0.0/show'</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s1">'accept'</span><span class="p">:</span> <span class="s1">'application/json'</span><span class="p">},</span> <span class="n">files</span><span class="o">=</span><span class="p">{</span><span class="s1">'data'</span><span class="p">:</span> <span class="p">(</span><span class="s1">'filename'</span><span class="p">,</span> <span class="n">buf</span><span class="o">.</span><span class="n">tobytes</span><span class="p">(),</span> <span class="s1">'image/jpeg'</span><span class="p">)})</span></div>
 
 
 <div class="viewcode-block" id="Camera.resize">

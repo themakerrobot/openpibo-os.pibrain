@@ -303,6 +303,16 @@ socket.on("update", async (data) => {
     $("#mediapath").text(data["filepath"]);
     $("#image").prop("src", `data:image/jpeg;charset=utf-8;base64,${data["image"]}`);
   }
+  // [모니터 화면에 보여주기] 그림은 바이트 그대로 온다(261221, 네트워크 점검). 앞 그림 주소는 조금 뒤에 놓는다
+  // (실행 화면·크게 보기가 새 그림으로 바뀐 뒤)
+  if ("image_bin" in data) {
+    const url = URL.createObjectURL(new Blob([data["image_bin"]], { type: "image/jpeg" }));
+    const prev = window._pbLiveUrl;
+    window._pbLiveUrl = url;
+    $("#mediapath").text(data["filepath"]);
+    $("#image").prop("src", url);
+    if (prev) setTimeout(() => URL.revokeObjectURL(prev), 2000);
+  }
 
   if ("audio" in data) {
     $("#mediapath").text(data["filepath"]);

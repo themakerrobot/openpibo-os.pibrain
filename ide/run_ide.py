@@ -676,9 +676,9 @@ async def show_file(data: UploadFile = File(...)):
     # 받은 그림을 그대로 보낸다(261126). 전엔 /home/pi/.tmp.jpg 에 썼다가 다시 읽어서, [계속 반복] 안이면
     # 초당 수십 번 SD 카드에 썼다. 경로는 화면이 '실행 결과 그림' 으로 알아보는 이름표로만 쓴다(ide.js LIVE_PATH)
     tmp_path = '/home/pi/.tmp.jpg'
+    # 바이트 그대로 보낸다(261221, 네트워크 점검 — base64 는 +33%). 화면은 'image_bin' 을 Blob 으로 그린다(index.js)
     content = await data.read()
-    encoded_image = base64.b64encode(content).decode('utf-8')
-    await socket_manager.emit('update', {'image': encoded_image, 'filepath': tmp_path})
+    await socket_manager.emit('update', {'image_bin': content, 'filepath': tmp_path})
   except Exception as err:
     print(err)
     await socket_manager.emit('update', {'dialog': 'err_view', 'detail': str(err)})

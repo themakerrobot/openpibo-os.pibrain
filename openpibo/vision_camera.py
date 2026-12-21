@@ -18,6 +18,9 @@ import logging
 
 os.environ['LIBCAMERA_LOG_LEVELS'] = '3'
 
+
+_IDE_JPEG_QUALITY = 70   # imshow_to_ide 가 모니터 화면(IDE)으로 보내는 그림 화질
+
 class Camera:
   """
 Functions:
@@ -269,7 +272,10 @@ Functions:
 
     img = cv2.resize(img, (0, 0), fx=ratio, fy=ratio, interpolation=cv2.INTER_AREA)
     # curl -X 'POST' -so /dev/null 'http://0.0.0.0/show' -H 'accept: application/json' -H 'Content-Type: multipart/form-data' -F 'data=@{filename};type=image/png'
-    requests.post('http://0.0.0.0/show', headers={'accept': 'application/json'}, files={'data': ('filename', cv2.imencode('.jpg', img)[1].tobytes(), 'image/png')})
+    # 화질 70(261221, 네트워크 점검) — 기본값 95 는 한 장이 약 2배였다. 도구 카메라와 같은 화질. [계속 반복] 안이면 쉬지 않고 보내서
+    # 20대가 같은 공유기를 쓰면 이것만으로 채널이 찬다
+    ok, buf = cv2.imencode('.jpg', img, [int(cv2.IMWRITE_JPEG_QUALITY), _IDE_JPEG_QUALITY])
+    requests.post('http://0.0.0.0/show', headers={'accept': 'application/json'}, files={'data': ('filename', buf.tobytes(), 'image/jpeg')})
 
   def resize (self, img, w, h):
     """
