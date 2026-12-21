@@ -9,12 +9,12 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="stylesheet" href="../static/all.min.css" type="text/css" />
   <link rel="stylesheet" href="../static/pibo-ui.css?ver=261215v3" />
-  <link rel="stylesheet" href="../static/index.css?ver=261214v1" />
+  <link rel="stylesheet" href="../static/index.css?ver=261221v1" />
   <link rel="shortcut icon" href="../static/icon.png?ver=261124v1" type="image/png" />
 
   <script src="../static/socket.io.min.js"></script>
   <script src="../static/vendor/tfjs/tf.min.js"></script>
-  <script src="../static/ko2en.js?ver=261215v3"></script>
+  <script src="../static/ko2en.js?ver=261221v1"></script>
 </head>
 
 <body data-pb-help="classifier" class="pb pb-shell pb-refresh pb-v2" data-tab="learn">
@@ -99,7 +99,11 @@
       <section class="only-store store">
         <div class="sec-row">
           <h2 class="sec-title"><span data-key="tab_store"></span> · <code id="store_root"></code></h2>
-          <button type="button" class="pb-btn pb-btn--sm" id="store_refresh"><i class="fa-solid fa-rotate"></i><span data-key="refresh"></span></button>
+          <div class="sec-btns">
+            <button type="button" class="pb-btn pb-btn--sm" id="store_import" data-import><i class="fa-solid fa-file-import"></i><span data-key="st_import"></span></button>
+            <button type="button" class="pb-btn pb-btn--sm" id="store_refresh"><i class="fa-solid fa-rotate"></i><span data-key="refresh"></span></button>
+          </div>
+          <input type="file" id="import_input" accept=".zip,application/zip,application/x-zip-compressed" hidden data-aria-key="st_import">
         </div>
         <p class="muted" data-key="store_hint"></p>
         <div id="store_list"></div>
@@ -173,6 +177,6 @@
 
 
   <script src="../static/pibo-ui.js?ver=261216v2"></script>
-  <script type="module" src="../static/app.js?ver=261216v2"></script>
+  <script type="module" src="../static/app.js?ver=261221v1"></script>
 </body>
 </html>

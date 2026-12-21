@@ -88,7 +88,7 @@ PY=<파이썬> bash design/audit/func/run_all.sh ../openpibo-os.pibrain cards pl
 | F6 | `play` · `play_check.py` | 로봇 놀이 키우기 규칙(오라클 대조)·돌보기·입력·혼잣말·조종 동작 전부·픽셀 그림(LCD 픽셀까지)·그림첩·화면 버튼 전부 |
 | F7 | `tools` · `tools_check.py` | 두 도구 서버의 모든 기능(모터·표·내 동작·가져오기/내보내기·카메라 기능 15개·얼굴·USB 카메라·말하기·녹음·받아쓰기·LED·LCD·버튼, 파이보 [기기] 칸 센서·눈 LED·가슴 화면 — 부팅 서비스는 `FakeMCU`) + 화면 |
 | F8 | `chat` · `chat_check.py` | 대화 모델 넷 × 해 볼 말·도구 호출·멈춰·안전·맞장구·감정·서버 꺼짐·[정지]·[새 대화]·말하기 |
-| F9 | `classifier` · `classifier_check.py` | AI 가르치기 네 소스 모으기·가르치기·저장 → 로봇 `CustomClassifier` 답 대조·보관함·카메라 고르기·떠날 때 묻기·점검 페이지 |
+| F9 | `classifier` · `classifier_check.py` | AI 가르치기 네 소스 모으기·가르치기·저장 → 로봇 `CustomClassifier` 답 대조·보관함(**[가져오기]** — 받은 zip 다시 넣기·같은 이름이면 `_1`·예전 판(624) zip·나쁜 zip 막기, 261221)·카메라 고르기·떠날 때 묻기·점검 페이지 |
 | F10 | `launch` · `launch_check.py` | 대기 페이지 앱마다·사용권 묻기·종료 페이지·언어 |
 
 - 시험 그림(손 rps 예제·LFW 얼굴)은 **리포에 넣지 않는다** — `FUNC_SCRATCH`(기본 `/tmp/pibo_func`)의 `rps/`·`lfw/`, 없으면 그 소스는 SKIP. mediapipe 는 `CLS_PY`

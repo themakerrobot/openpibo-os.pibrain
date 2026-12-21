@@ -434,11 +434,22 @@ async def save_model(
     weights = await classifier_bin.read()
   except Exception as e:
     return err('err_model_bad', detail=str(e))
+  data = await samples.read() if samples is not None else b''
+  return write_model(folder, proj, clf, weights, data)
 
+
+def write_model(folder, proj, clf, weights, samples_data=b''):
+  """검사하고 모델 폴더를 쓴다 — [저장]·[가져오기] 같은 규칙. 응답(dict 또는 오류 JSONResponse)을 돌려준다"""
+  if not isinstance(proj, dict) or not isinstance(clf, dict):
+    return err('err_model_bad', detail='not an object')
   source = proj.get('source')
   if source not in EXTRACTORS or clf.get('format') != 'teachlab-classifier':
     return err('err_model_bad', detail=f'source={source}')
-  if len(weights) < 4 * int(clf.get('totalCount', 0)):
+  try:
+    total = int(clf.get('totalCount', 0))
+  except (TypeError, ValueError):
+    return err('err_model_bad', detail='totalCount')
+  if len(weights) < 4 * total:
     return err('err_model_bad', detail='weights too short')
 
   proj['name'] = os.path.basename(folder)
@@ -456,12 +467,10 @@ async def save_model(
     with open(os.path.join(tmp, 'classifier.bin'), 'wb') as f:
       f.write(weights)
     with open(os.path.join(tmp, 'labels.txt'), 'w', encoding='utf-8') as f:
-      f.write('\n'.join(clf.get('classes', [])) + '\n')
-    if samples is not None:
-      data = await samples.read()
-      if data:
-        with open(os.path.join(tmp, 'samples.json'), 'wb') as f:
-          f.write(data)
+      f.write('\n'.join(str(c) for c in clf.get('classes', [])) + '\n')
+    if samples_data:
+      with open(os.path.join(tmp, 'samples.json'), 'wb') as f:
+        f.write(samples_data)
     shutil.copy2(os.path.join(EXTRACTOR_DIR, extractor), os.path.join(tmp, extractor))
 
     # 다 쓴 뒤에 바꿔 끼운다 — 저장 중에 끊겨도 예전 모델이 반쯤 지워지지 않게
@@ -479,6 +488,101 @@ async def save_model(
 
   chown_pi(MODEL_ROOT)
   return {'ok': True, 'model': model_info(folder), 'path': folder}
+
+
+# ---------------------------------
+# 가져오기 — [내려받기]로 받은 zip 을 다시 넣는다(261221)
+# ---------------------------------
+# zip 안의 모델 파일만 읽는다(특징 모델·labels.txt 는 로봇의 것을 쓰고 새로 만든다 — 남이 준 파일을 그대로 두지 않게).
+# 받는 모양: <폴더>/project.json … (우리 [내려받기]) 또는 맨 위에 project.json … (파일만 압축)
+IMPORT_MAX = 64 * 1024 * 1024        # 올리는 zip
+IMPORT_FILE_MAX = 64 * 1024 * 1024   # 풀었을 때 읽는 파일 합(samples.json 이 가장 크다 — 보통 수 MB)
+IMPORT_READ = ('project.json', 'classifier.json', 'classifier.bin', 'samples.json')
+OLD_FORMAT = ('model.json', 'weightsspecs.json', 'weights.bin', 'model.keras', 'model.h5')
+
+
+def free_model_name(name):
+  """같은 이름이 있으면 '이름_1', '이름_2' … (IDE 올리기와 같은 규칙)"""
+  if model_dir(name) is not None and not os.path.exists(model_dir(name)):
+    return name
+  for i in range(1, 1000):
+    tail = f'_{i}'
+    cand = name[:MAX_NAME - len(tail)] + tail
+    d = model_dir(cand)
+    if d is not None and not os.path.exists(d):
+      return cand
+  return None
+
+
+def read_model_zip(data):
+  """zip 바이트 → (이름 후보, {파일 이름: 바이트}) 또는 오류 키"""
+  try:
+    z = zipfile.ZipFile(io.BytesIO(data))
+  except zipfile.BadZipFile:
+    return 'err_import_zip', None, None
+  entries = [i for i in z.infolist() if not i.is_dir()]
+  # 경로 조각 — '..'·절대 경로는 처음부터 받지 않는다(읽기만 하지만 이름 후보로 쓰므로)
+  parts = {}
+  for i in entries:
+    name = i.filename.replace('\\', '/')
+    segs = [x for x in name.split('/') if x]
+    if not segs or name.startswith('/') or any(x == '..' for x in segs):
+      return 'err_import_zip', None, None
+    if segs[0] == '__MACOSX' or segs[-1].startswith('._'):
+      continue
+    parts[i.filename] = segs
+  # project.json 이 있는 곳: 맨 위 또는 폴더 하나 아래. 둘 이상이면 어느 것인지 모른다
+  where = [tuple(s[:-1]) for s in parts.values() if s[-1] == 'project.json' and len(s) <= 2]
+  if len(set(where)) != 1:
+    if not where and any(s[-1].lower() in OLD_FORMAT for s in parts.values()):
+      return 'err_import_old', None, None
+    return 'err_import_none' if not where else 'err_import_many', None, None
+  prefix = where[0]
+  files = {}
+  total = 0
+  for fname, segs in parts.items():
+    if tuple(segs[:-1]) != prefix or segs[-1] not in IMPORT_READ:
+      continue
+    info = z.getinfo(fname)
+    if info.file_size > IMPORT_FILE_MAX:
+      return 'err_import_big', None, None
+    with z.open(info) as f:
+      blob = f.read(IMPORT_FILE_MAX + 1)
+    total += len(blob)
+    if len(blob) > IMPORT_FILE_MAX or total > IMPORT_FILE_MAX:
+      return 'err_import_big', None, None
+    files[segs[-1]] = blob
+  if 'classifier.json' not in files or 'classifier.bin' not in files:
+    return 'err_import_none', None, None
+  return None, (prefix[0] if prefix else ''), files
+
+
+@app.post('/api/models/import')
+async def import_model(file: UploadFile = File(...), name: str = Form('')):
+  data = await file.read(IMPORT_MAX + 1)
+  if len(data) > IMPORT_MAX:
+    return err('err_import_big', 413)
+  key, folder_name, files = await asyncio.to_thread(read_model_zip, data)
+  if key:
+    return err(key)
+  try:
+    proj = json.loads(files['project.json'].decode('utf-8'))
+    clf = json.loads(files['classifier.json'].decode('utf-8'))
+  except Exception as e:
+    return err('err_model_bad', detail=str(e))
+  # 이름: 준 이름 → zip 안 폴더 이름 → project.json 의 이름 → zip 파일 이름. 쓸 수 없는 이름이면 다음 것
+  stem = os.path.splitext(os.path.basename(file.filename or ''))[0]
+  base = None
+  for cand in (name, folder_name, proj.get('name') if isinstance(proj, dict) else '', stem, 'model'):
+    if clean_name(str(cand or '')):
+      base = clean_name(str(cand)); break
+  target = free_model_name(base)
+  if target is None:
+    return err('err_model_name')
+  res = await asyncio.to_thread(write_model, model_dir(target), proj, clf, files['classifier.bin'], files.get('samples.json', b''))
+  if isinstance(res, dict):
+    res['renamed'] = target != base
+  return res
 
 
 @app.get('/api/models/{name}/file/{fname}')

@@ -98,6 +98,7 @@ Collect examples with the camera and teach the AI, for example "this is a cat, t
    `Show the classification result on image (image)` draws the hand, face or body points and the class name on the picture
 
 The [Test] tab tries a saved model again. [Models] lets you test, keep training, rename, download (zip) or delete a model.
+**[Import]** at the top of [Models] puts a downloaded zip back (also one from another robot). If the name is taken, it is not overwritten — it goes in as `name_1`. Models made with the old version (624) can't be used; teach them again.
 
 ```{tip}
 Teach AI downloads its AI files (about 10 MB) the first time it opens. Open it once on every tablet before class and it
