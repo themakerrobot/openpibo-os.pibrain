@@ -80,7 +80,7 @@ PY=<파이썬> bash design/audit/func/run_all.sh ../openpibo-os.pibrain cards pl
 
 | ID | 묶음 · 스크립트 | 무엇을 돌리나 |
 |---|---|---|
-| F1 | `blocks` · `blocks_check.py` | 전체·쉬움 툴박스 모든 블록(한/영, 드롭다운 선택지마다) + 예제(국내·영문) → 파이썬 만들기·컴파일·가짜 `openpibo` 로 실행(실제 인자 검사·motion_db) |
+| F1 | `blocks` · `blocks_check.py` | 전체·쉬움 툴박스 모든 블록(한/영, 드롭다운 선택지마다) + 예제(국내·영문) → 파이썬 만들기·컴파일·가짜 `openpibo` 로 실행(실제 인자 검사·motion_db) · **F-BLK-…-EMO**: [대화 모델 고르기 (더메이커 감정)] + [AI에게 말하기] 를 진짜 `Dialog` 로(서버 요청만 가짜 — 학습 글·json_schema 감정 9가지·잘린 답·목록 밖·영어·빈 말·서버 꺼짐, 261221) |
 | F2 | `ide` · `ide_check.py` | 실제 `run_ide.py`: 파일 서랍(추가·이름·지우기·올리기·내려받기·복사·옮기기·경로 밖 막기)·열기·저장·실행·입력·정지·사용권·설정 API·공장 초기화가 지우는 것 |
 | F3 | `ui` · `ui_check.py` | 대문(카드 8개·설정 줄마다·WiFi 창) · 코딩 화면(서랍·블록/파이썬·쉬움/전체·단축키·오류 상자·예제 갤러리) 브라우저로 |
 | F4 | `boot` · `boot_check.py` | `booting.py` WiFi 저장 검사(SSID·비밀번호·EAP·셸 문자)·AP 모드 저장·스캔 해석·도움말 언어 |
