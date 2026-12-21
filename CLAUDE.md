@@ -808,6 +808,7 @@ Pibo 와 같다. Teachable Machine 계열(`vision_load_tm` `vision_predict_tm`
   (`global` 델타 그대로)
 - 블록 `[분류기 모델 … 불러오기]`(260929 전엔 '이미지 모델 설정하기'): 폴더 `mymodel`, 이름 칸에 모델 이름(기본값 '모델 이름'). 라벨 칸은 261001v1 에 뺐다 — 예전 저장본은 불러올 때 걷어낸다(Pibo CLAUDE.md '분류기'). 파이썬 `CustomClassifier.load(model_path)` 도 인자 하나(`label_path` 뺌). 표시는 `cf.draw(img)`·`predict(img, draw=True)`, 블록 `vision_predict_cf_vis`(261001v1, Pibo 와 같음)
   **예전 `model.keras` 는 못 읽는다**(불러오면 다시 학습하라는 오류). 의도한 호환 단절이다
+- **[가져오기](261221)** — 보관함에서 [내려받기] zip 을 다시 넣는다(`POST /api/models/import`, 같은 이름이면 `이름_1`, 예전 판(624) zip 은 안내). 규칙·막는 것은 Pibo CLAUDE.md '분류기' 의 [가져오기]. IDE 서랍의 zip 은 풀지 않는다
 - 지운 것: `tf.min-3.11.0.js` · MobileNetV2 가중치 · `model.json` · `jszip` · `tfjs_to_keras.py`(`/convert`)
 - 사물 인식(`vision_detect`)은 260930 에 Pibo 의 onnxruntime 방식으로 바꿨다(위 '사물 인식' 참고)
 - 기기 런타임(`onnxruntime`·`mediapipe`)은 **PiBrain 기기에서 확인 전** — IMAGE.md '분류기 런타임 확인'

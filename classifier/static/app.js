@@ -810,7 +810,10 @@ function renderTestLeft() {
 // 모델이 하나도 없을 때의 빈 화면: 안내 + [학습하러 가기](학습 탭으로)
 function noModelsHtml(cls) {
   return `<div class="pb-empty ${cls}"><i class="fa-solid fa-box-open" aria-hidden="true"></i><p>${esc(t('no_models'))}</p>` +
-    `<button type="button" class="pb-btn pb-btn--sm pb-btn--tint" data-goto="learn"><i class="fa-solid fa-graduation-cap"></i><span>${esc(t('go_train'))}</span></button></div>`;
+    `<button type="button" class="pb-btn pb-btn--sm pb-btn--tint" data-goto="learn"><i class="fa-solid fa-graduation-cap"></i><span>${esc(t('go_train'))}</span></button>` +
+    // 보관함이 비었을 때도 가져올 수 있게(261221) — 처음 쓰는 로봇에 다른 로봇에서 받은 모델을 넣는 경우
+    (cls === 'store-empty' ? `<button type="button" class="pb-btn pb-btn--sm" data-import><i class="fa-solid fa-file-import"></i><span>${esc(t('st_import'))}</span></button>` : '') +
+    `</div>`;
 }
 
 function renderTestRight() {
@@ -992,6 +995,36 @@ $('store_list').addEventListener('click', e => {
   else if (b.dataset.act === 'delete') deleteModel(name);
 });
 $('store_refresh').addEventListener('click', refreshModels);
+
+// 가져오기(261221) — [내려받기]로 받은 zip 을 다시 넣는다. 같은 이름이 있으면 서버가 '이름_1' 로 넣는다(덮어쓰지 않음)
+let importing = false;
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-import]');
+  if (b && !importing) $('import_input').click();
+});
+$('import_input').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f || importing) return;
+  importing = true;
+  document.querySelectorAll('[data-import]').forEach(x => { x.disabled = true; });
+  toast(t('import_busy'));
+  try {
+    const fd = new FormData();
+    fd.append('file', f, f.name);
+    const res = await fetch('/api/models/import', { method: 'POST', body: fd });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || !body.ok) { toast(t(body.error || 'err_model_save'), 'error'); return; }
+    const n = body.model.name;
+    toast(body.renamed ? t('import_renamed', n) : t('import_done', n), 'ok');
+    await refreshModels();
+  } catch (err) {
+    toast(t('err_model_save'), 'error');
+  } finally {
+    importing = false;
+    document.querySelectorAll('[data-import]').forEach(x => { x.disabled = false; });
+  }
+});
 
 $('cam_toggle').addEventListener('click', () => {
   S.camWanted = !S.camWanted;

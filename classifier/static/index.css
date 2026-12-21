@@ -57,6 +57,7 @@ body[data-tab="store"] .pb-resizer { display: none !important; }
 .sec-title { font-size: var(--pb-fs-s); font-weight: 700; color: var(--pb-text-dim); margin-top: 6px; }
 .sec-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
 .sec-row .sec-title { margin-top: 0; }
+.sec-btns { display: flex; gap: 8px; flex: none; }
 
 /* 소스 고르기 — 아이콘 위, 이름 아래 */
 .seg-wide { display: flex; width: 100%; height: auto; }
