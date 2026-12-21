@@ -117,7 +117,7 @@ const translations = {
   st_import:        { ko: "가져오기",                 en: "Import" },
   import_busy:      { ko: "모델을 가져오는 중…",      en: "Importing the model…" },
   import_done:      { ko: (n) => `"${n}" 모델을 가져왔어요.`, en: (n) => `Imported the model "${n}".` },
-  import_renamed:   { ko: (n) => `같은 이름이 있어서 새 이름으로 가져왔어요: "${n}"`, en: (n) => `A model with that name exists, so it was imported as "${n}".` },
+  import_renamed:   { ko: (n) => `같은 이름이 있어서 "${n}" 이름으로 가져왔어요.`, en: (n) => `A model with that name exists, so it was imported as "${n}".` },
   err_import_zip:   { ko: "zip 파일을 열지 못했어요.", en: "Could not open the zip file." },
   err_import_none:  { ko: "이 zip 에 모델 파일(project.json·classifier.json·classifier.bin)이 없어요.", en: "This zip has no model files (project.json, classifier.json, classifier.bin)." },
   err_import_many:  { ko: "이 zip 에 모델이 여러 개 있어요. 하나씩 넣어 주세요.", en: "This zip has more than one model. Import them one at a time." },
