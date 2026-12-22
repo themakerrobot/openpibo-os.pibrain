@@ -963,7 +963,98 @@
     if (rows.length > 4) add('small', '', '+' + (rows.length - 4));
   }
 
+  /* ── 개발자 스타일 화면 부품 (261222, 사용자 승인 시안) ─────────────────────────────
+     아래 파란 상태 줄 · '같은 일을 하는 코드' · 소리 파형. 기본 스타일에서는 아무것도 하지 않는다(코딩·도구·AI 가르치기·대화만) */
+  var DEV_BAR = {}, DEV_APPS = { code: 1, tools: 1, classifier: 1, llm: 1 };
+  function isDev() { return document.documentElement.getAttribute('data-style') === 'dev'; }
+  // key 마다 한 칸. 같은 key 로 다시 부르면 글자만 바뀌고, 빈 글자면 칸이 사라진다. right 면 오른쪽 끝
+  function devBar(key, txt, right) { DEV_BAR[key] = { t: txt == null ? '' : String(txt), r: !!right }; drawDevBar(); }
+  function drawDevBar() {
+    var bar = document.getElementById('pb_devbar');
+    if (!bar) return;
+    ['', 'r'].forEach(function (side) {
+      var box = bar.children[side ? 1 : 0];
+      Object.keys(DEV_BAR).forEach(function (k) {
+        var d = DEV_BAR[k], el = bar.querySelector('[data-k="' + k + '"]');
+        if (d.r !== !!side) return;
+        if (!d.t) { if (el) el.remove(); return; }
+        if (!el) { el = document.createElement('span'); el.setAttribute('data-k', k); box.appendChild(el); }
+        if (el.textContent !== d.t) el.textContent = d.t;
+      });
+    });
+  }
+  function initDevBar() {
+    var app = document.body.getAttribute('data-pb-help');
+    if (!isDev() || !DEV_APPS[app] || document.getElementById('pb_devbar')) return;
+    document.documentElement.classList.add('pb-has-devbar');
+    var f = document.createElement('footer');
+    f.id = 'pb_devbar'; f.className = 'pb-devbar';
+    f.innerHTML = '<div></div><div></div>';
+    document.body.appendChild(f);
+    DEV_BAR = Object.assign({ host: { t: 'pi@' + location.hostname, r: false } }, DEV_BAR);
+    drawDevBar();
+    // 상단바의 연결 칩(로봇 연결됨 등)을 상태 줄에도
+    var chip = document.querySelector('#onoff_val, .pb-conn');
+    if (chip) {
+      var sync = function () { devBar('state', chip.getAttribute('data-label') || chip.textContent); };
+      new MutationObserver(sync).observe(chip, { attributes: true, childList: true, characterData: true, subtree: true });
+      sync();
+    }
+  }
+  // 파이썬 글자를 색칠한 HTML 로(주석 · 글자 · 숫자 · 예약어 · 부르는 이름)
+  function pyHtml(src) {
+    var e = function (s) { return s.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
+    var re = /(#[^\n]*)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")|\b(from|import|as|for|in|while|if|else|def|return|True|False|None)\b|\b(\d+(?:\.\d+)?)\b|([A-Za-z_]\w*)(?=\()/g;
+    var out = '', at = 0, m;
+    while ((m = re.exec(src))) {
+      out += e(src.slice(at, m.index)) + '<i class="' + (m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : m[4] ? 'n' : 'f') + '">' + e(m[0]) + '</i>';
+      at = m.index + m[0].length;
+    }
+    return out + e(src.slice(at));
+  }
+  // 파이썬 글자 값('…') — 따옴표·역슬래시·줄바꿈을 막는다
+  function pyStr(s) { return "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, '\\n') + "'"; }
+  // 소리 파형: bars 는 0~1 값들. 비면 가운데 줄만
+  function waveSvg(bars) {
+    bars = bars || [];
+    var n = Math.max(1, bars.length), s = '';
+    bars.forEach(function (v, i) { var h = Math.max(.6, Math.min(1, v) * 70); s += '<rect x="' + (i * 4 + .7) + '" y="' + (75 - h).toFixed(1) + '" width="2.6" height="' + (h * 2).toFixed(1) + '"/>'; });
+    return '<svg class="pb-wave' + (bars.length ? '' : ' is-empty') + '" viewBox="0 0 ' + n * 4 + ' 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 75H' + n * 4 + '"/>' + s + '</svg>';
+  }
+
+  // 도구 [음성] 개발자 스타일 — 파형 칸과 코드 칸을 붙이고 손잡이를 돌려준다(파이보·PiBrain 도구가 같이 쓴다).
+  // o: {root: 붙일 곳, text(), voice(), mic: 마이크가 있나}
+  function devSpeech(o) {
+    var L = curLang() === 'en', vol = 80, info = null;
+    var mk = function (cls) { var s = document.createElement('section'); s.className = cls; s.innerHTML = '<h3 class="sd-h"></h3>'; o.root.appendChild(s); return s; };
+    var w = mk('sd-wave'), c = mk('sd-code');
+    w.insertAdjacentHTML('beforeend', '<div class="sd-wave__b"></div><p></p>');
+    c.insertAdjacentHTML('beforeend', '<pre class="pb-code"></pre>');
+    function wave(d) { if (d) info = d; drawWave(); }
+    function drawWave() {
+      L = curLang() === 'en';
+      w.querySelector('h3').innerHTML = '<b>waveform</b> ' + (L ? 'Microphone' : '마이크 소리');
+      w.querySelector('.sd-wave__b').innerHTML = waveSvg(info && info.bars);
+      w.querySelector('p').textContent = info && info.bars && info.bars.length ? info.sec + ' s' + (info.peak != null ? ' · peak ' + info.peak + ' dBFS' : '')
+        : (L ? 'Speak or record, and the sound shows here.' : '말하거나 녹음하면 들은 소리가 여기에 나와요.');
+    }
+    function code() {
+      L = curLang() === 'en';
+      var v = o.voice(), t = (o.text() || '').replace(/\s+/g, ' ').trim() || (L ? 'Hello!' : '안녕하세요!'), esp = v === 'espeak', f = "'/home/pi/hello.wav'", mic = o.mic();
+      var cls = [esp ? 'Speech' : 'SpeechOnDevice'].concat(mic ? ['SpeechToText'] : []);
+      c.querySelector('h3').innerHTML = '<b>' + (L ? 'The same thing in code' : '같은 일을 하는 코드') + '</b>';
+      c.querySelector('pre').innerHTML = pyHtml('from openpibo.speech import ' + cls.join(', ') + '\nfrom openpibo.audio import Audio\n\n' + cls[0] + '().tts(' + pyStr(t) + ',\n    ' + f + ', voice=' + pyStr(v) + ')\n' +
+        'Audio().play(' + f + ', ' + vol + ', False)' + (mic ? '\n\nprint(SpeechToText().listen(timeout=10))' : ''));
+      if (o.volume) o.volume(vol);
+    }
+    fetch('http://' + location.hostname + ':' + (new URLSearchParams(location.search).get('ide') || 80) + '/ui_volume', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) { vol = d.volume; code(); }, function () { /* 80 으로 둔다 */ });
+    drawWave(); code();
+    return { wave: wave, code: code, draw: function () { drawWave(); code(); } };
+  }
+
   window.PiboUI = {
+    devSpeech: devSpeech,
+    isDev: isDev, devBar: devBar, pyHtml: pyHtml, pyStr: pyStr, waveSvg: waveSvg,
     confirm: confirmBox,
     defaultVoice: defaultVoice,
     setLeaveGuard: setLeaveGuard,
@@ -1138,7 +1229,7 @@
     if (sel) sel.addEventListener('change', function () { setLangCookie(sel.value); });
   }
 
-  function initAll() { leaseStart(); initShell(); addThemeButton(); syncThemeButtons(); initFullscreen(); watchTitle(); markAlerts(); initBrand(); initHomeButton(); addHelpButton(); initNames(); initSteppers(); addAppMenu(); initLangCookie(); }
+  function initAll() { leaseStart(); initShell(); addThemeButton(); syncThemeButtons(); initFullscreen(); watchTitle(); markAlerts(); initBrand(); initHomeButton(); addHelpButton(); initNames(); initSteppers(); addAppMenu(); initLangCookie(); initDevBar(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
   else initAll();
 })();

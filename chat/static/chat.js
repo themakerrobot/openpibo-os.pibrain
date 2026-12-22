@@ -39,6 +39,7 @@
     renderTry();
     renderStatus();
     renderVoiceState();
+    renderDev();
   }
   var langSel = $('language');
   try { langSel.value = lang; } catch (e) { /* ko2en.js 를 못 받음 */ }
@@ -48,12 +49,41 @@
     applyLanguage();
   });
 
+  /* ── 개발자 스타일(261222, 사용자 승인 시안) — 대화 기록을 터미널처럼, 오른쪽에 같은 일을 하는 코드 ── */
+  var DEV = !!(window.PiboUI && PiboUI.isDev && PiboUI.isDev()), BOT = /brain/i.test(document.documentElement.getAttribute('data-product') || '') ? 'pibrain' : 'pibo';
+  var lastAsk = '';
+  function initDev() {
+    if (!DEV || $('dev_code')) return;
+    var main = document.querySelector('main.chat'), box = $('robot_box');
+    main.classList.add('is-dev');
+    main.querySelector('.chat-main').insertBefore($('model_bar'), $('status'));
+    main.appendChild(box);                                   // 로봇 칸을 오른쪽 끝으로 — 코드 · 할 수 있는 것
+    var s = document.createElement('section'); s.className = 'chat-dev'; s.id = 'dev_code';
+    s.innerHTML = '<h2 data-key="chat_dev_code"></h2><pre class="pb-code"></pre>';
+    box.insertBefore(s, box.firstChild);
+    text.parentNode.insertBefore(Object.assign(document.createElement('b'), { className: 'chat-ps', textContent: 'you \u203A' }), text);
+  }
+  function renderDev() {
+    if (!DEV || !$('dev_code')) return;
+    var m = st.model || 'general', kind = 'chat';
+    modelList.forEach(function (x) { if (x.name === m) kind = kindOf(x); });
+    var q = lastAsk || (kind === 'chat' ? tr('chat_try_hello') : kind === 'emotion' ? tr('chat_try_emo_happy') : tr('chat_try_look'));
+    $('dev_code').querySelector('pre').innerHTML = PiboUI.pyHtml(
+      "from openpibo.speech import Dialog\n\ndialog = Dialog()\ndialog.set_llm_model(" + PiboUI.pyStr(m) + ")\ndialog.start_llm()\n\nanswer = dialog.call_llm(\n    " + PiboUI.pyStr(q) + ")\nprint(answer)" +
+      (kind === 'chat' ? '' : '\n\n# ' + tr(kind === 'emotion' ? 'chat_dev_note_emo' : BOT === 'pibrain' ? 'chat_dev_note_b' : 'chat_dev_note').replace(/\n/g, '\n# ')));
+    var ready = st.warm === 'ready' && !switching;
+    PiboUI.devBar('model', st.model ? st.model + ' ' + tr(ready ? 'chat_dev_ready' : 'chat_dev_wait') : tr('chat_model_none'));
+    PiboUI.devBar('port', ':50020');
+    PiboUI.devBar('sound', tr(speakCk.checked ? 'chat_dev_sound_on' : 'chat_dev_sound_off'), true);
+  }
+
   /* ── 말풍선 ───────────────────────────────────────────────────────── */
   function scrollDown() { log.scrollTop = log.scrollHeight; }
   function bubble(who, body) {
     $('empty').hidden = true; placeTry();
     var row = document.createElement('div');
     row.className = 'msg msg--' + who;
+    if (DEV) row.setAttribute('data-who', who === 'me' ? 'you' : BOT);
     var b = document.createElement('div');
     b.className = 'msg__body';
     if (body != null) b.textContent = body;              // 모델 글은 textContent 로만 넣는다
@@ -93,7 +123,15 @@
     var m = document.createElement('div');
     m.className = 'msg__meta';
     m.textContent = d.sec + tr('chat_sec');
-    (d.tools || []).forEach(function (t) { m.appendChild(toolTag(t)); });
+    (d.tools || []).forEach(function (t) {
+      if (!DEV) { m.appendChild(toolTag(t)); return; }
+      var l = document.createElement('div'); l.className = 'msg__call' + (t[2] ? '' : ' is-fail');   // 터미널처럼: tool  불빛('빨강')  ok
+      l.innerHTML = '<i></i>(<u></u>) <b></b>';
+      l.querySelector('i').textContent = tr('chat_tool_' + t[0]);
+      l.querySelector('u').textContent = t[1] ? PiboUI.pyStr((lang === 'en' && TOOL_EN[t[1]]) || t[1]) : '';
+      l.querySelector('b').textContent = t[2] ? 'ok' : 'fail';
+      row.insertBefore(l, row.querySelector('.msg__body'));
+    });
     if (d.speak) {
       clearSpeaking();
       speakingTag = document.createElement('span');
@@ -118,7 +156,7 @@
   function send(msg) {
     msg = (msg || '').trim();
     if (!msg || waiting || !canSend()) return;
-    bubble('me', msg);
+    bubble('me', msg); lastAsk = msg; renderDev();
     clearSpeaking();                                        // 앞 대답 말하기는 서버가 멈춘다
     text.value = ''; autosize();
     var row = bubble('bot', null), body = row.firstChild;
@@ -297,13 +335,14 @@
     VOICES.forEach(function (v) {
       var o = document.createElement('option');
       o.value = v;
-      o.textContent = tr(v[0] === 'm' ? 'chat_voice_m' : 'chat_voice_f') + ' ' + v[1];
+      o.textContent = (DEV ? v + ' \u00B7 ' : '') + tr(v[0] === 'm' ? 'chat_voice_m' : 'chat_voice_f') + ' ' + v[1];
       voiceSel.appendChild(o);
     });
     voiceSel.value = keep;
   }
   function renderVoiceState() {
     voiceSel.disabled = !speakCk.checked;
+    if (DEV) renderDev();
     var s = speakCk.checked ? st.voice : 'off';
     $('voice_st').textContent = s === 'loading' ? tr('chat_voice_loading') : s === 'error' ? tr('chat_voice_error') : '';
     $('voice_st').dataset.state = s;
@@ -370,6 +409,7 @@
     $('model_bar').hidden = cards;
     $('robot_box').hidden = cards;
     renderCards(cards);
+    renderDev();
     $('try_box').hidden = !st.model;
     if (window.PiboArt && !$('robot_art').firstChild) $('robot_art').innerHTML = PiboArt.svg('hello');
     placeTry();
@@ -454,6 +494,7 @@
     $('retry_bt').hidden = key !== 'chat_st_failed';
     el.hidden = !key;
     sendBt.disabled = !waiting && !canSend();
+    renderDev();
     // 해 볼 말도 준비될 때까지 못 누르게(261126 — 전엔 눌러도 아무 일이 없었다)
     Array.prototype.forEach.call($('try').querySelectorAll('button'), function (b) { b.disabled = !canSend(); });
   }
@@ -499,6 +540,7 @@
       .catch(function () { /* 언로드 중 — 결과를 볼 일이 없다 */ });
   });
 
+  initDev();
   applyLanguage();
   loadModels();
   if (speakCk.checked) speakCk.dispatchEvent(new Event('change'));

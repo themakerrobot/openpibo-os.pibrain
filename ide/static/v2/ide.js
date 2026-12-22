@@ -145,6 +145,13 @@
   // 파일을 안 열었을 때 작업판 가운데에 [새 파일][예제 열기][내 파일 열기]. 전엔 빈 작업판뿐이고 블록을 끌면
   // '파일을 고르거나…' 경고창이 떴다(그 경고는 그대로 둔다). 바탕은 눌러도 지나가서 툴박스·블록 찾기는 그대로 쓴다
   var start = $id('v2_start');
+  // 파이썬 모드면 안내가 편집기 위에 뜨므로 편집기 테마(어둡게/밝게)를 따른다 — 화면 밝기와 다를 수 있다(261222)
+  function paintStart() {
+    if (!start) return;
+    var bd = $id('blocklyDiv'), tc = $id('theme_check');
+    if (!tc || (bd && bd.offsetParent !== null)) start.removeAttribute('data-ed');
+    else start.setAttribute('data-ed', tc.checked ? 'dark' : 'light');
+  }
   if (start) {
     var placeStart = function () {
       // 블록 모드면 툴박스 오른쪽 작업판에(툴박스를 가리지 않게)
@@ -164,6 +171,8 @@
       }
       start.style.left = Math.max(0, Math.round(left)) + 'px';
       start.classList.toggle('is-covered', covered);
+      start.classList.toggle('is-narrow', start.offsetWidth < 620);   // 개발자 스타일 시작 화면을 한 줄로(devmode.js)
+      paintStart();
     };
     var syncStart = function () {
       start.hidden = !!(cp.textContent || '').trim();
@@ -206,7 +215,7 @@
         if (blk && !blk.classList.contains('checked')) blk.click();
         if (typeof socket !== 'undefined') socket.emit('load_directory', '/home/pi/examples');
         setSide(true);
-      } else {
+      } else if (k === 'open') {
         setSide(true);
       }
     });
@@ -309,6 +318,7 @@
   var EDITOR_KEY = 'pibo_editor_theme';
   function applyEditor() {
     if (typeof codeEditor !== 'undefined') codeEditor.setOption('theme', themeCheck.checked ? 'pibo-dark' : 'pibo-light');
+    paintStart();
   }
   function syncEditor(theme) {
     themeCheck.checked = theme === 'dark';

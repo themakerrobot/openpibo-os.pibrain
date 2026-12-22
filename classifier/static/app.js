@@ -576,6 +576,13 @@ async function deleteModel(name) {
 // ═══════════════════════════════════════════════════════════
 // 그리기
 // ═══════════════════════════════════════════════════════════
+// 개발자 스타일 아래 상태 줄(키트 devBar, 261222) — 재료 · 종류 수 · 모은 예시 수
+function renderDevBar() {
+  if (!window.PiboUI || !PiboUI.isDev()) return;
+  const n = S.classes.reduce((a, c) => a + c.vecs.length, 0);
+  PiboUI.devBar('data', `${S.source} · classes ${S.classes.length} · samples ${n}`);
+}
+
 function renderAll() {
   renderLearnLeft();
   renderLearnRight();
@@ -692,6 +699,7 @@ function renderSteps(usable) {
 }
 
 function renderLearnRight() {
+  renderDevBar();
   const usable = S.classes.filter(c => c.vecs.length > 0).length;
   const tb = $('train_btn');
   tb.disabled = S.training || usable < 2;
