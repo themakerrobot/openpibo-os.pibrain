@@ -946,7 +946,7 @@
     box.classList.toggle('is-none', !text);
     box.textContent = '';
     function add(tag, cls, txt, to) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; (to || box).appendChild(e); return e; }
-    add('h4', '', opt.title);
+    add('strong', '', opt.title);
     if (!text) { add('p', 'pb-see__big', opt.empty); if (opt.hint) add('small', '', opt.hint); return; }
     var rows = opt.rows === false ? null : text.split(' | ').map(function (s) {
       var m = /^(.+)\((\d+(?:\.\d+)?)(%?)\)$/.exec(s);

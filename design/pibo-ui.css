@@ -1465,7 +1465,7 @@ body.pb-v2 .v-marker .label { font-size: 14px !important; }
    [시각](사진 바꾸기)은 결과가 없어 칸을 숨긴다 */
 .pb-see { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; padding: 16px 18px; border-radius: var(--r-card); background: var(--v2-tint); }
 .pb-see[hidden] { display: none; }
-.pb-see > h4 { margin: 0; font: var(--fw-b) 14px/1.3 var(--font-ui); color: var(--v2-tint-ink); }
+.pb-see > strong { margin: 0; font: var(--fw-b) 14px/1.3 var(--font-ui); color: var(--v2-tint-ink); }
 .pb-see__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(48px, 120px) 48px; gap: 12px; align-items: center; }
 .pb-see__row > b { font: var(--fw-b) 26px/1.25 var(--font-ui); color: var(--v2-ink); overflow-wrap: anywhere; }
 .pb-see__row + .pb-see__row > b { font-size: 19px; }
@@ -1475,7 +1475,7 @@ body.pb-v2 .v-marker .label { font-size: 14px !important; }
 .pb-see__big { margin: 0; font: var(--fw-b) 21px/1.4 var(--font-ui); color: var(--v2-ink); overflow-wrap: anywhere; word-break: keep-all; }
 .pb-see > small { font-size: 14px; color: var(--v2-ink-2); }
 .pb-see.is-none { background: var(--v2-sunken); }
-.pb-see.is-none > h4 { color: var(--v2-ink-3); }
+.pb-see.is-none > strong { color: var(--v2-ink-3); }
 
 /* 음성: 이름표 폭을 맞춘 줄들. 주 동작은 칸마다 하나([실행하기] · [녹음하기]) */
 body.pb-v2 .s-speak .speech-input-group { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -1887,6 +1887,7 @@ html[data-style="dev"] .pb-title::before, html[data-style="dev"] body.pb-v2 .mar
   border: 1px solid var(--v2-line-2); border-radius: var(--r-ctl); background: var(--v2-surface); color: var(--v2-ink);
   font: 600 13px/1 var(--font-ui); cursor: pointer; white-space: nowrap; }
 .pb-apps-bt > i { color: var(--v2-ink-2); font-size: 14px; }
+#pb_apps_bt.pb-apps-bt, body.pb-v2 .pb-header #pb_apps_bt.pb-apps-bt { font-size: 14px; }   /* 앱마다 버튼 글자 규칙이 달라 13·15px 로 섞였다(261222) */
 .pb-apps-bt:hover, .pb-apps-bt[aria-expanded="true"] { background: var(--v2-hover); }
 .pb-apps-bt:focus { outline: 3px solid var(--v2-focus); outline-offset: 1px; }
 .pb-apps { position: fixed; z-index: 1200; width: 440px; max-width: calc(100vw - 16px); padding: 12px;

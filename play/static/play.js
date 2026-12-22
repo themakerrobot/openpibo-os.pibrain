@@ -747,7 +747,7 @@
     document.documentElement.lang = L();
     $('language').value = L();
     each('[data-key]', function (e) { e.textContent = tr(e.getAttribute('data-key')); });
-    each('[data-title-key]', function (e) { var s = tr(e.getAttribute('data-title-key')); e.title = s; e.setAttribute('aria-label', s); });
+    each('[data-title-key]', function (e) { var s = tr(e.getAttribute('data-title-key')); e.title = s; if (!e.textContent.trim()) e.setAttribute('aria-label', s); });   // 글자가 있는 단추는 그 글자가 이름이다
     var name = tr('kids_title');
     $('app_title').textContent = name;
     document.title = name;   // 제품 이름 + IP 끝자리는 키트(fixTitle)가 앞에 붙인다(261125)

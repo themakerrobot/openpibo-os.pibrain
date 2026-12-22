@@ -3,6 +3,7 @@
 ──────────────────────────────────────────────────────────── */
 
 function applyLang() {
+  document.querySelectorAll('[data-title-key]').forEach(el => { const v = T[el.getAttribute('data-title-key')]; if (v) { el.title = v[lang] || v.ko; if (el.tagName === 'SELECT') el.setAttribute('aria-label', el.title); } });
   /* Static text nodes with data-key */
   document.querySelectorAll('[data-key]').forEach(el => {
     const key = el.getAttribute('data-key');
