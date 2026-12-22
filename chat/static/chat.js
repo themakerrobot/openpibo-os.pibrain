@@ -208,12 +208,12 @@
   }
 
   /* ── 해 볼 말 ─────────────────────────────────────────────────────── */
-  // 자리(261222, 사용자 승인 시안): 아직 말하지 않았으면 빈 가운데에 크게, 대화를 시작하면 옆(좁으면 입력 위)으로
+  // 자리(261222, 사용자 승인 시안): 아직 말하지 않았으면 빈 가운데에 크게, 대화를 시작하면 입력 위 한 줄로
   function placeTry() {
     var big = !!st.model && !$('empty').hidden, side = $('try_box'), main = document.querySelector('main.chat');
     main.classList.toggle('is-start', big);
     if (big) { if (side.parentNode !== $('empty')) $('empty').appendChild(side); }
-    else if (side.parentNode !== main) main.insertBefore(side, main.querySelector('.chat-voice'));
+    else { var v = main.querySelector('.chat-voice'); if (side.parentNode !== v.parentNode) v.parentNode.insertBefore(side, v); }
   }
   // 더메이커(도구 모델)면 도구를 쓰는 말 3개 — 파이보는 눈 불빛·보기·움직이기, PiBrain 은 몸이 없어 불빛·보기·불 끄기(261119, 사용자).
   // 일반 모델은 도구가 없어 예전 예시 그대로
@@ -231,12 +231,14 @@
     var ICON = { chat_try_eye_red: 'fa-lightbulb', chat_try_light_red: 'fa-lightbulb', chat_try_look: 'fa-eye',
                  chat_try_wave: 'fa-hand', chat_try_light_off: 'fa-power-off',
                  chat_try_emo_happy: 'fa-face-smile', chat_try_emo_sad: 'fa-face-frown', chat_try_emo_bored: 'fa-face-meh' };
+    var DESC = { chat_try_eye_red: 'chat_try_eye_d', chat_try_light_red: 'chat_try_light_d', chat_try_look: 'chat_try_look_d', chat_try_wave: 'chat_try_wave_d', chat_try_light_off: 'chat_try_off_d' };
     keys.forEach(function (k) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'pb-btn pb-btn--sm';
       var ic = document.createElement('i'); ic.className = 'fa-solid ' + (ICON[k] || 'fa-comment'); ic.setAttribute('aria-hidden', 'true');
       var sp = document.createElement('span'); sp.textContent = tr(k);
       b.appendChild(ic); b.appendChild(sp);
+      if (DESC[k]) b.setAttribute('data-d', tr(DESC[k]));   // 시작 화면에서 오른쪽에 보이는 설명(chat.css ::after)
       b.disabled = !canSend();
       b.addEventListener('click', function () { send(sp.textContent); });
       box.appendChild(b);
@@ -244,16 +246,19 @@
     renderCan(kind, pibrain);
   }
 
-  // 로봇이 할 수 있는 것(261202, 사용자) — 도구 모델일 때만, 해 볼 말 아래 접기(처음엔 접힘, 펼친 상태는 다시 그려도 그대로).
+  // 로봇이 할 수 있는 것(261202, 사용자) — 도구 모델일 때만, 왼쪽 로봇 아래 접기(261222, 처음엔 접힘 — 넓은 화면은 짧은 표 #can_mini). 펼친 상태는 다시 그려도 그대로.
   // 값은 chat/tools.py 의 COLORS·ACTIONS 와 pibo_chat.py 의 STOP·tool_switch — 그쪽이 바뀌면 문구도 같이
   function renderCan(kind, pibrain) {
     var d = $('can_box');
     if (!d) {
       d = document.createElement('details'); d.id = 'can_box'; d.className = 'chat-can';
-      $('try_box').appendChild(d);
+      $('robot_box').appendChild(d);
+      var mini = document.createElement('div'); mini.id = 'can_mini'; mini.className = 'chat-can-mini';   // 접혀 있을 때 보이는 짧은 표(넓은 화면)
+      $('robot_box').appendChild(mini);
     }
-    d.hidden = kind === 'chat';
+    d.hidden = $('can_mini').hidden = kind === 'chat';
     if (kind === 'chat') return;
+    renderMini(kind, pibrain);
     function item(icon, name, desc, sub) {
       return '<li><i class="fa-solid ' + icon + '" aria-hidden="true"></i><div><b>' + esc(tr(name)) + '</b><span>' + esc(tr(desc)) + '</span>' +
         (sub ? '<small>' + esc(tr(sub)) + '</small>' : '') + '</div></li>';
@@ -273,6 +278,14 @@
       (pibrain ? item('fa-hand', 'chat_can_move', 'chat_can_move_pb') : item('fa-hand', 'chat_can_move', 'chat_can_move_d', 'chat_can_walk_d')) + '</ul>' +
       '<div class="chat-can__box"><p>' + esc(tr('chat_can_stop')) + '</p><p>' + esc(tr('chat_can_switch')) + '</p></div>' +
       '<p class="chat-can__note">' + esc(tr('chat_can_limit')) + '</p>';
+  }
+
+  // 짧은 표 — 불빛 색은 chat/tools.py COLORS 순서(빨강부터)
+  function renderMini(kind, pibrain) {
+    var dots = ['255,0,0', '255,120,0', '255,220,0', '0,255,0', '0,0,255', '150,0,255', '255,255,255'].map(function (c) { return '<u style="background:rgb(' + c + ')"></u>'; }).join('');
+    var rows = kind === 'emotion' ? [['chat_can_emo', esc(tr('chat_mini_emo'))], ['chat_can_light', dots]]
+      : [['chat_can_light', dots], ['chat_can_look', esc(tr('chat_mini_look'))]].concat(pibrain ? [] : [['chat_can_move', esc(tr('chat_mini_move'))]]);
+    $('can_mini').innerHTML = rows.map(function (r) { return '<p><b>' + esc(tr(r[0])) + '</b><span>' + r[1] + '</span></p>'; }).join('');
   }
 
   /* ── 소리로 말하기 ────────────────────────────────────────────────── */
@@ -353,9 +366,10 @@
     $('empty').classList.toggle('is-pick', cards);
     // 카드로 고르는 동안은 위 [대화 모델] 칸을 숨긴다(같은 것이 두 번 보였다, 261126). 고른 뒤에 나타나 거기서 바꾼다
     $('model_bar').hidden = cards;
+    $('robot_box').hidden = cards;
     renderCards(cards);
     $('try_box').hidden = !st.model;
-    document.querySelector('main.chat').classList.toggle('has-side', !!st.model);
+    if (window.PiboArt && !$('robot_art').firstChild) $('robot_art').innerHTML = PiboArt.svg('hello');
     placeTry();
     renderTry();   // 모델에 따라 예시가 바뀐다
   }

@@ -11,12 +11,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 
 /* ── 상단바 (_templates/base.html, 261028) ─────────────────────
    다른 앱(design/pibo-ui.css 의 .pb-header)과 같은 48px 막대: 색은 키트 --v2-frame* 값 그대로
-   (학습지 261123 — 부드럽게 종이 #fbf7ef · 밝게 #ffffff · 어둡게 #24211c, 글씨 #2a2620 / #efe8db, 아래 1px 갈색 괘선).
+   (회사 색 층 261222 — 부드럽게 #f6f8fa · 밝게 #ffffff · 어둡게 #1b1f26, 아래 1px 옅은 선).
    넓은 화면은 Furo 사이드바·목차를 막대 아래에 붙이고, 63em 이하는 Furo 모바일 머리줄 대신 이 막대를 쓴다.
    구형 브라우저 기준(CLAUDE.md '디자인 시스템')이라 :has·중첩·color-mix·inset 줄임은 쓰지 않는다 */
 .pb-topbar {
-  --pb-frame: #fbf7ef; --pb-frame-2: rgba(74, 63, 46, .08); --pb-frame-3: rgba(74, 63, 46, .14);
-  --pb-frame-line: #4a3f2e; --pb-frame-ink: #2a2620;
+  --pb-frame: #f6f8fa; --pb-frame-2: rgba(34, 48, 60, .06); --pb-frame-3: rgba(34, 48, 60, .11);
+  --pb-frame-line: rgba(34, 48, 60, .11); --pb-frame-ink: #22303c;
   position: -webkit-sticky; position: sticky; top: 0; z-index: 35;   /* Furo 사이드바(30) 위, 목차 서랍(50) 아래 */
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   box-sizing: border-box; height: 48px; padding: 0 8px 0 16px; width: 100%; min-width: 0;
@@ -25,18 +25,19 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 }
 html[data-pb-theme="light"] .pb-topbar { --pb-frame: #ffffff; }
 html[data-pb-theme="dark"] .pb-topbar {
-  --pb-frame: #24211c; --pb-frame-2: rgba(255, 255, 255, .07); --pb-frame-3: rgba(255, 255, 255, .12);
-  --pb-frame-line: #b9ab92; --pb-frame-ink: #efe8db;
+  --pb-frame: #1b1f26; --pb-frame-2: rgba(255, 255, 255, .07); --pb-frame-3: rgba(255, 255, 255, .12);
+  --pb-frame-line: rgba(255, 255, 255, .1); --pb-frame-ink: #e8eaee;
 }
 .pb-topbar a, .pb-topbar a:visited, .pb-topbar a:hover { color: var(--pb-frame-ink); text-decoration: none; }
 .pb-topbar__brand { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden;
   font-size: 16px; font-weight: 700; letter-spacing: -.2px; white-space: nowrap; }
-.pb-topbar__brand b { font-weight: 400; font-family: "Gowun Batang", "Nanum Myeongjo", "AppleMyungjo", serif; font-size: 18px; letter-spacing: 0; }
+.pb-topbar__brand b { font-weight: 800; font-size: 17px; letter-spacing: -.02em; }
 .pb-topbar__icon { width: 20px; height: 20px; flex: none; }
-/* 앱 이름 — 다른 앱과 같은 테 두른 이름표(학습지 층, 261123) */
-.pb-topbar__app { font-size: 12.5px; font-weight: 700; line-height: 1; letter-spacing: 0; padding: 5px 10px; margin-left: 2px; border: 1px solid #1f5f7a;
-  border-radius: 999px; color: #12455c; background: #fff; overflow: hidden; text-overflow: ellipsis; }
-html[data-pb-theme="dark"] .pb-topbar__app { border-color: #7fb6cf; color: #b8dbea; background: #24211c; }
+.pb-topbar__icon--pibo { width: 28px; height: 28px; }
+/* 앱 이름 — 다른 앱과 같이 얇은 세로선 뒤 보조 글자(키트 .pb-header__app) */
+.pb-topbar__app { font-size: 14px; font-weight: 600; line-height: 1; padding: 0 0 0 12px; margin-left: 2px; border-left: 1px solid rgba(34, 48, 60, .24);
+  opacity: .82; overflow: hidden; text-overflow: ellipsis; }
+html[data-pb-theme="dark"] .pb-topbar__app { border-left-color: rgba(255, 255, 255, .22); }
 .pb-topbar__right { display: flex; align-items: center; gap: 2px; flex: none; }
 .pb-topbar__btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box;
   height: 32px; min-width: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent;
@@ -110,23 +111,23 @@ body[data-theme="dark"] .sidebar-search:focus { border-color: #7aa7ff; box-shado
 /* 부드럽게(쿠키 pibo_theme=soft, 기본) — IDE·도구의 부드럽게와 같은 옅은 청회색 면(pibotheme.js 가 html 에 data-pb-theme 를 단다).
    흰 바탕이 오래된 노트북 패널에서 눈부신 것을 줄인다. 색 값은 키트(design/pibo-ui.css '디자인 토큰')와 같다 */
 html[data-pb-theme="soft"] body[data-theme="light"] {
-  --color-background-primary: #f5f6fa;
-  --color-background-secondary: #eceef4;
-  --color-background-hover: #e5e8ef;
-  --color-background-border: #dcdfe7;
-  --color-sidebar-background: #eceef4;
-  --color-sidebar-background-border: #dcdfe7;
-  --color-sidebar-search-background: #fdfdff;
-  --color-code-background: #eceef4;
-  --color-inline-code-background: #e5e8ef;
-  --color-table-header-background: #eceef4;
+  --color-background-primary: #f6f8fa;
+  --color-background-secondary: #e9eef4;
+  --color-background-hover: #dfe6ee;
+  --color-background-border: #d3dbe4;
+  --color-sidebar-background: #e9eef4;
+  --color-sidebar-background-border: #d3dbe4;
+  --color-sidebar-search-background: #fdfdfe;
+  --color-code-background: #e9eef4;
+  --color-inline-code-background: #dfe6ee;
+  --color-table-header-background: #e9eef4;
 }
 
 /* ── 왼쪽 위 이름 ───────────────────────────────────────────── */
 .sidebar-brand { padding: 1.25rem 1rem .75rem; margin: 0; }
 .sidebar-brand-text { font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; color: var(--color-foreground-primary);
   display: inline-flex; align-items: center; gap: .5rem; }
-.sidebar-brand-text::before { content: ""; width: 12px; height: 12px; border-radius: 4px; background: #fbc92d;
+.sidebar-brand-text::before { content: ""; width: 12px; height: 12px; border-radius: 4px; background: #2563c9;
   box-shadow: 0 0 0 3px rgba(251, 201, 45, .25); flex: none; }
 .sidebar-tree .caption, .sidebar-tree :not(.caption) > .caption-text {
   font-size: .72rem; letter-spacing: .06em; color: var(--color-foreground-muted); font-weight: 700; }
@@ -184,7 +185,7 @@ code.literal { border-radius: 5px; padding: .1em .35em; font-size: .88em; }
 .pb-card:hover { transform: translateY(-2px); border-color: var(--color-brand-primary);
   box-shadow: 0 8px 22px rgba(15, 23, 42, .08); }
 .pb-card b { font-size: 1.08rem; font-weight: 700; display: flex; align-items: center; gap: .5rem; }
-.pb-card b::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fbc92d; flex: none; }
+.pb-card b::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2563c9; flex: none; }
 .pb-card span { font-size: .9rem; line-height: 1.5; color: var(--color-foreground-secondary); }
 @media (max-width: 560px) { .pb-cards { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .pb-card { transition: none; } .pb-card:hover { transform: none; } }

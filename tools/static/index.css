@@ -104,6 +104,10 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .card-desc { margin: -4px 0 12px; font-size: var(--fs-sm); color: var(--c-ink-2); }
 .form-label { display: block; margin: 0 0 6px; font-size: var(--fs-sm); font-weight: var(--fw-b); color: var(--c-ink-2); }   /* 구역 이름 = 키트 .pb-label */
 
+/* 오른쪽 판 안에 또 상자가 겹치지 않게 — 줄 하나로 나눈다(261222) */
+.tl-side .card { padding: 4px 4px 16px; border: 0; border-radius: 0; background: transparent; }
+.tl-side .card + .card { padding-top: 16px; border-top: 1px solid var(--c-line); }
+
 /* ── 버튼 ────────────────────────────────────────────────────────────── */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -155,9 +159,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .led-pick { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: var(--c-ink-2); cursor: pointer; }
 .led-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .led-row label { width: 16px; font-size: 14px; font-weight: 800; }
-.led-row label.r { color: #d6393f; }
-.led-row label.g { color: #1f9d62; }
-.led-row label.b { color: #3b6fd8; }
+.led-row label.r { color: #c9302c; }
+.led-row label.g { color: #157a4b; }
+.led-row label.b { color: #2563c9; }
 :root[data-theme="dark"] .led-row label.r { color: #ff8a8e; }
 :root[data-theme="dark"] .led-row label.g { color: #5fd49a; }
 :root[data-theme="dark"] .led-row label.b { color: #8fb0ff; }
@@ -206,10 +210,10 @@ button, input, textarea, select { font: inherit; color: inherit; }
    (자리 = viewBox 680×520 의 160,84 / 240×320 — 바꾸면 .dev-screen·.dev-badge 의 % 도 같이) */
 /* 261203: 두 칸을 다른 앱(파이보 도구·AI 가르치기)처럼 바탕 위 둥근 흰 판으로 — 전엔 화면 끝까지 붙은 칸이라 두 제품이 달라 보였다 */
 .tl-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(380px, 1fr); gap: var(--sp-4); padding: var(--sp-4); background: var(--v2-canvas, var(--c-bg)); }
-.tl-device, .tl-side { border: 1px solid var(--v2-line); border-radius: var(--r-card); background: var(--v2-raise); box-shadow: var(--pb-sheet-sh, 0 1px 2px rgba(16,24,40,.06)); overflow: hidden; }
+.tl-device, .tl-side { border: 1px solid var(--pb-sheet-line, var(--v2-line)); border-radius: var(--r-card); background: var(--v2-surface); box-shadow: var(--pb-sheet-sh, 0 1px 2px rgba(16,24,40,.06)); overflow: hidden; }
 .tl-device {
   min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3);
-  padding: var(--sp-5);
+  padding: var(--sp-5); background: var(--v2-robot); --v2-ink-3: var(--v2-ink-2);   /* 로봇 자리 — 하늘색(261222) */
 }
 .tl-side .tl-main { background: transparent; }
 /* 그림 폭 = 칸 폭과 '남는 높이 × 680/520' 중 작은 것(그림이 칸에 다 들어오게) */
@@ -253,7 +257,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .dev-btn.on circle { fill: var(--v2-accent); stroke: #fff; stroke-width: 4; }
 .dev-btn.on text { fill: #fff; }
 #dev-led, #dev-led-glow { transition: fill .15s, opacity .15s; }
-.dev-note { margin: 0; font-size: var(--fs-xs); color: var(--c-ink-3); text-align: center; }
+.dev-note { margin: 0; font-size: var(--fs-xs); color: var(--v2-ink-2); text-align: center; }
 
 .tl-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 /* 탭 줄(예전 왼쪽 레일): 아이콘 + 이름, 고른 것은 옅은 파랑 */

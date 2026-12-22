@@ -72,13 +72,10 @@ body[data-tab="store"] .pb-resizer { display: none !important; }
 
 /* ── 종류 카드 ────────────────────────────────────────────── */
 #cls_list { display: flex; flex-direction: column; gap: 10px; }
-.cls-card {   /* 판 안 카드는 선 대신 면(통합 솔루션 261201) */
-  background: var(--v2-sunken);
-  border: 1px solid transparent;
-  border-radius: var(--pb-radius);
-  padding: 10px;
+.cls-card {   /* 칸 안에 또 칸이 겹치지 않게 — 상자 없이 위 줄 하나로 나눈다(261222) */
+  border-top: 1px solid var(--v2-line);
+  padding: 12px 0 4px;
   display: flex; flex-direction: column; gap: 8px;
-  box-shadow: var(--pb-shadow);
 }
 .cls-head { display: flex; align-items: center; gap: 6px; }
 .cls-name { flex: 1 1 auto; min-width: 0; font-weight: 700; }

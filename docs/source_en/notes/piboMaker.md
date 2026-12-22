@@ -169,7 +169,7 @@ Chat in text with the language model (LLM) that runs inside piBrain. Choose a mo
 
 TheMaker listens and **chooses a tool by itself**. The tool it ran appears in small text under the answer (for example `Light red`).
 
-- **Things to try** are shown large in the middle at first, and move to the **[Try saying]** box once you start chatting (to the right on wide screens, above the input on narrow ones).
+- **Things to try** are shown large in the middle at first, and move to the **[Try saying]** row above the input once you start chatting.
 - Open **[What the robot can do]** to see the values each tool can use (light colors, motions), phrases like "stop" and "just talk", and what it cannot do (it starts folded).
 
 | Tool | Try saying | What it does |

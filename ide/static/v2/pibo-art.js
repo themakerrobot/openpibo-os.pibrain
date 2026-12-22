@@ -1,17 +1,17 @@
 /* 파이보 캐릭터 장면 — 대문 카드 그림(코딩 · 도구 · AI 가르치기 · 대화 · 카드 코딩 · 로봇 놀이 · 키우기 · 설정 · 도움말)
    + 체험 앱 처음 화면 그림(도전 · 내 재주 · 조종하기 · 픽셀 그림, 261123) + 머리 캐릭터(face). PiBrain 은 머리가 보드(검은 화면 속 하늘색 얼굴 · 카메라 · 버튼 넷)인 같은 몸.
    파이보·PiBrain 같은 파일(ide/static/v2/pibo-art.js). 그림 파일 없이 SVG 로 직접 그렸다(회사 캐릭터라 그대로 따라도 된다 — 사용자).
-   261222(사용자): 회사 캐릭터 그림에서 비율을 재서 다시 그렸다 — 옆으로 넓은 둥근 머리(높이 = 폭의 87%) · 굵고 짙은 청회색 선(#435355) + 음영 없는 흰색 ·
-   큰 동그란 안경(다리는 짧게, 머리 끝에 닿지 않음) · 가운데로 살짝 모인 눈 · 옅고 둥근 볼 · 청회색 입 + 분홍 혀 · 청록 고리 안테나(작은 고리 둘) ·
-   배가 볼록한 몸(가슴 명찰) · 벙어리장갑 같은 팔 · 넓은 발. 키우기 친구(play/static/pet.js)도 같은 얼굴이다. PiBrain 은 머리만 보드 */
+   261222(사용자 — '우리 회사 캐릭터니까 똑같이'): 회사 캐릭터 그림에서 비율·색을 재서 그대로 그렸다. 외곽선 대신 음영(id+'h'·'g' 그라데이션)과 아주 옅은 테 ·
+   새까만 눈 + 흰 반짝임 · 굵은 검은 동그란 안경 · 진한 분홍 볼 · 짙은 입 + 분홍 혀 · 파란 고리 안테나(작은 고리 둘) · 검은 명찰.
+   키우기 친구(play/static/pet.js)·아이콘(design/marks/pibo.svg)도 같은 얼굴이다. PiBrain 은 머리만 보드 */
 (function (root) {
   'use strict';
-  var C = { ol: '#435355', line: '#aab4c3', dark: '#1d2127', teal: '#22aeb6', cyan: '#1fb5d6',
+  var C = { ol: '#d3ccd8', ink: '#1c1c1e', line: '#aab4c3', dark: '#1d2127', teal: '#22aeb6', cyan: '#1fb5d6',
             metal: '#8e99a8', metal2: '#c8d0da', spark: '#ffbf2e' };
   var n = 0, PB = false;   // PB: 지금 그리는 것이 PiBrain(머리가 보드)
   function f(v) { return Math.round(v * 100) / 100; }
   function rot(p, a) { var r = a * Math.PI / 180; return [p[0] * Math.cos(r) - p[1] * Math.sin(r), p[0] * Math.sin(r) + p[1] * Math.cos(r)]; }
-  function W(id) { return 'fill="#fff" stroke="' + C.ol + '" stroke-width="1.7" stroke-linejoin="round"'; }
+  function W(id) { return 'fill="url(#' + id + 'g)" stroke="' + C.ol + '" stroke-width=".8" stroke-linejoin="round"'; }
   function rr(x, y, w, h, r, attr, ry) { return '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(h) + '" rx="' + f(r) + '"' + (ry ? ' ry="' + f(ry) + '"' : '') + ' ' + attr + '/>'; }
 
   /* 팔 — 어깨(px,py)에서 아래로 늘어진 짧은 팔 + 동그란 손을 a 도 돌린다(+ 시계 방향). side: -1 왼쪽(화면 왼쪽) / 1 오른쪽 */
@@ -20,7 +20,7 @@
     var q = ' C-5.4 4 -6.9 ' + (9.5 + len) + ' -6.9 ' + (15 + len) + ' A6.9 6.9 0 1 0 6.9 ' + (15 + len) + ' C6.9 ' + (9.5 + len) + ' 5.4 4 ';
     var s = '<g transform="translate(' + px + ' ' + py + ') rotate(' + a + ')">' + (front
       ? '<path d="M-5 1' + q + '5 1 A5 5 0 0 0 -5 1 Z" ' + W(id) + '/></g>'
-      : '<path d="M-5 -5' + q + '5 -5 Z" fill="#fff"/><path d="M-5 -4' + q + '5 -4" fill="none" stroke="' + C.ol + '" stroke-width="1.7" stroke-linecap="round"/></g>');
+      : '<path d="M-5 -5' + q + '5 -5 Z" fill="url(#' + id + 'g)"/><path d="M-5 -4' + q + '5 -4" fill="none" stroke="' + C.ol + '" stroke-width=".8" stroke-linecap="round"/></g>');
     var h = rot([0, 16 + len], a);
     return { svg: s, hand: [px + h[0], py + h[1]] };
   }
@@ -37,35 +37,41 @@
     // 팔(몸 뒤)
     if (!o.Lfront) s += L.svg; if (!o.Rfront) s += R.svg;
     // 몸통 · 가슴 명찰
-    s += '<path d="M48 66 C43 72 40.6 79 40.6 85.4 C40.6 90 42 93 45 95.4 Q60 100 75 95.4 C78 93 79.4 90 79.4 85.4 C79.4 79 77 72 72 66 Z" fill="#fff"/>' +
-         '<path d="M45.2 71.6 C41.8 76 40.6 80.4 40.6 85.4 C40.6 89.6 42 92.4 45 94.4 M74.8 71.6 C78.2 76 79.4 80.4 79.4 85.4 C79.4 89.6 78 92.4 75 94.4 M52.6 95.4 Q60 97.6 67.4 95.4" fill="none" stroke="' + C.ol + '" stroke-width="1.7" stroke-linecap="round"/>' +
-         rr(53.6, 75.6, 12.8, 5.3, 2.4, 'fill="' + C.ol + '"');
+    s += '<path d="M48 66 C43 72 40.6 79 40.6 85.4 C40.6 90 42 93 45 95.4 Q60 100 75 95.4 C78 93 79.4 90 79.4 85.4 C79.4 79 77 72 72 66 Z" fill="url(#' + id + 'g)"/><ellipse cx="60" cy="71" rx="15" ry="4.6" fill="url(#' + id + 'n)"/>' +
+         '<path d="M45.2 71.6 C41.8 76 40.6 80.4 40.6 85.4 C40.6 89.6 42 92.4 45 94.4 M74.8 71.6 C78.2 76 79.4 80.4 79.4 85.4 C79.4 89.6 78 92.4 75 94.4 M52.6 95.4 Q60 97.6 67.4 95.4" fill="none" stroke="' + C.ol + '" stroke-width=".8" stroke-linecap="round"/>' +
+         rr(54.2, 77.2, 11.6, 6.2, 1.3, 'fill="#3b3c3f" transform="rotate(' + (o.tilt || 0) * .5 + ' 60 80)"') + '<path d="M55.4 78.2 H64.6" stroke="#77787c" stroke-width=".6" stroke-linecap="round"/>';
     if (o.Lfront) s += L.svg; if (o.Rfront) s += R.svg;
     // 머리(살짝 기울일 수 있음)
     var h = '<g transform="rotate(' + (o.tilt || 0) + ' 60 72)">';
     if (PB) { s += rr(54, 61.5, 12, 5, 2, W(id)); return { svg: s + boardHead(id, o, h) + '</g>', L: L.hand, R: R.hand }; }
     // 안테나(학사모를 쓰면 안 보임)
-    var ring = function (w, c) { return '<g fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round"><path d="M60 13.8 V17.4"/><circle cx="60" cy="7.6" r="5.5"/></g>'; };
-    if (!o.cap) h += ring(3.5, C.ol) + '<circle cx="64.4" cy="3.9" r="3.1" fill="' + C.ol + '"/><circle cx="54.9" cy="10.6" r="3.1" fill="' + C.ol + '"/>' + ring(1.75, C.teal) +
-         '<circle cx="64.4" cy="3.9" r="1.65" fill="' + C.ol + '" stroke="' + C.teal + '" stroke-width="1.3"/><circle cx="54.9" cy="10.6" r="1.65" fill="' + C.ol + '" stroke="' + C.teal + '" stroke-width="1.3"/>';
-    h += '<path d="M60 16.6 C79.5 16.6 91 28.4 91 43.8 C91 60 79 70.2 60 70.2 C41 70.2 29 60 29 43.8 C29 28.4 40.5 16.6 60 16.6 Z" ' + W(id) + '/>';
-    h += '<circle cx="41.1" cy="55.6" r="5.3" fill="#fbcfdb"/><circle cx="78.9" cy="55.6" r="5.3" fill="#fbcfdb"/>';
+    if (!o.cap) h += antennaSvg(id);
+    h += '<path d="M60 17.8 C78.8 17.8 91.4 28.8 91.4 43.6 C91.4 59 79.4 69 60 69 C40.6 69 28.6 59 28.6 43.6 C28.6 28.8 41.2 17.8 60 17.8 Z" fill="url(#' + id + 'h)" stroke="' + C.ol + '" stroke-width=".7"/>';
+    var tx = o.tilt ? (o.tilt > 0 ? 1.3 : -1.3) : 0;
+    h += '<g transform="translate(' + tx + ' 0)"><circle cx="40.4" cy="54.6" r="5.6" fill="#fc94b8"/><circle cx="79.6" cy="54.6" r="5.6" fill="#fc94b8"/>';
     var lx = (o.look || 0) * .7, ly = (o.lookY || 0) * .7;
-    [45.5, 74.5].forEach(function (cx, k) {
-      var happy = o.eyes === 'happy' || (o.eyes === 'wink' && k === 1), px = cx + (k ? -1.9 : 1.9) + lx, py = 44.6 + ly;
-      h += happy ? '<path d="M' + f(cx - 5) + ' 46.6 Q' + cx + ' 40.2 ' + f(cx + 5) + ' 46.6" stroke="' + C.ol + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
-        : '<circle cx="' + f(px) + '" cy="' + f(py) + '" r="5.5" fill="' + C.ol + '"/><circle cx="' + f(px + 2) + '" cy="' + f(py - 1.5) + '" r="1.45" fill="#d3dde3"/>';
+    [47.9, 72.1].forEach(function (cx, k) {
+      var happy = o.eyes === 'happy' || (o.eyes === 'wink' && k === 1), px = cx + lx, py = 45.4 + ly;
+      h += happy ? '<path d="M' + f(cx - 5) + ' 47.4 Q' + cx + ' 40.2 ' + f(cx + 5) + ' 47.4" stroke="' + C.ink + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+        : '<circle cx="' + f(px) + '" cy="' + f(py) + '" r="5.6" fill="' + C.ink + '"/><circle cx="' + f(px + 1.9) + '" cy="' + f(py - 2.3) + '" r="1.65" fill="#fff"/>';
     });
-    h += '<g fill="none" stroke="' + C.ol + '" stroke-width="1.5" stroke-linecap="round"><circle cx="45.5" cy="43.6" r="11.4"/><circle cx="74.5" cy="43.6" r="11.4"/>' +
-         '<path d="M57 42.4 Q60 40.4 63 42.4"/><path d="M34 42.8 H31.8"/><path d="M86 42.8 H88.2"/></g>';
+    h += '<g fill="none" stroke="#2b2a2b" stroke-width="1.5" stroke-linecap="round"><circle cx="46" cy="44.4" r="10.9"/><circle cx="74" cy="44.4" r="10.9"/>' +
+         '<path d="M57 43.6 Q60 41.6 63 43.6"/><path d="M35.6 42.6 Q32.6 41 ' + f(30.2 - tx) + ' 41.8"/><path d="M84.4 42.6 Q87.4 41 ' + f(89.8 - tx) + ' 41.8"/></g>';
     h += o.mouth === 'o'
-      ? '<ellipse cx="60" cy="57" rx="3.1" ry="3.7" fill="' + C.ol + '"/>'
-      : '<path d="M54.9 52.9 Q60 54 65.1 52.9 Q65.6 60.6 60 60.6 Q54.4 60.6 54.9 52.9 Z" fill="' + C.ol + '" stroke="' + C.ol + '" stroke-width="1.2" stroke-linejoin="round"/>' +
-        '<ellipse cx="60" cy="58.4" rx="3.3" ry="1.8" fill="#fb8883"/>';
+      ? '<ellipse cx="60" cy="58.4" rx="3.2" ry="3.9" fill="#4a0b10"/><ellipse cx="60" cy="60.4" rx="2.2" ry="1.6" fill="#fb6e89"/>'
+      : '<clipPath id="' + id + 'c"><path id="' + id + 'k" d="M55.6 53 Q60 54.6 64.4 53 Q66.2 52.6 66.2 55 Q65.8 62.8 60 62.8 Q54.2 62.8 53.8 55 Q53.8 52.6 55.6 53 Z"/></clipPath>' +
+        '<g clip-path="url(#' + id + 'c)"><rect x="52" y="50" width="16" height="14" fill="#4a0b10"/><ellipse cx="60" cy="62.4" rx="5.4" ry="4.8" fill="#fb6e89"/></g>';
+    h += '</g>';
     if (o.cap) h += '<g transform="translate(0 -3)">' + capSvg() + '</g>';
     h += '</g>';
     s += h;
     return { svg: s, L: L.hand, R: R.hand };
+  }
+
+  function antennaSvg(id) {
+    var B = 'url(#' + id + 'b)';
+    return '<g transform="translate(64.2 7.4)"><path d="M-3.2 6.4 H3.2 L2.9 12 H-2.9 Z" fill="' + B + '" transform="translate(-.4 0)"/><circle r="6.6" fill="none" stroke="#0594dc" stroke-width="4"/><circle r="7.2" fill="none" stroke="#45bbf7" stroke-width="1" opacity=".75"/>' +
+      [[-6.2, -2.4], [6.4, .4]].map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="2.3" fill="#fff" stroke="#0594dc" stroke-width="2"/><circle cx="' + q[0] + '" cy="' + q[1] + '" r="2.8" fill="none" stroke="#45bbf7" stroke-width=".5" opacity=".8"/>'; }).join('') + '</g>';
   }
 
   /* PiBrain 머리 — 보드(검은 화면 속 하늘색 얼굴 · 카메라 · 버튼 넷 · 아래 연결부). 파이보 머리 자리에 같은 크기로 */
@@ -95,7 +101,11 @@
       '<path d="M77.4 25.6 h3.2 l.6 4.6 h-4.4 z" fill="#f2b632"/>';
   }
   function defs(id) {
-    return '<defs><linearGradient id="' + id + 'm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a7b1bf"/><stop offset=".5" stop-color="#d5dbe3"/><stop offset="1" stop-color="#8e99a8"/></linearGradient></defs>';
+    return '<defs><radialGradient id="' + id + 'h" cx=".42" cy=".34" r=".72"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#f9f7fb"/><stop offset="1" stop-color="#dfd8e2"/></radialGradient>' +
+      '<radialGradient id="' + id + 'g" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f6f3f8"/><stop offset="1" stop-color="#dcd5e0"/></radialGradient>' +
+      '<radialGradient id="' + id + 'n"><stop offset="0" stop-color="#a89fb0" stop-opacity=".55"/><stop offset="1" stop-color="#a89fb0" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + id + 'b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2fb0f4"/><stop offset="1" stop-color="#0585cc"/></linearGradient>' +
+      '<linearGradient id="' + id + 'm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a7b1bf"/><stop offset=".5" stop-color="#d5dbe3"/><stop offset="1" stop-color="#8e99a8"/></linearGradient></defs>';
   }
   function place(p, tx, ty, sc) { return [p[0] * sc + tx, p[1] * sc + ty]; }
 
@@ -117,7 +127,7 @@
       '<g transform="translate(' + f(cx) + ' ' + f(cy) + ')">' + inner + '</g></g>';
   }
   function check(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="4.6" fill="#3aa266" stroke="#fff" stroke-width="1.2"/><path d="M' + (x - 2.2) + ' ' + y + ' l1.6 1.7 l3 -3.4" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'; }
-  function spark(x, y) { return '<g stroke="' + C.spark + '" stroke-width="1.7" stroke-linecap="round"><path d="M' + f(x) + ' ' + f(y) + ' v-4"/><path d="M' + f(x + 4.6) + ' ' + f(y + 3) + ' l3.2 -2.2"/><path d="M' + f(x + 5) + ' ' + f(y + 8.4) + ' h4"/></g>'; }
+  function spark(x, y) { return '<g stroke="' + C.spark + '" stroke-width=".8" stroke-linecap="round"><path d="M' + f(x) + ' ' + f(y) + ' v-4"/><path d="M' + f(x + 4.6) + ' ' + f(y + 3) + ' l3.2 -2.2"/><path d="M' + f(x + 5) + ' ' + f(y + 8.4) + ' h4"/></g>'; }
   function glyph(k, c) {
     if (k === 'fwd') return '<path d="M-6 0 H5 M1 -4.6 L5.6 0 L1 4.6" stroke="' + c + '" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
     if (k === 'turn') return '<path d="M-4 5 V-1 Q-4 -5 0 -5 H4" stroke="' + c + '" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M1.6 -8.4 L5.4 -5 L1.6 -1.6" stroke="' + c + '" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
@@ -173,7 +183,7 @@
         '<rect x="-2.4" y="-21" width="4.8" height="22" rx="2.4" fill="url(#' + id + 'm)" stroke="#6f7a89" stroke-width=".9"/>' +
         '<path d="M-2.3 -29.6 A6 6 0 1 0 2.3 -29.6 L2.3 -25.6 L-2.3 -25.6 Z" fill="url(#' + id + 'm)" stroke="#6f7a89" stroke-width=".9" stroke-linejoin="round"/>' +
         '<path d="M-.8 -18 V-3" stroke="#fff" stroke-width=".9" opacity=".7" stroke-linecap="round"/>' +
-        '<circle cx="0" cy="-2" r="4.8" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>' +   // 손이 쥔 모양
+        '<circle cx="0" cy="-2" r="4.8" fill="#fff" stroke="' + C.ol + '" stroke-width=".8"/>' +   // 손이 쥔 모양
         '</g>';
       // 반짝
       var t = [hand[0] + 16, hand[1] - 24];
@@ -239,7 +249,7 @@
            card(cx, cy - 4, 22, 28, 0, glyph('turn', '#f08a24'), '#fff1e2') +
            card(cx + 15, cy, 22, 28, 16, glyph('loop', '#3b8ff0'), '#e8f1fe');
       // 엄지(손) — 카드 위로
-      [p.L, p.R].forEach(function (a) { var h = place(a, tx, ty, sc); s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>'; });
+      [p.L, p.R].forEach(function (a) { var h = place(a, tx, ty, sc); s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width=".8"/>'; });
       return s;
     },
     // 키우기 — 큰 하트를 꼭 안고 웃는다, 작은 하트가 둥실
@@ -249,7 +259,7 @@
       var s = shadow(60);
       s += '<g transform="translate(' + tx + ' ' + ty + ') scale(' + sc + ')">' + p.svg + '</g>';
       s += heart(59.5, 86, 1.25, '#ff6f8e', '#e04e70');
-      [[p.L, -1], [p.R, 1]].forEach(function (a) { var h = place(a[0], tx, ty, sc); s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1] - 2) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>'; });
+      [[p.L, -1], [p.R, 1]].forEach(function (a) { var h = place(a[0], tx, ty, sc); s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1] - 2) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width=".8"/>'; });
       s += heart(96, 26, .5, '#ff8fa8', '#e86a88') + heart(106, 42, .36, '#ffb3c4', '#ef8aa3') + heart(18, 36, .42, '#ff8fa8', '#e86a88');
       return s;
     },
@@ -269,7 +279,7 @@
         '<path d="M-13.5 -1.8 h3 v-3 h3 v3 h3 v3 h-3 v3 h-3 v-3 h-3 z" fill="#fff"/>' +
         '<circle cx="10.4" cy="-3.6" r="1.8" fill="#f5c04a"/><circle cx="14.4" cy="0" r="1.8" fill="#f07a6a"/><circle cx="10.4" cy="3.6" r="1.8" fill="#5cc68a"/><circle cx="6.4" cy="0" r="1.8" fill="#8fd0ff"/>' +
         '</g>';
-      [hl, hr].forEach(function (h) { s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>'; });
+      [hl, hr].forEach(function (h) { s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width=".8"/>'; });
       s += spark(cx + 30, cy - 34);
       return s;
     },
@@ -291,7 +301,7 @@
       });
       s += '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#e8ecf1" stroke="' + C.line + '" stroke-width=".9"/>';
       // 신호(단추 → 파이보)
-      s += '<g fill="none" stroke="#127f86" stroke-width="1.7" stroke-linecap="round"><path d="M30 60 a8 8 0 0 1 8 -8"/><path d="M30 54 a14 14 0 0 1 14 -14" opacity=".65"/><path d="M30 48 a20 20 0 0 1 20 -20" opacity=".35"/></g>';
+      s += '<g fill="none" stroke="#127f86" stroke-width=".8" stroke-linecap="round"><path d="M30 60 a8 8 0 0 1 8 -8"/><path d="M30 54 a14 14 0 0 1 14 -14" opacity=".65"/><path d="M30 48 a20 20 0 0 1 20 -20" opacity=".35"/></g>';
       return s;
     },
     // 픽셀 그림(로봇 놀이 PiBrain, 261123) — 이젤 위 칸 그림(하트)에 연필로 한 칸을 칠하는 참
@@ -319,7 +329,7 @@
            rr(-2, -2.6, len - 6, 5.2, 1.2, 'fill="#f5c84a" stroke="#c99a1c" stroke-width=".8"') +
            '<path d="M' + f(len - 8) + ' -2.6 L' + f(len) + ' 0 L' + f(len - 8) + ' 2.6 Z" fill="#f3d9b1" stroke="#c99a1c" stroke-width=".8"/>' +
            '<path d="M' + f(len - 2.6) + ' -.9 L' + f(len) + ' 0 L' + f(len - 2.6) + ' .9 Z" fill="#e8463c"/></g>' +
-           '<circle cx="' + f(hx) + '" cy="' + f(hy) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>';
+           '<circle cx="' + f(hx) + '" cy="' + f(hy) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width=".8"/>';
       return s;
     },
     // 도전(카드 코딩, 261123) — 깃발을 높이 들고, 별이 반짝
@@ -335,7 +345,7 @@
            '<path d="M' + f(x + 1.3) + ' ' + f(top + 2) + ' h22 l-5.4 7.4 l5.4 7.4 h-22 z" fill="#f08a24" stroke="#c96506" stroke-width="1" stroke-linejoin="round"/>' +
            '<g transform="translate(' + f(x + 10.4) + ' ' + f(top + 9.4) + ') scale(.6)">' + glyph('star', '#fff') + '</g>' +
            '<circle cx="' + f(x) + '" cy="' + f(top - 1) + '" r="2.6" fill="#f2b632" stroke="#c99a1c" stroke-width=".8"/>' +
-           '<circle cx="' + f(hand[0]) + '" cy="' + f(hand[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>';
+           '<circle cx="' + f(hand[0]) + '" cy="' + f(hand[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width=".8"/>';
       return s;
     },
     // 내 재주(카드 코딩, 261123) — 마술봉을 휘두르자 별이 반짝, 만든 재주 카드가 떠오른다
@@ -351,7 +361,7 @@
            rr(-1.7, -28, 3.4, 30, 1.7, 'fill="' + C.dark + '"') + rr(-1.7, -28, 3.4, 6, 1.7, 'fill="#fff" stroke="' + C.dark + '" stroke-width=".7"') +
            '<g transform="translate(0 -33) scale(1.05)">' + glyph('star', '#f2b632') + '</g>' +
            '</g>' +
-           '<circle cx="' + f(hand[0]) + '" cy="' + f(hand[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>';
+           '<circle cx="' + f(hand[0]) + '" cy="' + f(hand[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width=".8"/>';
       var tip = [hand[0] + Math.sin(32 * Math.PI / 180) * 33, hand[1] - Math.cos(32 * Math.PI / 180) * 33];
       s += spark(tip[0] + 6, tip[1] - 4) + '<g transform="translate(' + f(tip[0] - 9) + ' ' + f(tip[1] + 2) + ') scale(.45)">' + glyph('star', '#ffbf2e') + '</g>';
       return s;
@@ -373,11 +383,11 @@
       var s = shadow(60);
       s += '<g transform="translate(' + tx + ' ' + ty + ') scale(' + sc + ')">' + p.svg + '</g>';
       // 펼친 책(표지 남색 · 종이 두 쪽 · 줄)
-      s += '<path d="M33 76 Q46 72 59 77 Q72 72 85 76 V98 Q72 94 59 99 Q46 94 33 98 Z" fill="#1f5f7a"/>' +
+      s += '<path d="M33 76 Q46 72 59 77 Q72 72 85 76 V98 Q72 94 59 99 Q46 94 33 98 Z" fill="#2563c9"/>' +
            '<path d="M35 74 Q47 70 59 75 V96 Q47 91 35 95 Z" fill="#fff" stroke="' + C.line + '" stroke-width=".9"/>' +
            '<path d="M83 74 Q71 70 59 75 V96 Q71 91 83 95 Z" fill="#fbf7ef" stroke="' + C.line + '" stroke-width=".9"/>' +
            '<path d="M39 80 Q47 77 55 80 M39 85 Q47 82 55 85 M39 90 Q45 87.6 51 89.6 M63 80 Q71 77 79 80 M63 85 Q71 82 79 85" stroke="#b9c2cf" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
-      [[p.L], [p.R]].forEach(function (a) { var h = place(a[0], tx, ty, sc); s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>'; });
+      [[p.L], [p.R]].forEach(function (a) { var h = place(a[0], tx, ty, sc); s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width=".8"/>'; });
       // 물음표 풍선
       s += '<circle cx="99" cy="22" r="11" fill="#f2b632"/><path d="M93 30 l-4 6 l8 -3 z" fill="#f2b632"/>' +
            '<path d="M95.2 19 q0 -4.4 4 -4.4 q4 0 4 3.8 q0 2.6 -3.2 3.8 q-.9 .4 -.9 1.8 v.8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -386,11 +396,14 @@
     }
 
   };
+  // 손 흔들기(261222) — 소품 없이. 코딩 실행 자리 · 대화 왼쪽 · 도구 [음성] 의 로봇. 회사 그림과 같은 자세
+  SCENES.hello = function (id) { if (PB) return pibo(id, { L: 128, R: -26, tilt: 3, len: 14 }).svg + '<g fill="#fcd411"><rect x="4.6" y="43.4" width="6.2" height="3.6" rx="1" transform="rotate(20 7.7 45.2)"/><rect x="9.6" y="35.4" width="6.2" height="3.6" rx="1" transform="rotate(56 12.7 37.2)"/></g>';   // 보드 머리는 넓어 손을 옆으로 뻗는다. 좌우를 뒤집지 않는다(버튼·카메라 자리)
+    var p = pibo(id, { L: 137, R: -26, tilt: 4.9, len: 6 }); return '<g transform="translate(120 0) scale(-1 1)">' + p.svg + '<g fill="#fcd411"><rect x="17.4" y="49.6" width="5.4" height="3.4" rx="1" transform="rotate(16 20 51)"/><rect x="19.8" y="45.4" width="5.4" height="3.4" rx="1" transform="rotate(40 22.5 47)"/><rect x="23.8" y="42" width="5.4" height="3.4" rx="1" transform="rotate(66 26.5 43.7)"/></g>' + '</g>'; };
   /* 대문 머리 캐릭터 — 파이보는 얼굴(머리 + 안테나), PiBrain 은 보드(화면 속 얼굴 · 카메라 · 버튼 넷) */
   function face(product) {
     var id = 'pa' + (++n);
     PB = /brain/i.test(product || '');
-    var s = pibo(id, {}).svg, vb = PB ? '20 12 80 57' : '27 1 66 69';
+    var s = pibo(id, {}).svg, vb = PB ? '20 12 80 57' : '26 -4.5 68 74';
     PB = false;
     return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + defs(id) + s + '</svg>';
   }
@@ -398,7 +411,7 @@
     var id = 'pa' + (++n);
     var p = product || (root.document && document.documentElement.getAttribute('data-product')) || '';
     PB = /brain/i.test(p);
-    var out = '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">' + defs(id) + (SCENES[scene] || SCENES.code)(id) + '</svg>';
+    var out = '<svg viewBox="' + (scene === 'hello' ? (PB ? '2 12 104 104' : '14 2 92 114') : '0 0 120 120') + '" xmlns="http://www.w3.org/2000/svg" style="overflow:visible" role="img" aria-hidden="true">' + defs(id) + (SCENES[scene] || SCENES.code)(id) + '</svg>';
     PB = false;
     return out;
   }

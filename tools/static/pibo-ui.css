@@ -277,20 +277,19 @@ html[data-theme="dark"] {
 
 /* 제품 마크(261102) — 범용 Font Awesome robot·brain 대신 파이보 얼굴(고리 안테나·안경 — 261222 회사 캐릭터와 맞춤) · PiBrain 보드(화면·십자 버튼).
    템플릿의 <i class="fa-solid fa-robot|fa-brain"> 은 그대로 두고 글리프만 마스크 그림으로 바꾼다(체험 앱이 class 를 바꿔 제품을 고른다).
-   그림 원본은 design/marks/*.svg, 탭 아이콘(icon.png)도 같은 그림. 색은 글자색(currentColor)을 따른다 */
+   그림 원본은 design/marks/*.svg, 탭 아이콘(icon.png)도 같은 그림. PiBrain 마크만 글자색(currentColor)을 따른다 */
 :root {
-  --pb-mark-pibo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 0.3a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5zm0 1.2a1.3 1.3 0 1 1 0 2.6a1.3 1.3 0 1 1 0-2.6zM11.2 4.4h1.6v1.8h-1.6zM12 5.7C18.6 5.7 22.9 9.6 22.9 14.5C22.9 19.9 18.4 23.6 12 23.6C5.6 23.6 1.1 19.9 1.1 14.5C1.1 9.6 5.4 5.7 12 5.7zM12 7.4C6.91 7.4 2.8 10.51 2.8 14.5C2.8 19.09 6.51 21.9 12 21.9C17.49 21.9 21.2 19.09 21.2 14.5C21.2 10.51 17.09 7.4 12 7.4z'/%3E%3Cpath fill-rule='evenodd' d='M7.7 9.6a4.1 4.1 0 1 0 0 8.2a4.1 4.1 0 1 0 0-8.2zm0 1.15a2.95 2.95 0 1 1 0 5.9a2.95 2.95 0 1 1 0-5.9zM16.3 9.6a4.1 4.1 0 1 0 0 8.2a4.1 4.1 0 1 0 0-8.2zm0 1.15a2.95 2.95 0 1 1 0 5.9a2.95 2.95 0 1 1 0-5.9zM8.3 12.2a1.7 1.7 0 1 0 0 3.4a1.7 1.7 0 1 0 0-3.4zM15.7 12.2a1.7 1.7 0 1 0 0 3.4a1.7 1.7 0 1 0 0-3.4zM10.1 18h3.8a1.9 2.5 0 0 1-3.8 0z'/%3E%3C/svg%3E");
+  --pb-mark-pibo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='h' cx='.42' cy='.34' r='.72'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.62' stop-color='%23f9f7fb'/%3E%3Cstop offset='1' stop-color='%23dfd8e2'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='%23c9def3'/%3E%3Cg transform='translate(-18.2 7.6) scale(.836 .8)'%3E%3Cg transform='translate(61 5.4)'%3E%3Cpath d='M-3.4 6H3.4V13H-3.4Z' fill='%230594dc'/%3E%3Ccircle r='6.2' fill='none' stroke='%230594dc' stroke-width='4.4'/%3E%3Ccircle cx='-6.2' cy='-2.2' r='2.2' fill='%23fff' stroke='%230594dc' stroke-width='2.2'/%3E%3Ccircle cx='6.2' cy='.8' r='2.2' fill='%23fff' stroke='%230594dc' stroke-width='2.2'/%3E%3C/g%3E%3Cpath d='M60 15.6C80 15.6 94.6 27.6 94.6 42.8C94.6 58.6 81 68.4 60 68.4C39 68.4 25.4 58.6 25.4 42.8C25.4 27.6 40 15.6 60 15.6Z' fill='url(%23h)' stroke='%23b9b1c2' stroke-width='.9'/%3E%3Ccircle cx='37.4' cy='55' r='6.2' fill='%23fc94b8'/%3E%3Ccircle cx='82.6' cy='55' r='6.2' fill='%23fc94b8'/%3E%3Ccircle cx='45.6' cy='44.6' r='6.6' fill='%231c1c1e'/%3E%3Ccircle cx='74.4' cy='44.6' r='6.6' fill='%231c1c1e'/%3E%3Ccircle cx='47.9' cy='42' r='2.1' fill='%23fff'/%3E%3Ccircle cx='76.7' cy='42' r='2.1' fill='%23fff'/%3E%3Cg fill='none' stroke='%232b2a2b' stroke-width='2.3' stroke-linecap='round'%3E%3Ccircle cx='44.6' cy='44' r='12.4'/%3E%3Ccircle cx='75.4' cy='44' r='12.4'/%3E%3Cpath d='M57 42.6Q60 40.6 63 42.6'/%3E%3C/g%3E%3Cpath d='M55 54.6Q60 56.4 65 54.6Q67 54.2 67 56.6Q66.4 65 60 65Q53.6 65 53 56.6Q53 54.2 55 54.6Z' fill='%234a0b10'/%3E%3Cpath d='M55 61.4Q60 57.8 65 61.4Q63.4 65 60 65Q56.6 65 55 61.4Z' fill='%23fb6e89'/%3E%3C/g%3E%3C/svg%3E");
   --pb-mark-pibrain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M5.5 3h13a4 4 0 0 1 4 4v8.5a4 4 0 0 1-4 4h-13a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM5.2 5.8a.8.8 0 0 0-.8.8v9.3a.8.8 0 0 0 .8.8h6a.8.8 0 0 0 .8-.8V6.6a.8.8 0 0 0-.8-.8zM15.4 5.1499999999999995a1.45 1.45 0 1 0 0 2.9a1.45 1.45 0 1 0 0 -2.9zM18.9 5.3h1.6a0.5 0.5 0 0 1 0.5 0.5v1.6a0.5 0.5 0 0 1 -0.5 0.5h-1.6a0.5 0.5 0 0 1 -0.5 -0.5v-1.6a0.5 0.5 0 0 1 0.5 -0.5zM17.0 9.5a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0 -2.4zM14.6 11.9a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0 -2.4zM19.4 11.9a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0 -2.4zM17.0 14.3a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0 -2.4z'/%3E%3Crect x='8.6' y='20.2' width='6.8' height='2.6' rx='1'/%3E%3C/svg%3E");
 }
-.pb-header__brand > i.fa-robot::before, .pb-header__brand > i.fa-brain::before,
-.v2-brand > i.fa-robot::before, .v2-brand > i.fa-brain::before,
-i.pb-mark::before {
-  content: ""; display: inline-block; width: 1.36em; height: 1.36em; vertical-align: -.3em;
-  background-color: currentColor;
-  -webkit-mask: var(--pb-mark-pibo) center / contain no-repeat; mask: var(--pb-mark-pibo) center / contain no-repeat;
+/* 파이보는 회사 캐릭터 얼굴을 색 그대로(261222, 사용자 — 하늘색 둥근 칸, 탭 아이콘과 같은 그림). PiBrain 은 한 색 마크 그대로 */
+.pb-header__brand > i.fa-robot:first-child, .v2-brand > i.fa-robot { width: 28px; }
+.pb-header__brand > i.fa-robot::before, .v2-brand > i.fa-robot::before, i.pb-mark::before {
+  content: ""; display: block; width: 28px; height: 28px; background: var(--pb-mark-pibo) center / contain no-repeat;
 }
 .pb-header__brand > i.fa-brain::before, .v2-brand > i.fa-brain::before, i.pb-mark--pibrain::before {
-  -webkit-mask-image: var(--pb-mark-pibrain); mask-image: var(--pb-mark-pibrain);
+  content: ""; display: inline-block; width: 1.36em; height: 1.36em; vertical-align: -.3em; background: currentColor;
+  -webkit-mask: var(--pb-mark-pibrain) center / contain no-repeat; mask: var(--pb-mark-pibrain) center / contain no-repeat;
 }
 /* 앱 이름: "piBo · 도구". 가운데 점은 글자가 아니라 꾸밈이다(읽기 프로그램이 읽지 않게) */
 .pb-header__app { font-weight: var(--fw-n); }
@@ -1810,7 +1809,7 @@ body.kids[data-app="cards"] #start_bt > i { color: var(--app-kids); }
   .pb-header .pb-iconbar, .pb-header .tl-actions { gap: 0; }
 }
 @media (max-width: 400px) {
-  .pb-header .pb-header__app, .pb-header .v2-brand > .pb-header__app { display: none; }   /* 앱 이름표는 탭 제목·화면 제목에 있다 */
+  .pb-header .cls-brandname, .pb-header .pb-header__app, .pb-header .v2-brand > .pb-header__app { display: none; }   /* 앱 이름표는 탭 제목·화면 제목에 있다 */
 }
 
 /* ==========================================================================
@@ -1880,8 +1879,6 @@ input[type="number"] { -moz-appearance: textfield; }
   box-shadow: none !important; background: transparent !important; text-align: center !important; font-weight: 700; color: var(--v2-ink); }
 .pb-step:focus-within { border-color: var(--v2-accent); box-shadow: 0 0 0 3px var(--v2-ring); }
 html[data-style="dev"] .pb-step { border-radius: 2px; }
-/* 개발자 스타일(고등 이상, 261201): 카드 제목 앞 노란 띠(학습지 시절 장식)는 뺀다 */
-html[data-style="dev"] .pb-title::before, html[data-style="dev"] body.pb-v2 .mark::before, html[data-style="dev"] .card-title::before { display: none; }
 /* 앱 메뉴 — 상단바 [앱] 버튼과 펼친 판 */
 .pb-apps-bt { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; margin-left: 12px; margin-right: auto;
   border: 1px solid var(--v2-line-2); border-radius: var(--r-ctl); background: var(--v2-surface); color: var(--v2-ink);
@@ -1916,6 +1913,51 @@ html[data-style="dev"] .pb-title::before, html[data-style="dev"] body.pb-v2 .mar
 .pb-header__status > * { margin-left: 0 !important; }
 .pb-header__status > #state:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .pb-apps { animation: none; } }
+
+/* ==========================================================================
+   회사 색 층 (261222, 사용자 — 시안 승인. '촌스럽지 않게', '오래된 노트북은 흰 화면이 반사된다')
+   색은 회사 캐릭터 그림에서: 옅은 회청색 바탕(눈부심을 줄임) · 밝은 판 · 하늘색(--v2-robot, 로봇이 있는 자리) · 파랑(주 버튼 · 고른 것만, 큰 면에는 안 씀).
+   · 칸은 선이 아니라 밝기 차이로 나눈다 — 판 둘레 선(--pb-sheet-line)·그림자 없음, 제목 앞 노란 띠 없음
+   · 앱마다 다르던 색(261123 B안)은 없앴다 — 어느 앱이든 파랑 하나. 블록 분류·카드 종류처럼 뜻이 있는 색만 남긴다
+   · --v2-work: 블록 작업판·파이썬 편집기 바탕. 큰 검은 판(카메라 둘레 등)·누런 노랑 덩어리는 쓰지 않는다
+   학습지·통합 솔루션 층의 토큰을 덮는다(색은 여기만). 개발자 스타일은 이 아래에서 다시 덮는다
+   ========================================================================== */
+:root, html[data-theme="soft"] {
+  --v2-frame: #f6f8fa; --v2-frame-2: rgba(34, 48, 60, .06); --v2-frame-3: rgba(34, 48, 60, .11); --v2-frame-line: rgba(34, 48, 60, .11);
+  --v2-frame-ink: #22303c; --v2-frame-dim: #44525f;
+  --v2-seg-on: #fdfdfe; --v2-seg-on-ink: #1c4c9c; --v2-seg-on-sh: 0 0 0 1px rgba(34, 48, 60, .13), 0 1px 2px rgba(34, 48, 60, .07); --v2-seg-sh: 0 0 0 1px rgba(34, 48, 60, .1);
+  --v2-rail: #f6f8fa;
+  --v2-dark: #2563c9; --v2-dark-hov: #1c4c9c; --v2-on-dark: #ffffff;
+  --v2-canvas: #e6ebf1; --v2-top: #f6f8fa; --v2-surface: #f6f8fa; --v2-raise: #fdfdfe; --v2-sunken: #e9eef4; --v2-work: #eff2f6; --v2-robot: #d3e4f5;
+  --v2-hover: #e9eef4; --v2-press: #dbe2ea; --v2-line: rgba(34, 48, 60, .11); --v2-line-2: rgba(34, 48, 60, .24); --pb-sheet-line: transparent;
+  --v2-ink: #22303c; --v2-ink-2: #44525f; --v2-ink-3: #546270;
+  --v2-accent: #2563c9; --v2-accent-t: #dbe7f8; --v2-accent-t2: #c6d9f3; --v2-accent-ink: #1c4c9c; --v2-on-accent: #ffffff;
+  --v2-ring: rgba(37, 99, 201, .25); --v2-ring-soft: rgba(37, 99, 201, .18); --v2-focus: rgba(37, 99, 201, .55);
+  --v2-meter: #cfd8e2; --v2-shadow: rgba(34, 48, 60, .16); --pb-sheet-sh: none;
+}
+html[data-theme="light"] {
+  --v2-frame: #ffffff; --v2-top: #ffffff; --v2-rail: #ffffff; --v2-seg-on: #ffffff;
+  --v2-canvas: #eef2f6; --v2-surface: #ffffff; --v2-raise: #ffffff; --v2-sunken: #f1f4f8; --v2-work: #fafbfd; --v2-robot: #dfecf9; --v2-hover: #f0f3f7;
+}
+html[data-theme="dark"] {
+  --v2-frame: #1b1f26; --v2-rail: #1b1f26; --v2-seg-on-ink: #cfe0fb;
+  --v2-dark: #86b2f5; --v2-dark-hov: #9fc2f8; --v2-on-dark: #0f1826;
+  --v2-canvas: #13161b; --v2-top: #1b1f26; --v2-surface: #1b1f26; --v2-raise: #232830; --v2-sunken: #171a20; --v2-work: #1a1d23; --v2-robot: #1f2d3f;
+  --v2-accent: #86b2f5; --v2-accent-t: #20304a; --v2-accent-t2: #2a3f60; --v2-accent-ink: #bdd5fa; --v2-on-accent: #0f1826;
+  --v2-ring: rgba(134, 178, 245, .35); --v2-ring-soft: rgba(134, 178, 245, .28); --v2-focus: rgba(134, 178, 245, .6);
+  --pb-sheet-sh: none;
+}
+html[data-style="dev"] { --v2-work: var(--v2-raise); --v2-robot: var(--v2-sunken); --pb-sheet-line: var(--v2-line); }
+/* 앱 색 — 이름은 그대로 두고 값은 모두 파랑 하나. 그림 바탕(-t)은 로봇 자리와 같은 하늘색 */
+:root, html[data-theme] {
+  --app-code: var(--v2-accent); --app-tools: var(--v2-accent); --app-classifier: var(--v2-accent); --app-llm: var(--v2-accent); --app-kids: var(--v2-accent);
+  --app-play: var(--v2-accent); --app-pet: var(--v2-accent); --app-settings: var(--v2-accent); --app-guide: var(--v2-accent);
+  --app-code-t: var(--v2-robot); --app-tools-t: var(--v2-robot); --app-classifier-t: var(--v2-robot); --app-llm-t: var(--v2-robot); --app-kids-t: var(--v2-robot);
+  --app-play-t: var(--v2-robot); --app-pet-t: var(--v2-robot); --app-settings-t: var(--v2-robot); --app-guide-t: var(--v2-robot);
+}
+.pb-title::before, body.pb-v2 .mark::before, body.tl .card-title::before { display: none; }
+body.pb-v2 .pb-pane, body.pb-v2 article > section, .pb-panel { border-color: var(--pb-sheet-line); }
+.pb-apps__ic { color: var(--v2-on-accent); }
 
 /* ==========================================================================
    개발자 스타일 (261126, 사용자 — 특성화고 납품용, '누가 봐도 개발자가 쓰는 툴'. 배치는 그대로, 색·모서리·장식만)
