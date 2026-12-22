@@ -200,7 +200,9 @@
   }
 
   // 보낼 수 있나 — 준비됐거나, 감정 모델인데 모델 서버가 꺼져 있을 때(낱말 규칙만으로 대답 — '도움 필요' 를 놓치지 않게, 261216)
+  var switching = false;   // 모델을 고르고 서버의 답을 기다리는 동안
   function canSend() {
+    if (switching) return false;
     if (st.warm === 'ready') return true;
     var cur = null;
     modelList.forEach(function (m) { if (m.name === st.model) cur = m; });
@@ -414,9 +416,12 @@
   function chooseModel(name) {
     if (name === st.model && st.llm !== 'failed') return;
     if (waiting) waiting.abort();
+    switching = true; renderStatus();   // 고르는 즉시 보내기를 막는다 — 서버가 답하기 전에 보낸 말은 대화를 비울 때 같이 사라졌다(261222)
     post('/api/model', { model: name }).then(function (r) {
       return r.json().then(function (d) {
+        switching = false;
         if (!r.ok) {
+          renderStatus();
           if (window.PiboUI) PiboUI.banner('model', { text: tr(d.error || 'chat_err_conn'), kind: 'warn' });
           return loadModels();
         }
@@ -425,7 +430,7 @@
         st.model = name; st.llm = 'down'; st.warm = 'idle';
         renderModels(); renderStatus();
       });
-    }, function () { /* 상태 확인이 배너를 띄운다 */ });
+    }).catch(function () { switching = false; renderModels(); renderStatus(); /* 배너는 상태 확인이 띄운다 */ });
   }
 
   /* ── 상태 (모델 준비) ─────────────────────────────────────────────── */
@@ -457,8 +462,10 @@
     return fetch('/api/status', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
+        failCount = 0;
+        if (switching) return;                              // 바꾸기 전의 답일 수 있다
         var was = st.model;
-        st = d; failCount = 0;
+        st = d;
         if (d.model !== was) renderModels();                // 다른 화면(탭)에서 바꿨거나 새로 고침
         // 말하기가 끝났으면 표시를 지운다. 대답이 끝나기 전에 물은 답은 믿지 않는다(그때는 아직 말하기 전). speaking 이 없는 옛 서버면 그대로 둔다
         if (speakingTag && d.speaking === false && asked > speakingAt) clearSpeaking();
