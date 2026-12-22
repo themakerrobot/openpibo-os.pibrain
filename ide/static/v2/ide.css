@@ -681,6 +681,7 @@ body[data-stage="closed"] .v2-stage .v2-rail-out:hover { background: var(--c-hov
   padding: 24px; pointer-events: none;
 }
 .v2-start[hidden] { display: none; }
+body[data-blank] #blocklyDiv .blocklySvg > .blocklyWorkspace > .blocklyBlockCanvas { visibility: hidden; }   /* ide.js syncBlank(261222) */
 .v2-start.is-covered { visibility: hidden; }   /* 좁은 화면에서 파일 서랍이 열려 있을 때(ide.js placeStart, 261124) */
 .v2-start__title { margin: 0; font-size: 20px; font-weight: 700; color: var(--c-ink); letter-spacing: -.01em; text-align: center; }
 .v2-start__cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 600px; }

@@ -262,7 +262,29 @@
       pal.appendChild(el('p', 'kids-note kids-pal-empty', icon('fa-floppy-disk') + ' <span></span>'));
       pal.lastChild.lastChild.textContent = tr('kids_no_tricks_yet');
     }
+    fitPalette();
   }
+  // 카드를 크게(261222) — 고르는 칸에 다 들어가는 가장 큰 크기로(크게 → 중간 → 예전). 태블릿 세로(900px 이하)는 칸이 내용만큼 늘어나 예전 그대로
+  function fitPalette() {
+    var pal = $('palette'), sizes = ['is-lg', 'is-md'], i;
+    pal.classList.remove('is-lg', 'is-md');
+    if (window.innerWidth >= 901 && pal.clientHeight) {
+      for (i = 0; i < sizes.length; i++) {
+        pal.classList.add(sizes[i]);
+        if (pal.scrollHeight <= pal.clientHeight + 1) break;
+        pal.classList.remove(sizes[i]);
+      }
+    }
+    fitNames(pal);
+  }
+  // 두 줄에 안 들어가는 이름(머리를 만질 때까지 · Until someone comes)은 작게 세 줄로 — 끝이 잘렸다(261222)
+  function fitNames(box) {
+    Array.prototype.forEach.call(box.querySelectorAll('.kcard__t'), function (t) {
+      t.classList.remove('is-long');
+      if (t.clientHeight && (t.scrollHeight > t.clientHeight + 2 || t.scrollWidth > t.clientWidth + 1)) t.classList.add('is-long');
+    });
+  }
+  window.addEventListener('resize', fitPalette);
   function count() { return S.program.reduce(function (n, x) { return n + 1 + (x.body ? x.body.length : 0); }, 0); }
   function addCard(cid) {
     if (S.running) return;
@@ -375,6 +397,7 @@
       }
     });
     row.appendChild(slot(-1, S.cursor < 0));
+    fitNames(row);
     if (added) {                                   // 방금 붙은 카드가 톡 튀어나온다
       var open = row.querySelector('.kids-loop.is-open');
       var inner = open ? open.querySelectorAll('.kids-loop__body > .kcard') : [];

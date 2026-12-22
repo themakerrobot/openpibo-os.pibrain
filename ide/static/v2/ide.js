@@ -158,7 +158,19 @@
       document.body.toggleAttribute('data-nofile', !start.hidden);
       ['save', 'pycode_bt'].forEach(function (id) { var b = $id(id); if (b) b.setAttribute('aria-disabled', start.hidden ? 'false' : 'true'); });
       if (!start.hidden) placeStart();
+      syncBlank();
     };
+    // 카드 뒤의 [클릭했을 때] 블록이 카드 사이로 삐져나왔다 — 파일이 없고 그 블록 하나뿐일 때만 숨긴다.
+    // 파일 없이 블록을 쌓기 시작하면 바로 다시 보인다(261222)
+    var syncBlank = function () {
+      var ws = window.Blockly && Blockly.getMainWorkspace && Blockly.getMainWorkspace();
+      var bs = ws ? ws.getAllBlocks(false) : [];
+      document.body.toggleAttribute('data-blank', !start.hidden && (!bs.length || (bs.length === 1 && bs[0].type === 'flag_event')));
+    };
+    (function () {
+      var ws = window.Blockly && Blockly.getMainWorkspace && Blockly.getMainWorkspace();
+      if (ws) ws.addChangeListener(function (e) { if (!start.hidden && !e.isUiEvent) syncBlank(); });
+    })();
     new MutationObserver(syncStart).observe(cp, { childList: true, characterData: true, subtree: true });
     window.addEventListener('resize', placeStart);
     new MutationObserver(function () { if (!start.hidden) setTimeout(placeStart, 30); }).observe(document.body, { attributes: true, attributeFilter: ['data-side'] });

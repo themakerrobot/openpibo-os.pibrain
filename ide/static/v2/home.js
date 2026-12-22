@@ -200,6 +200,7 @@
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
   function head(icon, cls, title) {
+    box.classList.remove('home-modal__box--wide');   // 넓은 창은 설정만(openSettings)
     return '<div class="home-modal__head"><span class="home-modal__ic ' + cls + '"><i class="fa-solid ' + icon + '"></i></span>' +
       '<b>' + esc(title) + '</b><button type="button" class="home-x" data-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>';
   }
@@ -219,7 +220,8 @@
   }
   function openSettings() {
     var th = (window.PiboUI && PiboUI.getTheme) ? PiboUI.getTheme() : 'soft';
-    box.innerHTML = head('fa-gear', 'home-c-set', t('v2_settings')) +
+    // 두 칸(261222) — 왼쪽 고르는 값, 오른쪽 누르는 것. 한 줄이면 [공장 초기화]·[전원 끄기]가 창 아래에 숨었다
+    box.innerHTML = head('fa-gear', 'home-c-set', t('v2_settings')) + '<div class="home-set2"><div>' +
       '<div class="home-set"><div class="home-set__lbl">' + esc(t('v2_theme')) + '</div><div class="home-seg" role="radiogroup">' +
       [['light', 'fa-sun'], ['soft', 'fa-circle-half-stroke'], ['dark', 'fa-moon']].map(function (x) {
         return '<button type="button" data-theme-pick="' + x[0] + '" aria-checked="' + (th === x[0]) + '"><i class="fa-solid ' + x[1] + '"></i>' + esc(t('v2_theme_' + x[0])) + '</button>';
@@ -240,7 +242,7 @@
       '<i class="fa-solid fa-user" aria-hidden="true"></i><select class="pb-field" id="set_voice">' +
       ['m1', 'm2', 'm3', 'm4', 'm5', 'f1', 'f2', 'f3', 'f4', 'f5'].map(function (v) {
         return '<option value="' + v + '"' + (v === 'f1' ? ' selected' : '') + '>' + esc(t(v[0] === 'm' ? 'chat_voice_m' : 'chat_voice_f')) + ' ' + v[1] + '</option>';
-      }).join('') + '</select></div><small class="home-set__note">' + esc(t('home_voice_note')) + '</small></div>' +
+      }).join('') + '</select></div><small class="home-set__note">' + esc(t('home_voice_note')) + '</small></div></div><div>' +
       '<button type="button" class="home-set__row" id="set_wifi"><i class="fa-solid fa-wifi home-set__ic"></i><span><b>' + esc(t('home_set_wifi')) + '</b><small>' + esc(t('home_set_wifi_d')) + '</small></span><i class="fa-solid fa-chevron-right"></i></button>' +
       '<button type="button" class="home-set__row" id="set_screen"><i class="fa-solid fa-display home-set__ic"></i><span><b>' + esc(t('home_set_screen')) + '</b><small>' + esc(t('home_set_screen_d')) + '</small></span><i class="fa-solid fa-rotate-left"></i></button>' +
       '<button type="button" class="home-set__row" id="set_info"><i class="fa-solid fa-circle-info home-set__ic"></i><span><b>' + esc(t('home_info')) + '</b><small>' + esc(t('home_info_d')) + '</small></span><i class="fa-solid fa-chevron-right"></i></button>' +
@@ -248,7 +250,8 @@
       '<div class="home-set__lbl home-set__lbl--red">' + esc(t('home_set_danger')) + '</div>' +
       '<button type="button" class="home-set__row home-set__row--red" id="set_restore"><i class="fa-solid fa-eraser home-set__ic"></i><span><b>' + esc(t('nav_restore')) + '</b><small></small></span></button>' +
       '<button type="button" class="home-set__row home-set__row--red" id="set_power"><i class="fa-solid fa-power-off home-set__ic"></i><span><b>' + esc(t('nav_poweroff')) + '</b><small></small></span></button>' +
-      '<a class="home-set__row home-set__row--link" id="set_source" href="' + esc(sourceUrl()) + '" target="_blank" rel="noopener"><i class="fa-solid fa-code home-set__ic"></i><span><b>' + esc(t('v2_source')) + '</b><small>' + esc((info && info.version) || '') + '</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>';
+      '<a class="home-set__row home-set__row--link" id="set_source" href="' + esc(sourceUrl()) + '" target="_blank" rel="noopener"><i class="fa-solid fa-code home-set__ic"></i><span><b>' + esc(t('v2_source')) + '</b><small>' + esc((info && info.version) || '') + '</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></div>';
+    box.classList.add('home-modal__box--wide');
     wireClose(); modal.hidden = false;
     Array.prototype.forEach.call(box.querySelectorAll('[data-theme-pick]'), function (b) {
       b.addEventListener('click', function () {
