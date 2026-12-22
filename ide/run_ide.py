@@ -393,7 +393,7 @@ def _lease_who(ip, me):
 async def lease_api(request: Request, op: str = 'beat', cid: str = '', tab: str = '', app_name: str = Query('', alias='app'), force: int = 0):
   if not (_lease_id(cid) and _lease_id(tab)) or op not in ('claim', 'beat', 'release'):
     return JSONResponse(content={'ok': False, 'error': 'bad'}, status_code=400)
-  now = time.time()
+  now = time.monotonic()   # 지난 시간만 본다(261222) — 시계가 맞춰지며 건너뛰어도 사용권이 풀리거나 묶이지 않게
   me = request.client.host if request.client else ''
   for k in [k for k, v in lease_kicked.items() if now - v['t'] > LEASE_KICK_KEEP]:
     del lease_kicked[k]
@@ -784,34 +784,41 @@ def stop_hwtest():
 async def hwtest(enable: str):
   global hwtest_proc
   print(f'[hwtest] enable={enable}')
+  async with app_lock:
+    if enable == "on":
+      # 검수 프로그램이 카메라·LCD(SPI)·GPIO·오디오를 독점해야 한다
+      bg(['systemctl', 'stop', 'tools.service'])
+      bg(['systemctl', 'stop', 'classify.service'])
+      bg(['systemctl', 'stop', 'llama-server@*'])   # 대화 모델(템플릿 유닛)
+      await asyncio.to_thread(stop_chat)
+      await asyncio.to_thread(stop_kids)
+      if hwtest_proc is None or hwtest_proc.poll() is not None:
+        hwtest_proc = bg([f'{ENV_PATH}/python3', HWTEST_PY], cwd=HWTEST_DIR)
+    elif enable == "off":
+      await asyncio.to_thread(stop_hwtest)
   if enable == "on":
-    # 검수 프로그램이 카메라·LCD(SPI)·GPIO·오디오를 독점해야 한다
-    bg(['systemctl', 'stop', 'tools.service'])
-    bg(['systemctl', 'stop', 'classify.service'])
-    bg(['systemctl', 'stop', 'llama-server@*'])   # 대화 모델(템플릿 유닛)
-    await asyncio.to_thread(stop_chat)
-    await asyncio.to_thread(stop_kids)
-    if hwtest_proc is None or hwtest_proc.poll() is not None:
-      hwtest_proc = bg([f'{ENV_PATH}/python3', HWTEST_PY], cwd=HWTEST_DIR)
     await asyncio.sleep(3)
-  elif enable == "off":
-    await asyncio.to_thread(stop_hwtest)
   show_ip(keep=HWTEST_PY if enable == "on" else None)   # 나가거나 다른 앱으로 옮기면 로봇 화면은 늘 IP 화면(261116)
   return HTMLResponse(content="", status_code=200)
 
 # 세 서비스는 카메라·오디오·LCD 를 공유하므로 동시에 못 돈다. 하나를 켜면 나머지를 끈다.
+# 앱 바꾸기는 한 번에 하나씩(261222) — 끄기를 기다리는 사이에 다른 앱 켜기가 들어오면(두 기기가 같이 누름·들어가다 말고 다른 앱)
+# 둘 다 떠서 모터·카메라·시리얼을 같이 쥐었다. 이제 나중에 누른 앱만 남는다
+app_lock = asyncio.Lock()
+
 @app.get('/tools')
 async def tools(enable: str):
   print(f'[tools] enable={enable}')
-  if enable == "on":
-    await asyncio.to_thread(stop_hwtest)   # 검수 서버가 카메라·오디오를 쥐고 있으면 tools 가 실패한다
-    await asyncio.to_thread(stop_kids)     # 체험 앱도 모터·소리를 쓴다
-    await asyncio.to_thread(stop_chat)     # 대화 웹이 카메라를 쥐고 있을 수 있다(find_objects)
-    bg(['systemctl', 'stop', 'classify.service'])
-    bg(['systemctl', 'stop', 'llama-server@*'])   # 대화 모델(템플릿 유닛)
-    bg(['systemctl', 'start', 'tools.service'])
-  elif enable == "off":
-    bg(['systemctl', 'stop', 'tools.service'])
+  async with app_lock:
+    if enable == "on":
+      await asyncio.to_thread(stop_hwtest)   # 검수 서버가 카메라·오디오를 쥐고 있으면 tools 가 실패한다
+      await asyncio.to_thread(stop_kids)     # 체험 앱도 모터·소리를 쓴다
+      await asyncio.to_thread(stop_chat)     # 대화 웹이 카메라를 쥐고 있을 수 있다(find_objects)
+      bg(['systemctl', 'stop', 'classify.service'])
+      bg(['systemctl', 'stop', 'llama-server@*'])   # 대화 모델(템플릿 유닛)
+      bg(['systemctl', 'start', 'tools.service'])
+    elif enable == "off":
+      bg(['systemctl', 'stop', 'tools.service'])
   await asyncio.sleep(2)
   # 나가거나 다른 앱으로 옮기면 로봇 화면은 늘 IP 화면(261116). 도구는 켜질 때 스스로 IP 화면을 그리므로 켤 때는 그리지 않는다 —
   # 같이 그리면 화면이 두 번 깜빡이고, 예전엔 두 프로그램이 동시에 써서 PiBrain LCD 가 반전됐다(261120)
@@ -822,15 +829,16 @@ async def tools(enable: str):
 @app.get('/classifier')
 async def classifier(enable: str):
   print(f'[classifier] enable={enable}')
-  if enable == "on":
-    await asyncio.to_thread(stop_hwtest)   # 〃 (classifier 는 카메라를 직접 쓴다)
-    await asyncio.to_thread(stop_kids)     # 체험 앱도 모터·소리를 쓴다
-    await asyncio.to_thread(stop_chat)     # 〃
-    bg(['systemctl', 'stop', 'llama-server@*'])   # 대화 모델(템플릿 유닛)
-    bg(['systemctl', 'stop', 'tools.service'])
-    bg(['systemctl', 'start', 'classify.service'])
-  elif enable == "off":
-    bg(['systemctl', 'stop', 'classify.service'])
+  async with app_lock:
+    if enable == "on":
+      await asyncio.to_thread(stop_hwtest)   # 〃 (classifier 는 카메라를 직접 쓴다)
+      await asyncio.to_thread(stop_kids)     # 체험 앱도 모터·소리를 쓴다
+      await asyncio.to_thread(stop_chat)     # 〃
+      bg(['systemctl', 'stop', 'llama-server@*'])   # 대화 모델(템플릿 유닛)
+      bg(['systemctl', 'stop', 'tools.service'])
+      bg(['systemctl', 'start', 'classify.service'])
+    elif enable == "off":
+      bg(['systemctl', 'stop', 'classify.service'])
   await asyncio.sleep(2)
   show_ip(keep='classify.service' if enable == "on" else None)   # 나가거나 다른 앱으로 옮기면 로봇 화면은 늘 IP 화면(261116)
   return HTMLResponse(content="", status_code=200)
@@ -883,21 +891,22 @@ def stop_kids(only=None):
   bg(['pkill', '-f', f'{KIDS_ROOT}/kids/run_kids.py'])   # 261123 전 체험 앱(업데이트 직후 남아 있을 때)
 
 async def kids_app(name, enable):
-  if enable == "on":
-    bg(['systemctl', 'stop', 'tools.service'])
-    bg(['systemctl', 'stop', 'classify.service'])
-    bg(['systemctl', 'stop', 'llama-server@*'])   # 대화 모델(템플릿 유닛)
-    await asyncio.to_thread(stop_hwtest)
-    await asyncio.to_thread(stop_chat)
-    for other in KIDS_APPS:
-      if other != name:
-        await asyncio.to_thread(stop_kids, other)
-    proc = kids_procs.get(name)
-    if proc is None or proc.poll() is not None:
-      py = KIDS_APPS[name]
-      kids_procs[name] = bg([f'{ENV_PATH}/python3', py, '--device', KIDS_DEVICE], cwd=os.path.dirname(py))
-  elif enable == "off":
-    await asyncio.to_thread(stop_kids, name)
+  async with app_lock:
+    if enable == "on":
+      bg(['systemctl', 'stop', 'tools.service'])
+      bg(['systemctl', 'stop', 'classify.service'])
+      bg(['systemctl', 'stop', 'llama-server@*'])   # 대화 모델(템플릿 유닛)
+      await asyncio.to_thread(stop_hwtest)
+      await asyncio.to_thread(stop_chat)
+      for other in KIDS_APPS:
+        if other != name:
+          await asyncio.to_thread(stop_kids, other)
+      proc = kids_procs.get(name)
+      if proc is None or proc.poll() is not None:
+        py = KIDS_APPS[name]
+        kids_procs[name] = bg([f'{ENV_PATH}/python3', py, '--device', KIDS_DEVICE], cwd=os.path.dirname(py))
+    elif enable == "off":
+      await asyncio.to_thread(stop_kids, name)
   show_ip(keep=KIDS_APPS[name] if enable == "on" else None)   # 나가거나 다른 앱으로 옮기면 로봇 화면은 늘 IP 화면(261116)
   return HTMLResponse(content="", status_code=200)
 
@@ -918,17 +927,18 @@ async def kids_old(enable: str):
 async def llm(enable: str):
   global chat_proc
   print(f'[llm] enable={enable}')
-  if enable == "on":
-    await asyncio.to_thread(stop_hwtest)   # 〃
-    await asyncio.to_thread(stop_kids)     # 체험 앱도 모터·소리를 쓴다
-    bg(['systemctl', 'stop', 'classify.service'])
-    bg(['systemctl', 'stop', 'tools.service'])
-    bg(['systemctl', 'stop', 'llama-server@*'])   # 모델은 대화 화면에서 고를 때 띄운다
-    if chat_proc is None or chat_proc.poll() is not None:
-      chat_proc = bg([f'{ENV_PATH}/python3', CHAT_PY, '--device', CHAT_DEVICE], cwd=CHAT_DIR)
-  elif enable == "off":
-    await asyncio.to_thread(stop_chat)
-    bg(['systemctl', 'stop', 'llama-server@*'])   # 대화 모델(템플릿 유닛)
+  async with app_lock:
+    if enable == "on":
+      await asyncio.to_thread(stop_hwtest)   # 〃
+      await asyncio.to_thread(stop_kids)     # 체험 앱도 모터·소리를 쓴다
+      bg(['systemctl', 'stop', 'classify.service'])
+      bg(['systemctl', 'stop', 'tools.service'])
+      bg(['systemctl', 'stop', 'llama-server@*'])   # 모델은 대화 화면에서 고를 때 띄운다
+      if chat_proc is None or chat_proc.poll() is not None:
+        chat_proc = bg([f'{ENV_PATH}/python3', CHAT_PY, '--device', CHAT_DEVICE], cwd=CHAT_DIR)
+    elif enable == "off":
+      await asyncio.to_thread(stop_chat)
+      bg(['systemctl', 'stop', 'llama-server@*'])   # 대화 모델(템플릿 유닛)
   await asyncio.sleep(2)
   show_ip(keep=CHAT_PY if enable == "on" else None)   # 나가거나 다른 앱으로 옮기면 로봇 화면은 늘 IP 화면(261116)
   return HTMLResponse(content="", status_code=200)
@@ -957,8 +967,8 @@ def show_ip(keep=None):
   units = [u for u in ('tools.service', 'classify.service') if u != keep]
   procs = [x for x in (CHAT_PY, *KIDS_APPS.values(), HWTEST_PY) if x != keep]
   def go():
-    end = time.time() + 20
-    while time.time() < end:
+    end = time.monotonic() + 20
+    while time.monotonic() < end:
       try:
         busy = any(unit_busy(u) for u in units) or \
                any(subprocess.run(['pgrep', '-f', x], stdout=subprocess.DEVNULL, timeout=5).returncode == 0 for x in procs)

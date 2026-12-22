@@ -93,9 +93,16 @@ def write_json(rel, data):
   d = os.path.dirname(full)
   os.makedirs(d, exist_ok=True)
   fd, tmp = tempfile.mkstemp(prefix='.w', suffix='.tmp', dir=d)
-  with os.fdopen(fd, 'w', encoding='utf-8') as f:
-    json.dump(data, f, ensure_ascii=False)
-  os.replace(tmp, full)
+  try:
+    with os.fdopen(fd, 'w', encoding='utf-8') as f:
+      json.dump(data, f, ensure_ascii=False)
+    os.replace(tmp, full)
+  except OSError:                           # 저장 공간이 꽉 참 등 — 예전 파일은 그대로 두고 쓰다 만 것만 지운다(261222)
+    try:
+      os.remove(tmp)
+    except OSError:
+      pass
+    raise
 
 
 DEFAULT_SETTINGS = {'voice': None}  # 예전 'lesson'(오늘 차시, 261203)·'volume'(261215 — 소리 크기는 대문 [설정] 하나)은 읽을 때 버려진다
@@ -406,14 +413,33 @@ def note_result(ch, ok, stars):
       p['tried'].setdefault(k, int(time.time()))
 
 
+def save_profiles():
+  try:
+    write_json('profiles.json', profiles)
+  except OSError as exc:                    # 저장 공간이 꽉 차도 앱은 켜진다(261222)
+    print(f'[cards] 저장 실패: {exc}', flush=True)
+
+
 def save_progress():
   if cur['id']:
-    write_json(os.path.join('p', cur['id'], 'progress.json'), cur['progress'])
+    try:
+      write_json(os.path.join('p', cur['id'], 'progress.json'), cur['progress'])
+    except OSError as exc:                  # 저장 공간이 꽉 차도 실행은 끝나야 한다(261222) — 전엔 여기서 멈춰 '실행 중' 이 앱을 다시 켤 때까지 남았다
+      print(f'[cards] 기록 저장 실패: {exc}', flush=True)
 
 
-def save_tricks():
+def save_tricks(before=None):
+  """재주를 파일에 쓴다. 못 쓰면(저장 공간이 꽉 참) before 로 되돌리고 False — 화면에만 있다가 다음에 사라지지 않게(261222)"""
   if cur['id']:
-    write_json(os.path.join('p', cur['id'], 'tricks.json'), cur['tricks'])
+    try:
+      write_json(os.path.join('p', cur['id'], 'tricks.json'), cur['tricks'])
+    except OSError as exc:
+      print(f'[cards] 재주 저장 실패: {exc}', flush=True)
+      if before is not None:
+        cur['tricks'].clear()
+        cur['tricks'].update(before)
+      return False
+  return True
 
 
 def tricks_list():
@@ -567,6 +593,14 @@ def run_program(program, cid, lang, seq, tricks):
       pass
   if seq != run['seq']:
     return
+  try:
+    run_done(program, cid, lang, tricks, card_of, stopped)
+  finally:                                  # 채점·기록에서 무슨 일이 나도 '실행 중' 은 풀린다(261222)
+    run.update(running=False, path=None, iter=0)
+
+
+def run_done(program, cid, lang, tricks, card_of, stopped):
+  """실행이 끝난 뒤 — 써 본 개념·도전 채점·기록"""
   ch = challenge(cid) if cid else None
   with prof_lock:
     cur['progress']['runs'] += 1
@@ -578,7 +612,6 @@ def run_program(program, cid, lang, seq, tricks):
                        'trace': trace_of(program, card_of, tricks)}
       speak_async(('tada', 'great') if ok else ('oops', 'again'), lang)
     save_progress()
-  run.update(running=False, path=None, iter=0)
 
 
 # ── 말·반응 (한 번에 하나, 새 것이 오면 기다리던 것은 버린다) ──────────────
@@ -832,13 +865,15 @@ async def api_trick_save(body: dict = Body(...)):
       name = f'{base[:6]} {n}'
       n += 1
     now = int(time.time())
+    before = json.loads(json.dumps(tricks))
     if tid is None:
       tid = f"t:{tricks['next']}"
       tricks['next'] += 1
       items[tid] = {'name': name, 'icon': icon, 'program': program, 'made': now, 'edited': now}
     else:
       items[tid].update(name=name, icon=icon, program=program, edited=now)
-    save_tricks()
+    if not save_tricks(before):
+      return bad('disk full', 507)
     cur['progress']['saves'] += 1
     note_tried(program, card_of, tricks)
     result = None
@@ -875,8 +910,10 @@ async def api_trick_delete(body: dict = Body(...)):
     users = [t['name'] for k, t in items.items() if k != tid and tid in trick_refs(t['program'])]
     if users:
       return bad('in use', 409, users=users)
+    before = json.loads(json.dumps(cur['tricks']))
     del items[tid]
-    save_tricks()
+    if not save_tricks(before):
+      return bad('disk full', 507)
   return {'ok': True, 'tricks': tricks_list()}
 
 
@@ -946,7 +983,11 @@ async def api_settings(body: dict = Body(...)):
     return bad('bad settings')
   if s.get('voice') in VOICES and s['voice'] != robot.voice:   # 바꿨을 때만 기억한다 — 안 바꾸면 기본 목소리를 따른다(261215)
     settings['voice'] = robot.voice = s['voice']
-    save_settings()
+    try:
+      save_settings()
+    except OSError as exc:
+      print(f'[cards] 설정 저장 실패: {exc}', flush=True)
+      return bad('disk full', 507)
   return {'ok': True, 'settings': settings_view()}
 
 
@@ -985,7 +1026,7 @@ async def api_reset(body: dict = Body(...)):
     shutil.rmtree(path('p', pid), ignore_errors=True)
   shutil.rmtree(path('photos'), ignore_errors=True)   # 261116 전 판이 남긴 사진 폴더
   last_photo.update(name=None, jpg=b'')
-  write_json('profiles.json', profiles)
+  save_profiles()
   ensure_only()                       # 저장 한 벌 — 지운 뒤 바로 새로 시작
   return {'ok': True}
 
@@ -994,7 +1035,7 @@ def ensure_only():
   """저장 한 벌(프로필 '1')을 만들고 지금 것으로"""
   if ONLY not in profiles:
     profiles[ONLY] = {'icon': 'fa-robot', 'made': int(time.time())}
-    write_json('profiles.json', profiles)
+    save_profiles()
   if cur['id'] != ONLY:
     load_profile(ONLY)
 

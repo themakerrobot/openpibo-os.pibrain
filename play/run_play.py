@@ -90,9 +90,16 @@ def write_json(rel, data):
   d = os.path.dirname(full)
   os.makedirs(d, exist_ok=True)
   fd, tmp = tempfile.mkstemp(prefix='.w', suffix='.tmp', dir=d)
-  with os.fdopen(fd, 'w', encoding='utf-8') as f:
-    json.dump(data, f, ensure_ascii=False)
-  os.replace(tmp, full)
+  try:
+    with os.fdopen(fd, 'w', encoding='utf-8') as f:
+      json.dump(data, f, ensure_ascii=False)
+    os.replace(tmp, full)
+  except OSError:                           # 저장 공간이 꽉 참 등 — 예전 파일은 그대로 두고 쓰다 만 것만 지운다(261222)
+    try:
+      os.remove(tmp)
+    except OSError:
+      pass
+    raise
 
 
 def fmt(text, lang):
@@ -138,7 +145,7 @@ def react_worker():
     try:
       with robot.lock:
         robot.stop_flag.clear()
-        t0 = time.time()
+        t0 = time.monotonic()
         if face:
           robot.face(face, dict(pet_profile), screen_stats(lang), pose=pose, bubble=text)
         if sound:
@@ -153,7 +160,7 @@ def react_worker():
           mover.join(15)
           robot.rest()
         if face and (pose or text):            # 말풍선·반응 포즈는 2.5초 이상 보이고 지금 얼굴로 돌아간다
-          robot.wait(max(0.0, 2.5 - (time.time() - t0)))
+          robot.wait(max(0.0, 2.5 - (time.monotonic() - t0)))
           robot.face(pet.face(), dict(pet_profile), screen_stats(lang), move=False)   # 돌아갈 때는 동작 없이(261216 — 파이보에서 think1 등이 두 번 돌았다)
           pet_state['screen'] = screen_key()
     except Exception as exc:  # noqa: BLE001
@@ -188,7 +195,10 @@ def pet_save():
     return
   d = pet.to_dict()
   d.update(pet_profile)
-  write_json(os.path.join('p', cur['id'], 'pet.json'), d)
+  try:
+    write_json(os.path.join('p', cur['id'], 'pet.json'), d)
+  except OSError as exc:                    # 저장 공간이 꽉 차도 키우기는 계속(261222) — 전엔 시간이 흐르는 스레드(pet_loop)가 여기서 죽어 친구가 멈췄다
+    print(f'[play] 키우기 저장 실패: {exc}', flush=True)
 
 
 def pet_view():
@@ -204,7 +214,7 @@ def pet_act(what, source='screen'):
     after = pet.to_dict()
     pet_save()
     pet_state['face'] = pet.face()     # 잠금 안에서 — 밖이면 pet_loop 가 '얼굴 바뀜' 을 따로 알려 반응 앞에서 한 번 더 그렸다(261216)
-    pet_state['last_talk'] = time.time()
+    pet_state['last_talk'] = time.monotonic()
     speak_async((PET_REACT.get(r), r, pet_state['face'], REACT_POSE.get(r)), pet_state['lang'])   # 이것도 잠금 안에서 — 밖이면 pet_loop 의 '얼굴 바뀜' 이 반응을 덮어 말이 빠졌다(261222)
   return {'reaction': r, 'before': before, 'after': after, 'source': source}
 
@@ -219,10 +229,12 @@ def pet_talk(key, face):
 
 
 def pet_loop():
-  last, last_hist = time.time(), 0.0
+  # 지난 시간은 monotonic 으로 잰다(261222) — 이미지를 뜬 날의 시계로 켜졌다가 인터넷에 붙어 몇 주를 건너뛰면
+  # 그만큼 배고파져 친구가 한순간에 망가졌다
+  last, last_hist = time.monotonic(), -1e9
   while True:
     time.sleep(0.2)
-    now = time.time()
+    now = time.monotonic()
     if not cur['id']:
       last = now
       continue
@@ -234,7 +246,7 @@ def pet_loop():
       last = now
       if now - last_hist >= HISTORY_EVERY:
         h = history()
-        h.append([int(now), pet.hunger, pet.mood, pet.sleepy])
+        h.append([int(time.time()), pet.hunger, pet.mood, pet.sleepy])
         del h[:-HISTORY_MAX]
         last_hist = now
       with pet_lock:                                     # 얼굴을 읽고 알리는 사이에 돌보기가 끼어들지 않게(261222)
@@ -337,10 +349,10 @@ def art_post(job):
 
 def art_pause(seq, sec):
   """재생·다시 보기 사이 쉬기 — 새 요청(seq 가 바뀜)이 오면 바로 깬다(261216 — 전엔 time.sleep 이라 다시 보기 중 칠한 것이 최대 4초 늦게 나왔다)"""
-  end = time.time() + max(0.0, sec)
+  end = time.monotonic() + max(0.0, sec)
   with art_cv:
     while art['seq'] == seq and art['mode']:
-      left = end - time.time()
+      left = end - time.monotonic()
       if left <= 0:
         break
       art_cv.wait(left)
@@ -364,10 +376,10 @@ def art_worker():
         art['playing'] = 'play'
         k = 0
         while art['seq'] == seq and art['mode']:
-          t0 = time.time()
+          t0 = time.monotonic()
           robot.lcd(imgs[k % len(imgs)])
           k += 1
-          art_pause(seq, 1.0 / fps - (time.time() - t0))
+          art_pause(seq, 1.0 / fps - (time.monotonic() - t0))
       elif kind == 'replay':                     # 그린 순서 다시 보기 — 약 4초, 끝나면 다 그린 그림
         w, h, steps = job[1:]
         art['playing'] = 'replay'
@@ -375,9 +387,9 @@ def art_worker():
         for sc in scenes:
           if art['seq'] != seq or not art['mode']:
             break
-          t0 = time.time()
+          t0 = time.monotonic()
           robot.lcd(pixel.render(w, h, sc))
-          art_pause(seq, 4.0 / len(scenes) - (time.time() - t0))
+          art_pause(seq, 4.0 / len(scenes) - (time.monotonic() - t0))
       if art['seq'] == seq:
         art['playing'] = None
     except Exception as exc:  # noqa: BLE001 — LCD 를 못 그려도 앱은 계속
@@ -400,8 +412,11 @@ def art_list():
     if not re.fullmatch(r'\d+\.json', n):
       continue
     d = read_json(os.path.join('p', ONLY, 'art', n), {})
-    if d.get('frames'):
-      out.append({k: d.get(k) for k in ('id', 'w', 'h', 'fps', 'frames', 't')})
+    try:
+      pixel.check(d.get('w'), d.get('h'), d.get('frames'))
+    except (ValueError, TypeError):          # 깨진 그림 하나 때문에 그림첩이 안 열리지 않게(261222)
+      continue
+    out.append(dict({k: d.get(k) for k in ('w', 'h', 'fps', 'frames', 't')}, id=n[:-5]))
   return sorted(out, key=lambda x: -int(x['id']))
 
 
@@ -667,8 +682,12 @@ async def api_art_save(body: dict = Body(...)):
     if len(items) >= ART_MAX:
       return bad('full', 409)
     aid = str(max([int(x['id']) for x in items] + [0]) + 1)
-  write_json(os.path.join('p', ONLY, 'art', f'{aid}.json'),
-             {'id': aid, 'w': w, 'h': h, 'fps': fps, 'frames': frames, 'steps': steps, 't': int(time.time())})
+  try:
+    write_json(os.path.join('p', ONLY, 'art', f'{aid}.json'),
+               {'id': aid, 'w': w, 'h': h, 'fps': fps, 'frames': frames, 'steps': steps, 't': int(time.time())})
+  except OSError as exc:
+    print(f'[play] 그림 저장 실패: {exc}', flush=True)
+    return bad('disk full', 507)
   lang = lang_of(body)
   speak_async(('tada', 'art_done'), lang)
   return {'ok': True, 'id': aid, 'items': art_list()}
@@ -706,7 +725,7 @@ async def api_pet_mode(body: dict = Body(...)):
   was, pet_state['mode'] = pet_state['mode'], on
   if on:
     pet_state['face'] = pet.face()
-    pet_state['last_talk'] = time.time()
+    pet_state['last_talk'] = time.monotonic()
     speak_async((None, None, pet.face()), pet_state['lang'])
   elif was:
     pet_state['screen'] = None
@@ -742,7 +761,8 @@ async def api_pet_profile(body: dict = Body(...)):
   kind = body.get('kind', pet.kind)
   hat = body.get('hat', pet_profile['hat'])
   glasses = body.get('glasses', pet_profile['glasses'])
-  if color not in CONTENT['pet']['colors'] or kind not in PERSONALITY or hat not in HATS or not isinstance(glasses, bool):
+  if not all(isinstance(v, str) for v in (color, kind, hat)) or color not in CONTENT['pet']['colors'] or kind not in PERSONALITY or hat not in HATS \
+     or not isinstance(glasses, bool):   # 목록이 오면 500 이었다(261222)
     return bad('bad profile')
   with pet_lock:
     pet_profile.update(name=name, color=color, hat=hat, glasses=glasses)
@@ -775,6 +795,11 @@ def main():
   pet_profile.update(name=d.get('name', ''), color=d.get('color', CONTENT['pet']['colors'][0]),
                      hat=d.get('hat') if d.get('hat') in HATS else 'antenna',
                      glasses=bool(d.get('glasses', DEVICE == 'pibo')))   # 회사 캐릭터는 안경을 쓴다(261222). PiBrain 은 보드 머리라 처음엔 안 씀
+  # 파일 값이 깨졌으면 그 칸만 처음 값으로(261222) — 전엔 이름만 바꿔도 'bad profile' 로 막혔다
+  if not isinstance(pet_profile['name'], str):
+    pet_profile['name'] = ''
+  if pet_profile['color'] not in CONTENT['pet']['colors']:
+    pet_profile['color'] = CONTENT['pet']['colors'][0]
   app.state.robot = robot
   threading.Thread(target=react_worker, daemon=True).start()
   threading.Thread(target=pet_loop, daemon=True).start()

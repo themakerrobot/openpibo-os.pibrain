@@ -686,7 +686,7 @@
   $('ar_save').addEventListener('click', function () {
     post('/api/art/save', { id: AR.id, w: AR.w, h: AR.h, fps: AR.fps, frames: AR.frames, steps: AR.steps, lang: L() }).then(function (r) {
       if (r._status === 409) { toast(tr('play_art_full'), 'error'); return; }
-      if (!r.ok) { toast(tr('kids_err'), 'error'); return; }
+      if (!r.ok) { toast(tr(r.error === 'disk full' ? 'kids_err_disk' : 'kids_err'), 'error'); return; }
       AR.id = r.id; AR.dirty = false; AR.items = r.items;
       toast(tr('play_art_saved'), 'success');
       arGallery();

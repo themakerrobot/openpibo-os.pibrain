@@ -522,7 +522,7 @@
                  challenge: S.ch && S.ch.on === 'save' ? S.ch.id : null };
     post('/api/tricks/save', body).then(function (r) {
       if (r._status !== 200) {
-        var k = { cycle: 'kids_err_cycle', 'too deep': 'kids_err_deep', 'too long': 'kids_too_long', 'too many tricks': 'kids_tricks_full' }[r.error];
+        var k = { cycle: 'kids_err_cycle', 'too deep': 'kids_err_deep', 'too long': 'kids_too_long', 'too many tricks': 'kids_tricks_full', 'disk full': 'kids_err_disk' }[r.error];
         toast(tr(k || 'kids_err'), 'error');
         return;
       }
@@ -634,7 +634,7 @@
     if (!ok) return;
     post('/api/tricks/delete', { id: TK.id }).then(function (r) {
       if (r._status === 409) { toast(tr('kids_trick_in_use', (r.users || []).join(', ')), 'error'); return; }
-      if (!r.ok) { toast(tr('kids_err'), 'error'); return; }
+      if (!r.ok) { toast(tr(r.error === 'disk full' ? 'kids_err_disk' : 'kids_err'), 'error'); return; }
       S.tricks = r.tricks; delete drafts[TK.id];
       $('dlg_trick').hidden = true;
       renderTricks();

@@ -334,7 +334,9 @@ zip update.zip _update          # USB(FAT32·exFAT) 맨 위에 update.zip 으로
 
 ```bash
 # 기기별 상태
-sudo rm -rf /home/pi/code/* /home/pi/myimage/* /home/pi/myaudio/* /home/pi/mymodel/* 2>/dev/null
+sudo find /home/pi/code/ /home/pi/myimage/ /home/pi/myaudio/ /home/pi/mymodel/ -mindepth 1 -delete      # 숨은 파일(저장하다 만 .save-*)까지
+sudo find /home/pi/examples/ -mindepth 1 -delete; sudo cp -r /home/pi/openpibo-os/examples/. /home/pi/examples/; sudo chown -R pi:pi /home/pi/examples   # 예제는 업데이트로 안 바뀐다 — 지금 판으로(261222)
+sudo rm -rf /home/pi/.openpibo-os.old /home/pi/.openpibo-os.new      # 업데이트하다 남은 작업본(261222)
 sudo rm -rf /home/pi/.npm /home/pi/openpibo-files/.git               # 용량
 sudo rm -f  /home/pi/.bash_history /root/.bash_history
 sudo rm -f  /tmp/pibrain_capture.jpg                                 # 검수 흔적

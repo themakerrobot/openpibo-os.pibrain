@@ -518,7 +518,7 @@ Functions:
     subprocess.run(['systemctl', 'start', f'llama-server@{self.llm_model or "general"}'])
     self._llm_port = port
     # 모델을 읽는 동안 /health 는 503 이다. 200 이 될 때까지 기다린다
-    end = time.time() + timeout
+    end = time.monotonic() + timeout
     while True:
       try:
         if requests.get(f"http://localhost:{port}/health", timeout=2).status_code == 200:
@@ -526,7 +526,7 @@ Functions:
           return True
       except requests.RequestException:
         pass
-      if time.time() >= end:
+      if time.monotonic() >= end:
         print(f"LLM server is not ready after {timeout}s (http://localhost:{port}/health)")
         return False
       time.sleep(1)

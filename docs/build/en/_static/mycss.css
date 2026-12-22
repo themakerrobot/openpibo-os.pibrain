@@ -32,7 +32,7 @@ html[data-pb-theme="dark"] .pb-topbar {
 .pb-topbar__brand { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden;
   font-size: 16px; font-weight: 700; letter-spacing: -.2px; white-space: nowrap; }
 .pb-topbar__brand b { font-weight: 800; font-size: 17px; letter-spacing: -.02em; }
-.pb-topbar__icon { width: 20px; height: 20px; flex: none; }
+.pb-topbar__icon { width: 24px; height: 24px; margin-right: -4px; flex: none; }   /* 다른 앱(키트)의 제품 마크와 같은 크기·자리(261222) */
 /* 앱 이름 — 다른 앱과 같이 얇은 세로선 뒤 보조 글자(키트 .pb-header__app) */
 .pb-topbar__app { font-size: 14px; font-weight: 600; line-height: 1; padding: 0 0 0 12px; margin-left: 2px; border-left: 1px solid rgba(34, 48, 60, .24);
   opacity: .82; overflow: hidden; text-overflow: ellipsis; }
