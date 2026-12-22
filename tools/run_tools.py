@@ -6,6 +6,7 @@ import os
 import re
 import asyncio
 import argparse
+from openpibo.modules.wavebars import wave_bars
 import base64
 import cv2
 import subprocess
@@ -686,6 +687,7 @@ async def tts_stop():
 # 소리 카드 sndrpigooglevoi + asound.conf 의 dmic_sv 로 안다(IMAGE.md '소리 카드'). 옛 overlay(max98357a) 보드는 둘 다 없다.
 # 새 overlay 를 넣은 마이크 없는 보드는 장치가 보이지만 소리가 안 들어온다 — 그때는 듣기가 '들은 말이 없어요' 로 끝난다
 MIC_FILE = '/home/pi/myaudio/mic.wav'
+STT_WAV = '/home/pi/.tmp_stt.wav'   # 방금 들은 소리 — 개발자 스타일 [음성] 의 파형(261222)
 stt_obj = None
 stt_load_lock = threading.Lock()
 mic_lock = asyncio.Lock()
@@ -730,8 +732,8 @@ async def stt(sec: int = 10):
     async with mic_lock:
         try:
             sp = await asyncio.to_thread(stt_warm)
-            text = await asyncio.to_thread(sp.listen, timeout=sec)
-            return JSONResponse({"ok": True, "text": str(text or '').strip()})
+            text = await asyncio.to_thread(sp.listen, timeout=sec, filename=STT_WAV)
+            return JSONResponse({"ok": True, "text": str(text or '').strip(), "wave": await asyncio.to_thread(wave_bars, STT_WAV)})
         except Exception as e:
             print(f'[stt] {e}')
             return JSONResponse({"ok": False, "error": "stt_error"})
@@ -761,7 +763,7 @@ async def record(sec: int = 5, volume: int = -1):
             print(f'[record] {e}')
             return JSONResponse({"ok": False, "error": "record_error"})
     await asyncio.to_thread(au.play, MIC_FILE, volume=default_volume() if volume < 0 else min(100, volume), background=True)
-    return JSONResponse({"ok": True})
+    return JSONResponse({"ok": True, "wave": await asyncio.to_thread(wave_bars, MIC_FILE)})
 
 @app.get('/record_replay')
 async def record_replay(volume: int = -1):

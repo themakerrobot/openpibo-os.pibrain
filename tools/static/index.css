@@ -217,7 +217,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 }
 .tl-side .tl-main { background: transparent; }
 /* 그림 폭 = 칸 폭과 '남는 높이 × 680/520' 중 작은 것(그림이 칸에 다 들어오게) */
-.dev { position: relative; width: min(100%, calc((100vh - var(--header-h) - 122px) * 1.3077)); }   /* 122 = 그림 칸 안팎 여백(판 둘레 16×2 포함) */
+.dev { position: relative; width: min(100%, calc((100vh - var(--header-h) - var(--pb-devbar, 0px) - 122px) * 1.3077)); }   /* 122 = 그림 칸 안팎 여백(판 둘레 16×2 포함) */
 .dev-svg { display: block; width: 100%; height: auto; }
 .dev-screen { position: absolute; left: 23.529%; top: 16.154%; width: 35.294%; height: 61.538%; background: #000; border-radius: 2px; }
 /* '미리보기' 표시는 화면 아래 바깥에(위 바깥은 X 눈금 자리, 261130) */
@@ -369,7 +369,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 #listen-card .card-title + .title-row { margin-top: 4px; }
 #stt-result { color: var(--c-ink); font-size: var(--fs-md); }
 #stt-result[data-empty] { color: var(--c-ink-3); font-size: var(--fs-sm); }
-.rec-sec { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--c-ink-2); }
+.rec-sec { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--c-ink-2); }
 .tl .rec-sec input[type=number] { width: 64px; height: var(--ctl-md); padding: 0 8px; text-align: center; }
 .listen-none { display: flex; align-items: center; gap: 10px; color: var(--c-ink-2); font-size: var(--fs-sm); }
 .listen-none[hidden] { display: none; }
@@ -383,7 +383,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .st-inline[data-kind="err"] { color: var(--c-red); }
 
 /* 숫자 칸 [−] 값 [+](키트 initSteppers, 261130 기능 · 261201 다시) — 칸 폭을 채운다 */
-.field-grid .pb-step, .rec-sec .pb-step { width: 100%; max-width: 160px; }
+.field-grid .pb-step { width: 100%; max-width: 160px; }
+.rec-sec .pb-step { flex: none; }
 .field-grid .pb-step input[type=number] { flex: 1; width: auto !important; }
 /* 통합 솔루션(261201): 비활성 단추는 칠하지 않음 */
 .btn:disabled { background: transparent !important; box-shadow: none !important; }
@@ -394,3 +395,19 @@ button, input, textarea, select { font: inherit; color: inherit; }
   .vision-grid .vbtn { height: 40px; min-height: 40px; }   /* [카메라] 기능 버튼 38 → 40 */
 }
 @media (max-width: 1100px) { .swatch { padding: 0 8px; gap: 7px; } }
+
+/* ══ 개발자 스타일 [음성] (261222, 사용자 승인 시안 — 파이보 도구와 같은 부품) ══ */
+#tab-tts.is-dev { --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "D2Coding", monospace; }
+#tab-tts.is-dev > .card:first-child, #tab-tts.is-dev.no-mic > .sd-wave { display: none; }
+#tab-tts.is-dev > .card, #tab-tts.is-dev > section { padding: 0 16px 16px; border: 1px solid var(--v2-line-2); border-radius: 0; background: var(--v2-canvas); }
+#tab-tts.is-dev > .card:nth-child(2) > .title-row, #tab-tts.is-dev #listen-card > .card-title, #tab-tts.is-dev .sd-h { display: flex; align-items: center; gap: 10px; min-height: 38px; margin: 0 -16px 14px; padding: 0 16px; border-bottom: 1px solid var(--v2-line-2); background: var(--v2-surface); font: 400 14px/1.4 var(--font-ui); color: var(--v2-ink-2); }
+#tab-tts.is-dev .sd-h b { color: var(--v2-ink); } #tab-tts.is-dev .title-row > label.card-title { margin: 0; font-size: 14px; font-weight: 400; color: var(--v2-ink-2); }
+#tab-tts.is-dev label.card-title::before, #tab-tts.is-dev #listen-card > .card-title::before { content: "tts"; display: inline; position: static; width: auto; height: auto; margin-right: 8px; background: none; font: 700 14px/1 var(--mono); color: var(--v2-ink); }
+#tab-tts.is-dev #listen-card > .card-title::before { content: "stt"; margin: 0; }
+#tab-tts.is-dev textarea, #tab-tts.is-dev .result-box { min-height: 76px; border-radius: 4px; font: 15px/1.5 var(--mono); }
+#tab-tts.is-dev .sd-row { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px 12px; align-items: center; margin-top: 10px; }
+#tab-tts.is-dev .sd-l { font: 14px/1.4 var(--mono); color: var(--v2-ink-3); }
+#tab-tts.is-dev .sd-row select, #tab-tts.is-dev .sd-row output { box-sizing: border-box; width: 100%; height: var(--ctl-lg); padding: 0 10px; border: 1px solid var(--v2-line-2); border-radius: 4px; background: var(--v2-raise); color: var(--v2-ink); font: 14px/1.4 var(--mono); }
+#tab-tts.is-dev .sd-row output { display: flex; align-items: center; color: var(--v2-ink-2); background: transparent; }
+#tab-tts.is-dev .sd-code .pb-code { padding: 0; }
+.sd-wave p { margin: 8px 0 0; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--v2-ink-3); } #tab-tts.is-dev .pb-wave { height: 110px; }

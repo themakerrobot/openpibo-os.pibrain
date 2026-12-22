@@ -20,6 +20,7 @@
   };
   function L(k) { var l = (typeof lang !== 'undefined' && T[lang]) ? lang : 'ko'; return T[l][k]; }
   function $id(i) { return document.getElementById(i); }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
   var MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
   var MOD = MAC ? '⌘' : 'Ctrl+';
   var saveBt = $id('save'), execBt = $id('execute'), stopBt = $id('stop');
@@ -107,11 +108,14 @@
   function pick() {
     var f = shown[sel]; if (!f) return;
     closeFind();
+    openPath(f.path);
+  }
+  function openPath(path) {
     var go = function () {
-      var want = /\.py$/i.test(f.path) ? 'python' : 'block';
+      var want = /\.py$/i.test(path) ? 'python' : 'block';
       var b = document.querySelector('div[name=codetype] button[name=' + want + ']');
       if (b && !b.classList.contains('checked')) b.click();
-      socket.emit('load', f.path);
+      socket.emit('load', path);
     };
     // 열린 파일에 저장 안 한 게 있으면 먼저 묻는다(index.js — 서랍에서 열 때와 같다)
     if (typeof askSaveOpen === 'function') Promise.resolve(askSaveOpen()).then(go, go); else go();
@@ -146,6 +150,66 @@
   }
   window.PiboFind = { open: openFind };
 
+  /* ── 개발자 스타일 시작 화면 · 아래 상태 줄 (261222, 사용자 승인 시안) ─────────────────
+     파일을 안 열었을 때: pi@<IP>:~/code$ · START(새 파일·찾기·예제·내 파일) · RECENT(최근 파일) · 예시 코드.
+     누르는 처리는 ide.js 3-1 의 [data-start] 를 같이 쓴다. 상태 줄은 키트 devBar — 온도·메모리는 30초마다 */
+  if (DEV && window.PiboUI) (function () {
+    var host = $id('v2_start'), info = null;
+    var W = { ko: { start: '시작', recent: '최근 파일', find: '파일 찾기', none: '아직 저장한 파일이 없어요.', py: '파이썬', block: '블록', line: '줄', col: '칸' },
+              en: { start: 'Start', recent: 'Recent', find: 'Find a file', none: 'No saved files yet.', py: 'Python', block: 'Blocks', line: 'Ln', col: 'Col' } };
+    var w = function (k) { return W[(typeof lang !== 'undefined' && W[lang]) ? lang : 'ko'][k]; };
+    var CODE = "from openpibo.vision_camera import Camera\nfrom openpibo.vision_detect import Detect\n\ncamera, detect = Camera(), Detect()\nimg = camera.read()\nprint(detect.detect_object(img))";
+    var box = document.createElement('div'); box.className = 'v2-dstart'; box.id = 'v2_dstart';
+    if (host) host.appendChild(box);
+    function ago(ts) {
+      var d = Math.max(0, (info.now || 0) - ts);
+      return d < 60 ? t('home_ago_now') : d < 3600 ? t('home_ago_min', Math.floor(d / 60)) : d < 86400 ? t('home_ago_hour', Math.floor(d / 3600)) : t('home_ago_day', Math.floor(d / 86400));
+    }
+    function isBlock() { return !!document.querySelector('div[name=codetype] button[name=block].checked'); }
+    function draw() {
+      var row = function (k, icon, name, key) { return '<button type="button" data-start="' + k + '"><i class="fa-solid ' + icon + '" aria-hidden="true"></i><span>' + esc(name) + '</span>' + (key ? '<kbd>' + key + '</kbd>' : '') + '</button>'; };
+      var rec = (info && info.recent) || [];
+      box.innerHTML = '<p class="v2-dstart__cmd"><span>pi@' + esc(location.hostname) + '</span>:~/code$ <u aria-hidden="true"></u></p>' +
+        '<div class="v2-dstart__cols"><section><h2>' + w('start') + '</h2>' +
+        row('new', 'fa-file-circle-plus', t(isBlock() ? 'v2_start_new' : 'v2_start_new_py')) + row('find', 'fa-magnifying-glass', w('find'), MOD + 'P') +
+        row('example', 'fa-lightbulb', t('v2_start_ex')) + row('open', 'fa-folder-open', t('v2_start_open')) +
+        '</section><section><h2>' + w('recent') + '</h2><div class="v2-dstart__rec"></div></section></div>' +
+        '<div class="v2-dstart__code"><pre class="pb-code">' + CODE.split('\n').map(function (l, i) { return '<b>' + (i + 1) + '</b>' + PiboUI.pyHtml(l); }).join('\n') + '</pre></div>';
+      var rb = box.querySelector('.v2-dstart__rec');
+      rec.forEach(function (f) {
+        var b = document.createElement('button'); b.type = 'button';
+        var s = document.createElement('span'), e = document.createElement('em');
+        s.textContent = rel(f.path); e.textContent = ago(f.mtime); b.title = f.path;
+        b.appendChild(s); b.appendChild(e);
+        b.addEventListener('click', function () { openPath(f.path); });
+        rb.appendChild(b);
+      });
+      if (!rec.length) { var p = document.createElement('p'); p.textContent = info ? w('none') : '…'; rb.appendChild(p); }
+    }
+    box.addEventListener('click', function (e) { if (e.target.closest('[data-start="find"]')) { e.stopPropagation(); openFind(); } });
+    function bar() {
+      var blk = isBlock();
+      PiboUI.devBar('lang', blk ? w('block') : w('py'));
+      PiboUI.devBar('temp', info && info.temp ? 'CPU ' + info.temp : '');
+      PiboUI.devBar('mem', info && info.mem != null ? 'MEM ' + info.mem + '%' : '');
+      var c = !blk && typeof codeEditor !== 'undefined' && codeEditor.getCursor();
+      PiboUI.devBar('pos', c ? w('line') + ' ' + (c.line + 1) + ', ' + w('col') + ' ' + (c.ch + 1) : '', true);
+      PiboUI.devBar('enc', blk ? '' : 'UTF-8', true);
+    }
+    function load() {
+      if (document.hidden) return;
+      fetch('/home_info', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) { info = d; if (host && !host.hidden) draw(); bar(); }, function () { /* 다음에 다시 */ });
+    }
+    var both = function () { draw(); bar(); };
+    Array.prototype.forEach.call(document.querySelectorAll('div[name=codetype] button'), function (b) {
+      new MutationObserver(both).observe(b, { attributes: true, attributeFilter: ['class'] });
+    });
+    if (typeof codeEditor !== 'undefined') codeEditor.on('cursorActivity', bar);
+    if (langSel) langSel.addEventListener('change', function () { setTimeout(both, 0); });
+    if (host) new MutationObserver(function () { if (!host.hidden) load(); }).observe(host, { attributes: true, attributeFilter: ['hidden'] });
+    both(); load(); setInterval(load, 30000);
+  })();
+
   /* ── 2) 개발자 스타일 출력 칸 ──────────────────────────────────────────── */
   var ta = $id('result');
   if (!DEV || !ta) return;
@@ -168,7 +232,6 @@
     return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + '.' + p(d.getMilliseconds(), 3);
   }
   function near() { return pre.scrollHeight - pre.scrollTop - pre.clientHeight < 40; }
-  function esc(s) { return s.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
   // 한 줄 꾸미기. 오류는 Traceback 부터 'XxxError: …' 까지, 그 밖의 '…Error:' 줄도 빨강
   function style(L) {
     var s = L.text, el = L.el, cls = 'v2-dterm__l';

@@ -527,12 +527,40 @@ function setVoice(v, btn) {
   selectedVoice = v;
   document.querySelectorAll('.voice-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  if (window.devVoice) devVoice();
 }
 // 처음 고른 목소리는 기본 목소리(대문 [설정], 261215). 여기서 바꾸면 이 화면에서는 바꾼 목소리
 if (window.PiboUI && PiboUI.defaultVoice) PiboUI.defaultVoice().then((v) => {
   const b = Array.from(document.querySelectorAll('.voice-btn')).find((x) => (x.getAttribute('onclick') || '').indexOf("'" + v + "'") >= 0);
   if (b) setVoice(v, b);
 });
+
+// 개발자 스타일(261222, 사용자 승인 시안) — 목소리는 목록에서, 아래에 파형(마이크가 있는 보드만)·같은 일을 하는 코드(키트 devSpeech)
+function initDevSpeech(mic) {
+  const tab = document.getElementById('tab-tts');
+  if (!(window.PiboUI && PiboUI.isDev()) || tab.classList.contains('is-dev')) return;
+  tab.classList.add('is-dev');
+  tab.classList.toggle('no-mic', !mic);
+  const btns = Array.from(document.querySelectorAll('.voice-btn')), id = (b) => b.getAttribute('onclick').match(/'(\w+)'/)[1];
+  const row = document.createElement('div'); row.className = 'sd-row';
+  row.innerHTML = '<label class="sd-l" for="dev-voice">voice</label><select id="dev-voice"></select><span class="sd-l">volume</span><output></output>';
+  const ta = document.getElementById('tts-text'); ta.after(row);
+  const sel = row.querySelector('select');
+  const fill = () => {
+    sel.innerHTML = '';
+    btns.forEach((b) => { const o = document.createElement('option'), v = id(b), n = b.querySelector('span').textContent; o.value = v; o.textContent = v === 'espeak' ? n : `${v} · ${n}`; sel.appendChild(o); });
+    sel.value = selectedVoice;
+  };
+  fill();
+  const dv = PiboUI.devSpeech({ root: tab, text: () => ta.value, voice: () => selectedVoice, mic: () => mic,
+    volume: (v) => { row.querySelector('output').textContent = `${v} (${t('vol_default')})`; } });
+  sel.addEventListener('change', () => { const b = btns.find((x) => id(x) === sel.value); if (b) b.click(); });
+  ta.addEventListener('input', dv.code);
+  window.devVoice = () => { sel.value = selectedVoice; dv.code(); };
+  window.devWave = dv.wave;
+  const ls = document.getElementById('language') || document.getElementById('lang_sel');
+  if (ls) ls.addEventListener('change', () => setTimeout(() => { fill(); dv.draw(); }, 0));
+}
 
 async function speakTTS() {
   const text = document.getElementById('tts-text').value.trim();
@@ -577,6 +605,7 @@ async function initMic() {
   document.getElementById('listen-card').hidden = !has;
   document.getElementById('listen-none').hidden = !info || has;   // 답이 없으면(옛 도구) 아무것도 안 보인다
   window.micReady = info && info.stt_ready;
+  initDevSpeech(has);
 }
 async function listenSTT() {
   micBusy(true);
@@ -589,6 +618,7 @@ async function listenSTT() {
   setMicSt('stt', 'stt_listening', 'load');
   const res = await fetch('/stt?sec=10').then(r => r.json()).catch(() => ({ ok: false }));
   micBusy(false);
+  if (window.devWave && res.wave) devWave(res.wave);
   if (!res.ok) { setMicSt('stt', res.error || 'stt_error', 'err'); return; }
   sttText = res.text || '';
   if (!sttText) { setMicSt('stt', 'stt_none', 'err'); return; }
@@ -611,6 +641,7 @@ async function recordMic() {
   setMicSt('rec', 'recording', 'load');
   const res = await fetch(`/record?sec=${sec}`).then(r => r.json()).catch(() => ({ ok: false }));
   micBusy(false);
+  if (window.devWave && res.wave) devWave(res.wave);
   setMicSt('rec', res.ok ? 'record_done' : (res.error || 'record_error'), res.ok ? 'ok' : 'err');
 }
 async function replayMic() {

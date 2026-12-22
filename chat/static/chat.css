@@ -211,4 +211,46 @@ body.pb-v2 .chat-card:disabled .chat-card__tag { color: var(--v2-ink-3); }
 .chat-voice, .chat-input { background: var(--v2-surface); }
 .chat-voice { padding-top: 12px; border-top: 1px solid var(--pb-sheet-line, var(--v2-line)); }
 .chat-side { padding-bottom: 10px; }
-html[data-style="dev"] .chat-robot__art svg { display: none; }   /* 개발자 스타일에는 캐릭터가 없다(대문과 같게) */
+html[data-style="dev"] .chat-robot__art { display: none; }   /* 개발자 스타일에는 캐릭터가 없다(대문과 같게) */
+
+/* ══ 개발자 스타일 (261222, 사용자 승인 시안) — 왼쪽 대화 기록(터미널처럼) · 오른쪽 같은 일을 하는 코드. chat.js initDev ══ */
+main.chat.is-dev { --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "D2Coding", monospace; }
+.is-dev .chat-main > .chat-model { flex: none; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 40px; padding-top: 4px; padding-bottom: 4px; border-bottom: 1px solid var(--v2-line-2); background: var(--v2-surface); }
+.is-dev .chat-main > .chat-model[hidden] { display: none; }
+.is-dev .chat-model select { width: auto; height: var(--ctl-sm); font-size: 14px; font-weight: 400; }
+.is-dev .chat-model__file { font-family: var(--mono); }
+.is-dev .chat-main > .chat-log, .is-dev .chat-main > .chat-side, .is-dev .chat-main > .chat-voice, .is-dev .chat-main > .chat-input, .is-dev .chat-main > .chat-model { padding-left: 20px !important; padding-right: 20px !important; }
+.is-dev .chat-main > .chat-status { margin: 10px 20px 0; }
+.is-dev .chat-log { gap: 4px; font-family: var(--mono); }
+.is-dev .msg { display: block; position: relative; max-width: 100%; width: 100%; box-sizing: border-box; padding-left: 86px; align-self: stretch; animation: none; }
+.is-dev .msg::before { content: attr(data-who); position: absolute; left: 0; bottom: auto; font-weight: 700; font-size: 15px; line-height: 1.7; color: var(--v2-green-ink); }
+.is-dev .msg--me { margin-top: 14px; } .is-dev .msg--me::before { color: var(--v2-accent); } .is-dev .msg--err::before { color: var(--v2-red-ink); }
+.is-dev .msg .msg__body { padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--v2-ink); font-size: 15px; line-height: 1.7; }
+.is-dev .msg--err .msg__body { color: var(--v2-red-ink); }
+.is-dev .msg__meta { margin: 0; font-size: 13px; line-height: 1.7; }
+/* 도구 줄이 앞에 오면 로봇 이름은 대답 줄 옆에 */
+.is-dev .msg__call { position: relative; font-size: 15px; line-height: 1.7; color: var(--v2-ink); overflow-wrap: anywhere; }
+.is-dev .msg__call::before { content: "tool"; position: absolute; left: -86px; color: var(--v2-ink-3); background: var(--v2-canvas); width: 80px; z-index: 1; }
+.is-dev .msg__call i { font-style: normal; font-weight: 700; } .is-dev .msg__call u { text-decoration: none; color: var(--v2-accent-ink); } .is-dev .msg__call b { margin-left: 6px; color: var(--v2-green-ink); }
+.is-dev .msg__call.is-fail b { color: var(--v2-red-ink); }
+.is-dev .msg__call ~ .msg__body { position: relative; }
+.is-dev .msg__call ~ .msg__body::before { content: "pibo"; position: absolute; left: -86px; font-weight: 700; color: var(--v2-green-ink); }
+html[data-product="piBrain"] .is-dev .msg__call ~ .msg__body::before { content: "pibrain"; }
+.is-dev.is-start .chat-empty { max-width: 720px; margin: 0; } .is-dev.is-start .chat-empty > p { margin: 8px 0 18px; font: 700 22px/1.3 var(--mono); letter-spacing: -.02em; }
+.is-dev.is-start .chat-side .chat-try .pb-btn { min-height: 44px; font-size: 15px; font-family: var(--mono); } .is-dev.is-start .chat-side .chat-try .pb-btn::after { font-size: 13px; }
+.is-dev.is-start .chat-side .chat-try .pb-btn i { font-size: 15px; color: var(--v2-ink-3); }
+.is-dev .chat-side { border-top: 1px solid var(--v2-line-2); } .is-dev.is-start .chat-side { border-top: 0; }
+.is-dev .chat-ps { flex: none; align-self: center; font: 700 15px/1 var(--mono); color: var(--v2-accent); }
+.is-dev .chat-input { gap: 12px; } .is-dev .chat-input textarea { min-height: var(--ctl-lg); padding: 9px 12px; font: 15px/1.4 var(--mono); } .is-dev .chat-input textarea::placeholder { font-family: var(--font-ui); font-size: 14px; }
+.is-dev .chat-cards { margin: 0 auto; }
+.is-dev .chat-robot { background: var(--v2-surface); padding: 0; border-bottom: 1px solid var(--v2-line-2); }
+.is-dev .chat-dev { display: none; }
+.chat-dev h2 { margin: 0; padding: 0 18px; font: 700 14px/39px var(--font-ui); border-bottom: 1px solid var(--v2-line-2); color: var(--v2-ink); }
+.is-dev .chat-robot > .chat-can { padding: 4px 18px 8px; } .is-dev .chat-can-mini { padding: 0 18px 14px; }
+@media (max-width: 999px) { .is-dev .chat-robot { order: -1; } }
+@media (min-width: 1000px) {
+  .is-dev .chat-robot { width: clamp(320px, 31vw, 440px); border-bottom: 0; border-left: 1px solid var(--v2-line-2); }
+  .is-dev .chat-dev { display: block; flex: 1 0 auto; }
+  .is-dev .chat-robot > .chat-can, .is-dev .chat-robot > .chat-can[open] { padding-top: 4px; border-top: 1px solid var(--v2-line-2); }
+}
+@media (max-width: 1199px) { .is-dev .chat-dev .pb-code { padding: 12px 14px; font-size: 13px; } }

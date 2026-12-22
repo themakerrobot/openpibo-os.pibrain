@@ -669,7 +669,8 @@ body[data-stage="closed"] .v2-stage .v2-rail-out:hover { background: var(--c-hov
 .v2-err__go:hover { background: var(--c-hover); }
 .v2-err__x { width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--c-red-ink); cursor: pointer; }
 .v2-err__x:hover { background: var(--c-hover); }
-.CodeMirror .cm-pibo-errline { background: var(--c-red-t); }
+.CodeMirror .cm-pibo-errline { background: #fbe3e3; }   /* 편집기 테마를 따른다(화면 밝기 아님) */
+.CodeMirror.cm-s-pibo-dark .cm-pibo-errline { background: #4a2326; }
 .pibo-errblock > .blocklyPath { stroke: var(--c-red) !important; stroke-width: 4px !important; }
 
 /* ══ 빈 작업판 안내 (261120, 모양은 261222 시안 A) — ide.js 3-1 ════════════════
@@ -700,7 +701,37 @@ body[data-blank] #blocklyDiv .blocklySvg > .blocklyWorkspace > .blocklyBlockCanv
 .v2-start__card:focus { outline: none; }
 .v2-start__card:focus-visible { outline: none; z-index: 3; box-shadow: 0 0 0 3px var(--c-ring); border-color: var(--c-accent); }
 .v2-btn--stop.disabled, .v2-btn--stop:disabled { background: transparent; }
-html[data-style="dev"] .v2-start__tab { display: none; }   /* 개발자 스타일은 그냥 줄 목록 */
+/* 개발자 스타일 시작 화면(261222, devmode.js 가 그린다) — 터미널 줄 · 시작 · 최근 파일 · 예시 코드. 기본 스타일의 카드는 숨긴다 */
+html[data-style="dev"] .v2-start { padding: 44px 52px 24px; overflow: auto; }
+html[data-style="dev"] .v2-start__title, html[data-style="dev"] .v2-start__cards { display: none; }
+.v2-dstart { width: 100%; max-width: 1040px; font-family: var(--mono); color: var(--c-ink); --v2-ink: var(--c-ink); }
+.v2-dstart__cmd { margin: 0 0 40px; font-size: 28px; line-height: 1.25; font-weight: 700; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.v2-dstart__cmd > span { color: var(--c-accent); }
+.v2-dstart__cmd > u { display: inline-block; width: 14px; height: 3px; background: currentColor; }
+.v2-dstart__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 56px; }
+.v2-dstart h2 { margin: 0 0 8px; font: 700 14px/1.4 var(--mono); color: var(--c-ink-3); }
+.v2-dstart button { pointer-events: auto; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 38px; margin: 0; padding: 4px 8px; margin-left: -8px; border: 0; border-radius: 3px; background: transparent;
+  color: var(--c-ink); font: 15px/1.4 var(--mono) !important; text-align: left; cursor: pointer; }
+.v2-dstart button:hover { background: var(--c-accent-t); }
+.v2-dstart button:focus { outline: none; } .v2-dstart button:focus-visible { box-shadow: 0 0 0 2px var(--c-accent); }
+.v2-dstart button > i { flex: none; width: 20px; text-align: center; color: var(--c-ink-3); }
+.v2-dstart button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-dstart button > em, .v2-dstart button > kbd { flex: none; margin-left: auto; font: 13px/1.4 var(--mono); color: var(--c-ink-3); }
+.v2-dstart button > kbd { padding: 2px 8px; border: 1px solid var(--c-line-2); border-radius: 3px; background: var(--c-raise); color: var(--c-ink); }
+.v2-dstart__rec > p { margin: 8px 0; font-size: 14px; color: var(--c-ink-3); }
+.v2-dstart__code { margin-top: 36px; border: 1px solid var(--c-line-2); border-radius: 4px; background: var(--c-raise); }
+.v2-dstart__code .pb-code b { display: inline-block; width: 22px; margin-right: 18px; text-align: right; font-weight: 400; color: var(--c-ink-3); }
+@media (pointer: coarse) { .v2-dstart button { min-height: 44px; } }
+@media (max-width: 1100px) { html[data-style="dev"] .v2-start { padding: 28px 28px 20px; } .v2-dstart__cmd { margin-bottom: 26px; font-size: 22px; } .v2-dstart__cols { gap: 20px 28px; } .v2-dstart__code { margin-top: 24px; } }
+@media (max-height: 760px) { .v2-dstart__cmd { margin-bottom: 24px; } .v2-dstart__code { margin-top: 22px; } }
+.v2-start.is-narrow .v2-dstart__cols { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 700px) { .v2-dstart__cols { grid-template-columns: minmax(0, 1fr); } }
+/* 파이썬 모드의 안내는 편집기 위에 뜬다 — 색은 화면 밝기가 아니라 편집기 테마를 따른다(ide.js paintStart 의 data-ed, 261222).
+   화면은 밝고 편집기만 어두우면 제목이 안 읽히고 흰 카드만 떠 보였다 */
+.v2-start[data-ed="dark"] { --c-ink: #e3e6eb; --c-ink-3: #a5aebc; --c-raise: #2a2f38; --c-line-2: #434b58; --c-accent: #7aa7ff; --c-accent-t: #333d50; --c-ring: rgba(122, 167, 255, .45); }
+.v2-start[data-ed="light"] { --c-ink: #1f2a37; --c-ink-3: #596474; --c-raise: #ffffff; --c-line-2: #c3ccd7; --c-accent: #2563c9; --c-accent-t: #e3edfa; --c-ring: rgba(37, 99, 201, .35); }
+html[data-style="dev"] .v2-start[data-ed="dark"] { --c-ink: #e4e4e4; --c-ink-3: #a6a6a6; --c-raise: #282828; --c-line-2: #434343; --c-accent: #4aa3ff; --c-accent-t: #2f3a47; }
+html[data-style="dev"] .v2-start[data-ed="light"] { --c-ink: #3b3b3b; --c-ink-3: #616161; --c-line-2: #cecece; --c-accent: #005fb8; --c-accent-t: #e4eefb; }
 @media (max-width: 700px), (max-height: 560px) {
   .v2-start { gap: 12px; padding: 24px 16px; }
   .v2-start__title { font-size: 19px; }
@@ -811,7 +842,6 @@ html[data-style="dev"] .cm-s-pibo-dark span.cm-operator, html[data-style="dev"] 
 /* 출력 칸 — 터미널처럼 */
 html[data-style="dev"] #result.result { font-family: var(--mono); font-size: 13px; }
 /* 빈 작업판 카드 — 학습지의 어긋난 그림자·둥근 칸을 끈다(261126) */
-html[data-style="dev"] .v2-start__title { font-family: var(--font-ui); }
 
 /* 개발자 스타일 — 출력 칸 터미널 · 단축키 글자 · 파일 찾기(261214, v2/devmode.js) ───────────────────────── */
 /* 출력은 #result(textarea)가 값을 쥐고, 화면은 그 옆 <pre id="v2_dterm"> 가 그린다 */
@@ -839,7 +869,7 @@ html[data-theme="dark"] .v2-dterm { --t-bg: #181818; --t-ink: #cccccc; --t-dim: 
 .v2-kbd { display: none; }
 @media (pointer: fine) and (min-width: 1100px) {
   html[data-style="dev"] .v2-kbd { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid currentColor; border-bottom-width: 2px;
-    border-radius: 3px; font: 11px/15px var(--mono); opacity: .7; vertical-align: 1px; white-space: nowrap; }
+    border-radius: 3px; font: 11px/15px var(--mono); opacity: 1; vertical-align: 1px; white-space: nowrap; }
 }
 /* Ctrl+P 파일 찾기 — 모든 스타일(색은 화면 토큰) */
 .v2-find { position: fixed; inset: 0; z-index: 400; background: var(--c-scrim); }

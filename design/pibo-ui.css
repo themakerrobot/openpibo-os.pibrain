@@ -275,22 +275,20 @@ html[data-theme="dark"] {
 .pb-header__brand > i:first-child { font-size: 18px; width: 20px; text-align: center; flex: none; }
 .pb-header__brand > b { font-weight: var(--fw-b); }
 
-/* 제품 마크(261102) — 범용 Font Awesome robot·brain 대신 파이보 얼굴(고리 안테나·안경 — 261222 회사 캐릭터와 맞춤) · PiBrain 보드(화면·십자 버튼).
+/* 제품 마크(261102) — 범용 Font Awesome robot·brain 대신 파이보 얼굴(고리 안테나·눈·입, 테두리만) · PiBrain 보드(화면·십자 버튼).
    템플릿의 <i class="fa-solid fa-robot|fa-brain"> 은 그대로 두고 글리프만 마스크 그림으로 바꾼다(체험 앱이 class 를 바꿔 제품을 고른다).
-   그림 원본은 design/marks/*.svg, 탭 아이콘(icon.png)도 같은 그림. PiBrain 마크만 글자색(currentColor)을 따른다 */
+   그림 원본은 design/marks/*.svg, 탭 아이콘(icon.png)도 같은 그림. 둘 다 글자색(currentColor)을 따른다 */
 :root {
-  --pb-mark-pibo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='h' cx='.42' cy='.34' r='.72'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.62' stop-color='%23f9f7fb'/%3E%3Cstop offset='1' stop-color='%23dfd8e2'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='%23c9def3'/%3E%3Cg transform='translate(-18.2 7.6) scale(.836 .8)'%3E%3Cg transform='translate(61 5.4)'%3E%3Cpath d='M-3.4 6H3.4V13H-3.4Z' fill='%230594dc'/%3E%3Ccircle r='6.2' fill='none' stroke='%230594dc' stroke-width='4.4'/%3E%3Ccircle cx='-6.2' cy='-2.2' r='2.2' fill='%23fff' stroke='%230594dc' stroke-width='2.2'/%3E%3Ccircle cx='6.2' cy='.8' r='2.2' fill='%23fff' stroke='%230594dc' stroke-width='2.2'/%3E%3C/g%3E%3Cpath d='M60 15.6C80 15.6 94.6 27.6 94.6 42.8C94.6 58.6 81 68.4 60 68.4C39 68.4 25.4 58.6 25.4 42.8C25.4 27.6 40 15.6 60 15.6Z' fill='url(%23h)' stroke='%23b9b1c2' stroke-width='.9'/%3E%3Ccircle cx='37.4' cy='55' r='6.2' fill='%23fc94b8'/%3E%3Ccircle cx='82.6' cy='55' r='6.2' fill='%23fc94b8'/%3E%3Ccircle cx='45.6' cy='44.6' r='6.6' fill='%231c1c1e'/%3E%3Ccircle cx='74.4' cy='44.6' r='6.6' fill='%231c1c1e'/%3E%3Ccircle cx='47.9' cy='42' r='2.1' fill='%23fff'/%3E%3Ccircle cx='76.7' cy='42' r='2.1' fill='%23fff'/%3E%3Cg fill='none' stroke='%232b2a2b' stroke-width='2.3' stroke-linecap='round'%3E%3Ccircle cx='44.6' cy='44' r='12.4'/%3E%3Ccircle cx='75.4' cy='44' r='12.4'/%3E%3Cpath d='M57 42.6Q60 40.6 63 42.6'/%3E%3C/g%3E%3Cpath d='M55 54.6Q60 56.4 65 54.6Q67 54.2 67 56.6Q66.4 65 60 65Q53.6 65 53 56.6Q53 54.2 55 54.6Z' fill='%234a0b10'/%3E%3Cpath d='M55 61.4Q60 57.8 65 61.4Q63.4 65 60 65Q56.6 65 55 61.4Z' fill='%23fb6e89'/%3E%3C/g%3E%3C/svg%3E");
+  --pb-mark-pibo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M9.4 2.9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0zM10.85 2.9a1.15 1.15 0 1 0 2.3 0a1.15 1.15 0 1 0 -2.3 0zM12 5.9C18.7 5.9 23.2 9.7 23.2 14.6C23.2 19.8 18.6 23.3 12 23.3C5.4 23.3 .8 19.8 .8 14.6C.8 9.7 5.3 5.9 12 5.9zM12 7.6C6.7 7.6 2.5 10.6 2.5 14.6C2.5 18.9 6.6 21.6 12 21.6C17.4 21.6 21.5 18.9 21.5 14.6C21.5 10.6 17.3 7.6 12 7.6z'/%3E%3Cpath d='M11.1 5.1h1.8v1.6h-1.8zM5.9 14a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0zM13.9 14a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0zM9.9 17.7h4.2a2.1 2.3 0 0 1-4.2 0z'/%3E%3C/svg%3E");
   --pb-mark-pibrain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M5.5 3h13a4 4 0 0 1 4 4v8.5a4 4 0 0 1-4 4h-13a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM5.2 5.8a.8.8 0 0 0-.8.8v9.3a.8.8 0 0 0 .8.8h6a.8.8 0 0 0 .8-.8V6.6a.8.8 0 0 0-.8-.8zM15.4 5.1499999999999995a1.45 1.45 0 1 0 0 2.9a1.45 1.45 0 1 0 0 -2.9zM18.9 5.3h1.6a0.5 0.5 0 0 1 0.5 0.5v1.6a0.5 0.5 0 0 1 -0.5 0.5h-1.6a0.5 0.5 0 0 1 -0.5 -0.5v-1.6a0.5 0.5 0 0 1 0.5 -0.5zM17.0 9.5a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0 -2.4zM14.6 11.9a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0 -2.4zM19.4 11.9a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0 -2.4zM17.0 14.3a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0 -2.4z'/%3E%3Crect x='8.6' y='20.2' width='6.8' height='2.6' rx='1'/%3E%3C/svg%3E");
 }
-/* 파이보는 회사 캐릭터 얼굴을 색 그대로(261222, 사용자 — 하늘색 둥근 칸, 탭 아이콘과 같은 그림). PiBrain 은 한 색 마크 그대로 */
-.pb-header__brand > i.fa-robot:first-child, .v2-brand > i.fa-robot { width: 28px; }
-.pb-header__brand > i.fa-robot::before, .v2-brand > i.fa-robot::before, i.pb-mark::before {
-  content: ""; display: block; width: 28px; height: 28px; background: var(--pb-mark-pibo) center / contain no-repeat;
-}
+/* 두 제품 모두 글자색을 따르는 한 색 마크(261222, 사용자 — 파이보만 색 얼굴이라 튀어 보여서 되돌림) */
+.pb-header__brand > i.fa-robot::before, .v2-brand > i.fa-robot::before, i.pb-mark::before,
 .pb-header__brand > i.fa-brain::before, .v2-brand > i.fa-brain::before, i.pb-mark--pibrain::before {
   content: ""; display: inline-block; width: 1.36em; height: 1.36em; vertical-align: -.3em; background: currentColor;
-  -webkit-mask: var(--pb-mark-pibrain) center / contain no-repeat; mask: var(--pb-mark-pibrain) center / contain no-repeat;
+  -webkit-mask: var(--pb-mark-pibo) center / contain no-repeat; mask: var(--pb-mark-pibo) center / contain no-repeat;
 }
+.pb-header__brand > i.fa-brain::before, .v2-brand > i.fa-brain::before, i.pb-mark--pibrain::before { -webkit-mask-image: var(--pb-mark-pibrain); mask-image: var(--pb-mark-pibrain); }
 /* 앱 이름: "piBo · 도구". 가운데 점은 글자가 아니라 꾸밈이다(읽기 프로그램이 읽지 않게) */
 .pb-header__app { font-weight: var(--fw-n); }
 .pb-header__app::before { content: "·"; margin: 0 6px 0 -2px; opacity: .55; font-weight: var(--fw-b); }
@@ -1426,7 +1424,7 @@ body.pb-v2 #v_tiles .v-group > small, .vision-grid .v-group > small { font-size:
    제목 줄과 화면 사이 빈 줄을 줄이고, '카메라 위치' 이름과 슬라이더 둘을 한 줄로(261203) */
 @media (min-width: 1000px) {
   body.pb-v2 #article_vision { display: flex; gap: 16px; }
-  body.pb-v2 #article_vision > section.v-cam { flex: none; width: calc((100vh - 262px) * 4 / 3 + 34px) !important; max-width: 62%; }
+  body.pb-v2 #article_vision > section.v-cam { flex: none; width: calc((100vh - 262px - var(--pb-devbar)) * 4 / 3 + 34px) !important; max-width: 62%; }
   body.pb-v2 #article_vision > section.v-fn { flex: 1 1 0; width: auto !important; min-width: 0; }
 }
 body.pb-v2 #article_vision .v-cam .v-head { margin-bottom: 0; min-height: 0; }
@@ -2016,6 +2014,42 @@ html[data-style="dev"] body { font-variant-numeric: tabular-nums; }
 html[data-style="dev"] .motion-table-wrap td, html[data-style="dev"] .motion-table-wrap th,
 html[data-style="dev"] body.pb-v2 #article_motion .m3card__val > input, html[data-style="dev"] #m_time_val {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "D2Coding", monospace; }
+
+/* 개발자 스타일 — 화면 부품(261222, 사용자 승인 시안): 아래 파란 상태 줄 · 코드 칸 · 소리 파형. JS 는 pibo-ui.js 'devBar' 절 */
+:root { --pb-devbar: 0px; }
+html.pb-has-devbar { --pb-devbar: 24px; }
+.pb-devbar { flex: none; display: flex; justify-content: space-between; gap: 18px; height: 24px; padding: 0 12px; box-sizing: border-box; overflow: hidden;
+  background: #0067b8; color: #fff; font: 13px/24px var(--mono, ui-monospace, Menlo, Consolas, monospace); white-space: nowrap; }
+.pb-devbar > div { display: flex; gap: 18px; min-width: 0; overflow: hidden; }
+.pb-devbar > div:last-child { flex: none; }
+.pb-code { margin: 0; padding: 14px 18px; overflow: auto; font: 14px/1.75 var(--mono, ui-monospace, Menlo, Consolas, monospace); color: var(--v2-ink); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+.pb-code i { font-style: normal; }
+.pb-code i.k { color: #8b1fa9; } .pb-code i.s { color: #a03412; } .pb-code i.n { color: #0a6e46; } .pb-code i.f { color: #6b5200; } .pb-code i.c { color: #3d7a35; }
+html[data-theme="dark"] .pb-code i.k, [data-ed="dark"] .pb-code i.k { color: #c586c0; } html[data-theme="dark"] .pb-code i.s, [data-ed="dark"] .pb-code i.s { color: #ce9178; }
+html[data-theme="dark"] .pb-code i.n, [data-ed="dark"] .pb-code i.n { color: #b5cea8; } html[data-theme="dark"] .pb-code i.f, [data-ed="dark"] .pb-code i.f { color: #dcdcaa; }
+html[data-theme="dark"] .pb-code i.c, [data-ed="dark"] .pb-code i.c { color: #7fae6f; }
+html[data-theme] [data-ed="light"] .pb-code i.k { color: #8b1fa9; } html[data-theme] [data-ed="light"] .pb-code i.s { color: #a03412; } html[data-theme] [data-ed="light"] .pb-code i.n { color: #0a6e46; }
+html[data-theme] [data-ed="light"] .pb-code i.f { color: #6b5200; } html[data-theme] [data-ed="light"] .pb-code i.c { color: #3d7a35; }
+.pb-wave { display: block; width: 100%; height: 150px; } .pb-wave.is-empty { height: 40px; } .pb-wave rect { fill: var(--v2-accent); } .pb-wave path { fill: none; stroke: var(--v2-line-2); }
+
+/* 편집기처럼 칸이 끝까지 붙고 가는 선으로만 나뉜다(261222) — 떠 있는 둥근 카드 없음. 도구 · AI 가르치기 · piBrain 도구 */
+html[data-style="dev"] body.pb-v2 .pb-panes { padding: 0; gap: 0; }
+html[data-style="dev"] body.pb-v2 .pb-panes > .pb-pane { border: 0; border-radius: 0; }
+html[data-style="dev"] body.pb-v2 .pb-panes > .pb-pane.side { border-left: 1px solid var(--v2-line-2); border-right: 1px solid var(--v2-line-2); }
+html[data-style="dev"] body.pb-v2 .pb-panes > .pb-pane.side:first-child { border-left: 0; }
+html[data-style="dev"] body.pb-v2 main > div.content.pb-pane { padding: 0; }
+@media (min-width: 901px) {
+  html[data-style="dev"] body.pb-v2 main > div.content.pb-pane > .wrapper { min-height: 100%; display: flex; flex-direction: column; }
+  html[data-style="dev"] body.pb-v2 main > div.content.pb-pane article { flex: 1 0 auto; max-width: none !important; width: 100%; margin: 0 !important; gap: 0 !important; }
+  html[data-style="dev"] body.pb-v2 article > section { margin: 0 !important; border: 0; border-right: 1px solid var(--v2-line-2); border-radius: 0; }
+  html[data-style="dev"] body.pb-v2 article > section:last-child { border-right: 0; }
+  html[data-style="dev"] body.pb-v2 #article_device > .dv-robot { align-self: stretch; }
+  html[data-style="dev"] body.pb-v2 #article_device > .dv-tabs { margin: 10px 0 0 16px; }
+  html[data-style="dev"] body.pb-v2 #article_device > section:not(.dv-robot) { background: transparent; border-right: 0; }
+}
+html[data-style="dev"] .tl-body { padding: 0; gap: 0; }
+html[data-style="dev"] .tl-device, html[data-style="dev"] .tl-side { border: 0; border-radius: 0; }
+html[data-style="dev"] .tl-side { border-left: 1px solid var(--v2-line-2); }
 
 /* ── 한 로봇 한 사용자 — '다른 곳에서 쓰고 있어요' 창(261129, pibo-ui.js leaseDialog) ── 모든 창·도움말 위 */
 .pb-lease { z-index: 1300; }

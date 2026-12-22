@@ -213,6 +213,11 @@ const T = {
   audio_input_error: { ko: "녹음 시간은 1~30초로 적어 주세요.", en: "Enter a recording time from 1 to 30 s." },
   mic_busy:          { ko: "마이크를 쓰는 중이에요. 끝난 뒤에 다시 눌러 주세요.", en: "The microphone is busy. Try again when it finishes." },
   mic_none:          { ko: "이 보드에는 마이크가 없어요. 듣기·녹음은 마이크가 있는 보드에서 돼요.", en: "This board has no microphone. Listening and recording work on boards with a microphone." },
+  vol_default:     { ko: "기본 소리 크기", en: "default volume" },
+  dev_st_loading:  { ko: "준비 중", en: "loading" },
+  dev_st_ready:    { ko: "준비됨", en: "ready" },
+  dev_st_listening:{ ko: "듣는 중", en: "listening" },
+  dev_st_error:    { ko: "오류", en: "error" },
 };
 
 /**
