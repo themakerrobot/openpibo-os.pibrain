@@ -528,6 +528,14 @@ def examples_list():
     names = []
   return JSONResponse({'files': names}, headers={'Cache-Control': 'no-store'})
 
+@app.get('/example_src')
+def example_src(name: str = ''):
+  # 파이썬 모드에서 블록 예제를 열 때 화면이 코드로 바꾸려고 원본을 읽는다(261222, v2/examples.js toPython)
+  src = os.path.join(EXAMPLES_DIR, name) if not bad_name(name) else ''
+  if not src or not os.path.isfile(src):
+    return JSONResponse({'error': 'not found'}, status_code=404)
+  return FileResponse(src, media_type='text/plain; charset=utf-8', headers={'Cache-Control': 'no-store'})
+
 def model_versions(limit=20):
   # /home/pi/.model/VERSION 의 '## sha256' 위쪽 `이름 = 판` 줄(대화 모델 판 등 — IMAGE.md). 모양이 다르면 건너뛴다
   out = []
@@ -1057,20 +1065,28 @@ async def handle_load(sid, p):
 
 
 @app.sio.on('load_example')
-async def handle_load_example(sid, name):
+async def handle_load_example(sid, d):
   """예제 갤러리에서 고른 예제를 code 폴더의 새 이름으로 연다(261126) — 저장해야 그 파일이 생기고 원본 예제는 그대로다.
-  전엔 /home/pi/examples 의 원본을 바로 열어, 고쳐 저장하면 다음 학생이 바뀐 예제를 받았다(공장 초기화 때만 돌아왔다)"""
+  전엔 /home/pi/examples 의 원본을 바로 열어, 고쳐 저장하면 다음 학생이 바뀐 예제를 받았다(공장 초기화 때만 돌아왔다).
+  파이썬 모드에서는 {name, code} — 화면이 블록 예제를 바꾼 코드를 같은 이름의 .py 로 연다(261222)"""
   global codeText, codePath
+  name, code = (d.get('name'), d.get('code')) if isinstance(d, dict) else (d, None)
+  if code is not None and not isinstance(code, str):
+    name = None
   src = os.path.join(EXAMPLES_DIR, name) if not bad_name(name) else ''
   if not src or not os.path.isfile(src):
     await app.sio.emit('update', {'dialog': 'err_not_found'}, to=sid)
     return
-  try:
-    with open(src, 'r') as f:
-      codeText = f.read()
-  except Exception as err:
-    await app.sio.emit('update', {'dialog': 'err_load', 'detail': str(err)}, to=sid)
-    return
+  if code is not None:
+    codeText = code
+    name = os.path.splitext(name)[0] + '.py'
+  else:
+    try:
+      with open(src, 'r') as f:
+        codeText = f.read()
+    except Exception as err:
+      await app.sio.emit('update', {'dialog': 'err_load', 'detail': str(err)}, to=sid)
+      return
   codePath = os.path.join('/home/pi/code', _free_name('/home/pi/code', name))
   await app.sio.emit('update', {'code': codeText, 'filepath': codePath, 'example': name}, to=sid)
 

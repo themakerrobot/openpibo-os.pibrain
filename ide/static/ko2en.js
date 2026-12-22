@@ -380,6 +380,7 @@ const translations = {
   kids_run:         { ko: "실행", en: "Run" },
   kids_stop:        { ko: "정지", en: "Stop" },
   kids_clear:       { ko: "모두 비우기", en: "Clear all" },
+  kids_clear_q:     { ko: "늘어놓은 카드를 모두 비울까요?", en: "Clear all the cards you placed?" },
   kids_save:        { ko: "재주로 저장", en: "Save as a trick" },
   kids_export:      { ko: "블록으로 보기", en: "See as blocks" },
   kids_export_done: { ko: (n) => `code 폴더에 ${n} 으로 저장했어요. [코딩]에서 열 수 있어요.`, en: (n) => `Saved as ${n} in the code folder. Open it in Coding.` },

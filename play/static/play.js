@@ -481,7 +481,7 @@
   function arBlank() { var a = [], n = AR.w * AR.h; for (var i = 0; i < n; i++) a.push(0); return a; }
   function arReset(w, h) {
     AR.w = w; AR.h = h; AR.frames = [arBlank()]; AR.steps = [[]]; AR.cur = 0; AR.undo = []; AR.id = null; AR.dirty = false;
-    arStop(); arLayout(); arDraw(); arFrames(); arSend(true);
+    arStop(); arLayout(); arDraw(); arFrames(); arGallery(); arSend(true);   // 그림첩의 '지금 연 그림' 표시도 지운다(261222)
   }
   function arCells() { return AR.frames[AR.cur]; }
   function arConfirm(key, then) {   // 저장 안 한 그림이 있으면 묻는다 — 확인창은 키트 한 벌(261215)
