@@ -121,8 +121,8 @@ class BaseRobot:
   def sense(self, what, timeout):
     """what 이 일어날 때까지 기다린다(최대 timeout 초, 정지에 바로 반응). 일어났으면 True"""
     self.sense_begin(what)
-    end = time.time() + timeout
-    while time.time() < end:
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
       if self.stop_flag.is_set():
         return False
       if self.sensed(what):

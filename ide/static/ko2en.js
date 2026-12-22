@@ -75,6 +75,10 @@ const translations = {
   file_error:      { ko: "파일을 올리지 못했어요.", en: "Could not upload the file." },
   file_ok:         { ko: "파일을 올렸어요.", en: "File uploaded." },
   nofile:          { ko: "열린 파일이 없어요. 먼저 파일을 열거나 새로 만들어 주세요.", en: "No file is open. Open or create a file first." },
+  block_dropped: {
+    ko: (n) => `이 로봇에 없는 블록 ${n}개를 빼고 열었어요. 저장하면 빠진 채로 저장돼요.`,
+    en: (n) => `Opened without ${n} block(s) this robot does not have. Saving will keep them out.`,
+  },
   not_load_block:  { ko: "블록을 불러오지 못했어요.", en: "Could not load the blocks." },
   not_move_parent: { ko: "더 위 폴더로 갈 수 없어요.", en: "You can't go above this folder." },
   confirm_load_file: {
@@ -434,6 +438,7 @@ const translations = {
   kids_too_long:    { ko: "너무 길어요. 반복이나 재주를 조금 줄여 볼까요?", en: "That's too long. Try fewer repeats or tricks." },
   kids_err:         { ko: "잠깐 문제가 생겼어요.", en: "Something went wrong." },
   kids_err_missing: { ko: "재주 안에 없어진 카드가 있어요(지운 내 동작 등). [내 재주]에서 그 재주를 고쳐 주세요.", en: "A trick uses a card that no longer exists (such as a deleted motion). Fix that trick in [My tricks]." },
+  kids_err_disk:    { ko: "저장 공간이 꽉 차서 저장하지 못했어요. 코딩의 파일 목록에서 안 쓰는 파일을 지워 주세요.", en: "Could not save. The storage is full. Delete files you don't need in the Coding app." },
   kids_err_conn:    { ko: "로봇에 연결하지 못했어요.", en: "Could not reach the robot." },
   kids_voice_loading: { ko: "목소리 준비 중…", en: "Getting the voice ready…" },
   kids_tricks_full: { ko: "재주가 꽉 찼어요. 안 쓰는 재주를 지워 주세요.", en: "Too many tricks. Delete one you don't use." },

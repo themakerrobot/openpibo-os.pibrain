@@ -248,6 +248,25 @@ function loadStarterBlocks() {
   update_block();
 }
 
+// 블록을 작업판에 연다. 못 열면 Blockly 가 읽다 만 블록을 남긴다 — 그대로 두면 [저장]·[실행]이 원래 열려 있던 파일을 덮어쓰므로
+// 열기 전 모양으로 되돌린 뒤 오류를 넘긴다(261222)
+function openBlocks(json) {
+  const before = Blockly.serialization.workspaces.save(workspace);
+  try {
+    Blockly.serialization.workspaces.load(json, workspace);
+  } catch (e) {
+    Blockly.serialization.workspaces.load(before, workspace);
+    workspace.clearUndo();
+    throw e;
+  }
+}
+// 지금 판에 없어 빼고 연 블록이 있으면 알린다(customblock_callback.js 끝의 dropUnknown). 모두 빠졌어도 파일은 저장하기 전까지 그대로다
+function noteDropped() {
+  const n = (window.PiboDropped || []).length;
+  window.PiboDropped = [];
+  if (n) alert_popup(t("block_dropped", n));
+}
+
 $("#fontsize").on("change", function () {
   document.querySelector("div.CodeMirror").style.fontSize = `${$("#fontsize").val()}px`;
   codeEditor.refresh();
@@ -267,7 +286,7 @@ socket.on("update", async (data, ack) => {
       });
       if (codetype == "block") {
         try {
-          Blockly.serialization.workspaces.load(JSON.parse(data["code"]), workspace);
+          openBlocks(JSON.parse(data["code"]));
           scrollToContent();
           if (data["code"] != "{}" && 'blocks' in JSON.parse(data["code"])) {
             for (jdata of JSON.parse(data["code"])["blocks"]["blocks"]) {
@@ -276,6 +295,7 @@ socket.on("update", async (data, ack) => {
           }
           saveBlock = JSON.stringify(Blockly.serialization.workspaces.save(workspace));   // 파일 글자가 아니라 연 모양과 견준다 — 예전 판으로 저장한 파일은 열기만 해도 '고침' 표시(●)가 켜졌다(261222)
           update_block();
+          noteDropped();
         }
         catch (e) {
           if (data["code"] == "") {
@@ -425,7 +445,7 @@ socket.on("init", (d) => {
         else el.classList.remove("checked");
       });
 
-      Blockly.serialization.workspaces.load(JSON.parse(d["codetext"]), workspace);
+      openBlocks(JSON.parse(d["codetext"]));
       if (d["codetext"] != "{}" && 'blocks' in JSON.parse(d["codetext"])) {
         for (jdata of JSON.parse(d["codetext"])["blocks"]["blocks"]) {
           findBlocks({ block: jdata })
@@ -434,6 +454,7 @@ socket.on("init", (d) => {
       saveBlock = JSON.stringify(Blockly.serialization.workspaces.save(workspace));   // 파일 글자가 아니라 연 모양과 견준다 — 예전 판으로 저장한 파일은 열기만 해도 '고침' 표시(●)가 켜졌다(261222)
       update_block();
       $("#codepath").text(d["codepath"]);
+      noteDropped();
     }
     catch (e) {
       if (d["codetext"] == "") {
@@ -442,6 +463,8 @@ socket.on("init", (d) => {
       }
       else {
         $("#codepath").text("");
+        loadStarterBlocks();
+        alert_popup(t("not_load_block"));   // 전엔 말없이 읽다 만 블록만 남았다(261222)
       }
     }
     finally {

@@ -944,6 +944,37 @@ Blockly.Python.forBlock['utils_calculate_angle'] = function(block) {
     return st;
   }
 
+  const unknown = (st) => !!st && typeof st === 'object' && typeof st.type === 'string' && !Blockly.Blocks[st.type];
+  function skipUnknown(st, out) {
+    while (unknown(st)) { out.push(st.type); st = st.next && st.next.block; }
+    return st || null;
+  }
+  function dropUnknown(st, out) {
+    for (const name in (st.inputs || {})) {
+      const slot = st.inputs[name];
+      if (!slot) continue;
+      if (unknown(slot.block)) { const rest = skipUnknown(slot.block, out); if (rest) slot.block = rest; else delete slot.block; }
+      if (unknown(slot.shadow)) delete slot.shadow;
+      if (slot.block) dropUnknown(slot.block, out);
+      if (!slot.block && !slot.shadow) delete st.inputs[name];
+    }
+    if (st.next && st.next.block) {
+      const rest = skipUnknown(st.next.block, out);
+      if (rest) { st.next.block = rest; dropUnknown(rest, out); } else delete st.next.block;
+      if (!st.next.block && !st.next.shadow) delete st.next;
+    }
+  }
+  function dropUnknownTop(st, out) {
+    if (unknown(st)) {
+      const rest = skipUnknown(st, out);
+      if (!rest) return null;
+      rest.x = st.x; rest.y = st.y;
+      st = rest;
+    }
+    if (st && typeof st === 'object') dropUnknown(st, out);
+    return st;
+  }
+
   const load = Blockly.serialization.workspaces.load;
   Blockly.serialization.workspaces.load = function (state, workspace, opts) {
     try {
@@ -970,6 +1001,16 @@ Blockly.Python.forBlock['utils_calculate_angle'] = function(block) {
     } catch (e) {
       console.warn('legacy track fix', e);
     }
-    return load.call(this, state, workspace, opts);
+    // 지금 판에 없는 블록(지운 서버 음성·번역 블록, 다른 제품 블록 등)이 하나만 있어도 Blockly 가 파일 전체를 못 연다(261222).
+    // 그 블록만 빼고 연다 — 문장 블록은 뒤를 당기고 값 블록은 칸을 비운다. 뺀 수는 화면이 알린다(index.js noteDropped)
+    const dropped = [];
+    try {
+      if (state && state.blocks && Array.isArray(state.blocks.blocks)) state.blocks.blocks = state.blocks.blocks.map(st => dropUnknownTop(st, dropped)).filter(Boolean);
+    } catch (e) {
+      console.warn('unknown block fix', e);
+    }
+    const res = load.call(this, state, workspace, opts);
+    window.PiboDropped = dropped;
+    return res;
   };
 })();

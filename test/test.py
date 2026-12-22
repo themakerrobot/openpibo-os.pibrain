@@ -40,18 +40,18 @@ OS_ROOT = '/home/pi/openpibo-os'
 IDLE_TIMEOUT = 120          # 초. heartbeat 가 이만큼 끊기면 종료한다
 HEARTBEAT_CHECK = 10        # 초. 워치독이 확인하는 주기
 
-last_beat = time.time()
+last_beat = time.monotonic()
 
 
 def touch():
     global last_beat
-    last_beat = time.time()
+    last_beat = time.monotonic()
 
 
 async def idle_watchdog():
     while True:
         await asyncio.sleep(HEARTBEAT_CHECK)
-        idle = time.time() - last_beat
+        idle = time.monotonic() - last_beat
         if idle > IDLE_TIMEOUT:
             print(f"[watchdog] no heartbeat for {idle:.0f}s, shutting down.")
             os.kill(os.getpid(), signal.SIGTERM)

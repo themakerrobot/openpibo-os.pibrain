@@ -41,7 +41,7 @@ class Pet:
     self.hunger, self.mood, self.sleepy, self.sleeping = clamp(hunger), clamp(mood), clamp(sleepy), bool(sleeping)
     self.kind = kind if kind in PERSONALITY else 'calm'
     self.acc = {k: 0.0 for k in RATE}      # 다음 1 까지 쌓인 초
-    self.last_pet = 0.0
+    self.last_pet = -1e9
 
   # ── 저장 ──
   def to_dict(self):
@@ -102,7 +102,7 @@ class Pet:
   def act(self, what, now=None):
     """돌보기 하나. 돌려주는 값은 반응 이름(content.json 의 guides 키)이다.
     feed 밥 · play 놀기 · sleep 재우기 · wash 씻기 · pet 쓰다듬기"""
-    now = time.time() if now is None else now
+    now = time.monotonic() if now is None else now   # 시계가 아니라 지난 시간(261222) — 인터넷에 붙어 시계가 맞춰지면 며칠씩 건너뛴다
     if what not in ('feed', 'play', 'sleep', 'wash', 'pet'):
       raise ValueError(what)
     if self.sleeping and what != 'sleep':
