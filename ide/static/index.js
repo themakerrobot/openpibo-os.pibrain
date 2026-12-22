@@ -208,6 +208,12 @@ const runLog = (() => {
     },
     end() { if (!live) return; live = false; if (all.length > RESULT_MAX) { const k = Math.min(from, cut(all, RESULT_MAX)); all = all.slice(k); from -= k; } paint(); },
     clear() { all = ""; from = 0; clearTimeout(timer); timer = 0; result.value = ""; },
+    // 칸 높이가 바뀌는 일(오류 상자가 나옴) 뒤에도 맨 아래를 보고 있었으면 맨 아래 — 전엔 가장 중요한 마지막 줄(NameError …)이 가려졌다
+    keep(fn) {
+      const box = [result, document.getElementById("v2_dterm")].filter((e) => e && e.scrollHeight - e.scrollTop - e.clientHeight < 40);
+      fn();
+      box.forEach((e) => { e.scrollTop = e.scrollHeight; });
+    },
   };
 })();
 // 열린 파일이 바로 그 경로이거나 그 폴더 안에 있는지(이름 바꾸기·지우기 때). 전엔 includes 라
@@ -1386,7 +1392,7 @@ function onSaveFailed() {
   let t0 = 0, timer = null, running = false;
   window.PiboRunChip = { refresh: () => { if (running) { t0 = Date.now(); tick(); } } };
   const mmss = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
-  const set = (kind, text, tip) => { chip.className = "pb-runstat pb-runstat--" + kind; chip.textContent = text; chip.title = tip || ""; chip.hidden = false; };
+  const set = (kind, text, tip) => { chip.className = "pb-runstat pb-runstat--" + kind; chip.textContent = text; chip.title = tip || ""; chip.hidden = false; execute.classList.add("has-chip"); };   // has-chip: 단축키 글자를 빼 칩 자리를 낸다
   const tick = () => runPreparing ? set("running", t("run_preparing"), t("run_preparing_tip"))
     : set("running", t("run_running") + " " + mmss(Math.floor((Date.now() - t0) / 1000)));
   function begin() {
@@ -1406,7 +1412,7 @@ function onSaveFailed() {
     const err = /Traceback \(most recent call last\)|^\w*(Error|Exception):/m.test(result.value);
     if (err) {
       result.classList.add("has-error");
-      if (window.PiboErr) PiboErr.show(result.value);   // 몇 번째 줄 · 무슨 뜻 · 어떻게 (v2/errhelp.js)
+      if (window.PiboErr) runLog.keep(() => PiboErr.show(result.value));   // 몇 번째 줄 · 무슨 뜻 · 어떻게 (v2/errhelp.js)
       set("error", t("run_error"));
       if (!chipShown()) PiboUI.toast(t("run_toast_error", sec), "error", 3500);
     } else {

@@ -20,7 +20,7 @@ const translations = {
   run_preparing_tip:      { ko: "켜져 있던 앱을 끄는 중이에요.", en: "Closing other apps." },
   run_running:      { ko: "실행 중",                     en: "Running" },
   run_done:         { ko: "끝남",                        en: "Done" },
-  run_error:        { ko: "오류로 끝남",                  en: "Stopped with an error" },
+  run_error:        { ko: "오류로 끝남",                  en: "Error" },   // 짧게(261222) — 개발자 스타일에서 칩이 화면 밖으로 잘렸다
   sec_unit:         { ko: "초",                          en: " s" },
   run_toast_done:   { ko: (s) => `실행 끝 · ${s}초`,       en: (s) => `Finished · ${s} s` },
   run_toast_error:  { ko: (s) => `오류로 끝남 · ${s}초`,    en: (s) => `Stopped with an error · ${s} s` },

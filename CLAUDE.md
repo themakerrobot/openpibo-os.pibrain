@@ -1080,6 +1080,7 @@ piBrain LCD 부팅 그림 `system/pibrain320.jpg`(piBrain 리포)를 AI 생성 �
   - `Motion.set_speeds`·`set_accelerations` 도 0~255 밖이면 오류(하나씩 정하는 함수와 같게)
   - `system/init` — 모터 초기화가 실패해도 `booting`·`ide` 는 뜬다(`-e` 라 거기서 멈추면 접속할 길이 없다)
   - 도움말(8080) 쪽·H/W 검수 화면에 `no-cache` — 업데이트 뒤 옛 화면이 남지 않게(앱 화면은 전부터)
+  - 코딩 실행 칩('실행 중 00:12')이 개발자 스타일·영문에서 화면 밖으로 잘렸다 → 칩이 나오면 [실행] 안 단축키 글자를 뺀다(`has-chip`), 영문 오류 칩은 `Error`. 오류 상자가 나온 뒤에도 출력 마지막 줄이 보인다(`runLog.keep`). 칸 안에서 잘리는 것은 AUDIT B6 `clip_check.js` 가 본다
   - **이미지 점검 `system/image_check.py`**(두 리포 같은 파일, 보기만 함) — 뜨기 전·구운 뒤에 한 번. 버전·예제·남은 흔적·서비스·모델·WiFi·무선 국가를 OK/FAIL 로. 새로 남는 파일이 생기면 `reset_extra`·IMAGE.md 청소·이 스크립트 셋을 같이 고칠 것. **실기기 확인 필요**
 
 ## 기본 소리 크기 · 로봇이 할 수 있는 것 (261202, 사용자 — 시안 승인)
