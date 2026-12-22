@@ -48,6 +48,8 @@ for root in "${ROOTS[@]}"; do
     d="$root/$app/static"
     [ -d "$d" ] || continue
     for SRC in "${SRCS[@]}"; do one "$SRC" "$d/$(basename "$SRC")"; done
+    # 캐릭터 그림(원본 ide/static/v2/pibo-art.js, 261222) — 로봇이 나오는 앱만(템플릿이 싣는 곳)
+    [ "$app" != ide ] && grep -q "static/pibo-art.js" "$root/$app/templates/index.html" 2>/dev/null && one ide/static/v2/pibo-art.js "$d/pibo-art.js"
     [ "$app" = ide ] && for SRC in "${FONTS[@]}"; do one "$SRC" "$d/fonts/$(basename "$SRC")"; done
   done
 done

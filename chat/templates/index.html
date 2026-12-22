@@ -8,12 +8,12 @@
   <meta name="description" content="piBrain — 블록·파이썬 코딩 · 도구 · AI 가르치기 / Block and Python coding, tools, teach AI" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="stylesheet" href="../static/all.min.css" type="text/css" />
-  <link rel="stylesheet" href="../static/pibo-ui.css?ver=261222v2" />
-  <link rel="stylesheet" href="../static/chat.css?ver=261222v1" />
-  <link rel="shortcut icon" href="../static/icon.png?ver=261124v1" type="image/png" />
+  <link rel="stylesheet" href="../static/pibo-ui.css?ver=261222v7" />
+  <link rel="stylesheet" href="../static/chat.css?ver=261222v7" />
+  <link rel="shortcut icon" href="../static/icon.png?ver=261222v7" type="image/png" />
   <!-- 문구는 IDE 의 ko2en.js 를 같이 쓴다(영문판 델타 파일을 늘리지 않으려고). IDE(80)는 늘 떠 있다 -->
   <script>(function () { var p = new URLSearchParams(location.search).get('ide') || 80;   /* ?ide= 는 시험용 */
-    document.write('<script src="http://' + location.hostname + ':' + p + '/static/ko2en.js?ver=261222v3"><\/script>'); })();</script>
+    document.write('<script src="http://' + location.hostname + ':' + p + '/static/ko2en.js?ver=261222v7"><\/script>'); })();</script>
 </head>
 
 <body data-pb-help="llm" class="pb pb-shell pb-refresh pb-v2">
@@ -35,38 +35,45 @@
   </header>
 
   <main class="chat">
-    <div class="chat-model" id="model_bar">
-      <label class="chat-model__label" for="model_sel" data-key="chat_model"></label>
-      <select class="pb-field pb-field--sm" id="model_sel"></select>
-      <span class="chat-model__file" id="model_file"></span>
-    </div>
-    <div class="chat-status" id="status" data-state="down">
-      <i class="fa-solid fa-spinner fa-spin"></i><span id="status_txt"></span><span id="status_sec"></span>
-      <button type="button" class="pb-btn pb-btn--sm" id="retry_bt" hidden><i class="fa-solid fa-rotate-right"></i><span data-key="chat_retry"></span></button>
-    </div>
-    <div class="chat-log" id="log" aria-live="polite">
-      <div class="chat-empty" id="empty">
-        <i class="fa-solid fa-comments"></i>
-        <p id="empty_txt"></p>
-        <div class="chat-cards" id="model_cards" hidden></div>
+    <!-- 왼쪽(261222) — 모델 고르기 · 로봇 · 로봇이 할 수 있는 것. 좁은 화면에서는 위의 한 줄이 된다 -->
+    <aside class="chat-robot" id="robot_box">
+      <div class="chat-model" id="model_bar">
+        <label class="chat-model__label" for="model_sel" data-key="chat_model"></label>
+        <select class="pb-field pb-field--sm" id="model_sel"></select>
+        <span class="chat-model__file" id="model_file"></span>
       </div>
+      <div class="chat-robot__art" id="robot_art" aria-hidden="true"></div>
+    </aside>
+    <div class="chat-main">
+      <div class="chat-status" id="status" data-state="down">
+        <i class="fa-solid fa-spinner fa-spin"></i><span id="status_txt"></span><span id="status_sec"></span>
+        <button type="button" class="pb-btn pb-btn--sm" id="retry_bt" hidden><i class="fa-solid fa-rotate-right"></i><span data-key="chat_retry"></span></button>
+      </div>
+      <div class="chat-log" id="log" aria-live="polite">
+        <div class="chat-empty" id="empty">
+          <i class="fa-solid fa-comments"></i>
+          <p id="empty_txt"></p>
+          <div class="chat-cards" id="model_cards" hidden></div>
+        </div>
+      </div>
+      <!-- 해 볼 말(261130) — 대화 중에도 늘 보인다. 입력 위 한 줄(261222, 전엔 넓은 화면에서 오른쪽 옆) -->
+      <aside class="chat-side" id="try_box" hidden><b class="chat-side__h"><i class="fa-solid fa-lightbulb"></i><span data-key="chat_try_title"></span></b><div class="chat-try" id="try"></div></aside>
+      <div class="chat-voice">
+        <label class="chat-speak"><input type="checkbox" id="speak"><i class="fa-solid fa-volume-high"></i><span data-key="chat_speak"></span></label>
+        <select class="pb-field pb-field--sm" id="voice" aria-label="Voice" data-aria-key="chat_voice_label"></select>
+        <span class="chat-voice__st" id="voice_st"></span>
+        <button type="button" class="pb-btn pb-btn--sm pb-btn--ghost" id="hush_bt" hidden><i class="fa-solid fa-volume-xmark"></i><span data-key="chat_hush"></span></button>
+      </div>
+      <form class="chat-input" id="form" autocomplete="off">
+        <textarea class="pb-field" id="text" rows="1" maxlength="500"></textarea>
+        <button type="submit" class="pb-btn pb-btn--accent" id="send_bt"><i class="fa-solid fa-paper-plane"></i><span data-key="chat_send"></span></button>
+      </form>
     </div>
-    <!-- 해 볼 말(261130) — 대화 중에도 늘 보인다. 넓은 화면은 오른쪽 옆 세로, 좁은 화면은 입력 위 한 줄 -->
-    <aside class="chat-side" id="try_box" hidden><b class="chat-side__h"><i class="fa-solid fa-lightbulb"></i><span data-key="chat_try_title"></span></b><div class="chat-try" id="try"></div></aside>
-    <div class="chat-voice">
-      <label class="chat-speak"><input type="checkbox" id="speak"><i class="fa-solid fa-volume-high"></i><span data-key="chat_speak"></span></label>
-      <select class="pb-field pb-field--sm" id="voice" aria-label="Voice" data-aria-key="chat_voice_label"></select>
-      <span class="chat-voice__st" id="voice_st"></span>
-      <button type="button" class="pb-btn pb-btn--sm pb-btn--ghost" id="hush_bt" hidden><i class="fa-solid fa-volume-xmark"></i><span data-key="chat_hush"></span></button>
-    </div>
-    <form class="chat-input" id="form" autocomplete="off">
-      <textarea class="pb-field" id="text" rows="1" maxlength="500"></textarea>
-      <button type="submit" class="pb-btn pb-btn--accent" id="send_bt"><i class="fa-solid fa-paper-plane"></i><span data-key="chat_send"></span></button>
-    </form>
   </main>
 
 
-  <script src="../static/pibo-ui.js?ver=261222v2"></script>
-  <script src="../static/chat.js?ver=261222v1"></script>
+  <script src="../static/pibo-ui.js?ver=261222v7"></script>
+  <script src="../static/pibo-art.js?ver=261222v7"></script>
+  <script src="../static/chat.js?ver=261222v8"></script>
 </body>
 </html>

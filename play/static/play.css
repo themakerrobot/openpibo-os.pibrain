@@ -70,16 +70,16 @@ body.kids .kids-main { background-image: radial-gradient(var(--pb-grid, transpar
 .kids-home[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 340px)); }
 .kids-big {
   position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 16px 16px 14px; text-align: left;
-  border: 1.5px solid var(--v2-line); border-radius: 14px; background: var(--v2-surface); color: var(--v2-ink);
-  box-shadow: 0 1px 0 var(--v2-line); transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  border: 1px solid var(--pb-sheet-line, var(--v2-line)); border-radius: 14px; background: var(--v2-surface); color: var(--v2-ink);
+  box-shadow: none; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
   animation: kids-in .34s ease both;
   --app: var(--app-kids); --app-t: var(--app-kids-t);
 }
 @keyframes kids-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.kids-big:hover { transform: translateY(-3px); border-color: var(--app); box-shadow: 4px 5px 0 var(--app-t); }
+.kids-big:hover { transform: translateY(-3px); border-color: var(--app); box-shadow: 0 6px 16px var(--v2-shadow); }
 .kids-big--pet { --app: var(--app-pet); --app-t: var(--app-pet-t); }
 .kids-big--drive { --app: var(--app-play); --app-t: var(--app-play-t); }
-.kids-big__art { display: block; height: 190px; border-radius: 12px; background: var(--app-t); overflow: hidden; box-shadow: 4px 4px 0 var(--v2-line); }
+.kids-big__art { display: block; height: 190px; border-radius: 12px; background: var(--app-t); overflow: hidden; }
 .kids-big__art svg { display: block; height: 100%; width: auto; margin: 0 auto; transition: transform .2s ease; }
 .kids-big:hover .kids-big__art svg { transform: translateY(-3px) scale(1.03); }
 .kids-big__fa { display: flex; height: 100%; align-items: center; justify-content: center; font-size: 64px; color: var(--app); }
@@ -99,7 +99,8 @@ body.kids .kids-main { background-image: radial-gradient(var(--pb-grid, transpar
 .kids-drive__safe { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 10px;
   border-left: 4px solid var(--v2-yellow-2); background: var(--v2-yellow-t); color: var(--v2-yellow-ink); font-size: 15px; font-weight: 700; word-break: keep-all; }
 .kids-drive { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 18px; align-items: start; }
-.kids-drive__box { padding: 16px; border: 1.5px solid var(--v2-line); border-radius: 14px; background: var(--v2-surface); }
+.kids-drive__box { padding: 16px; border: 1px solid var(--pb-sheet-line, var(--v2-line)); border-radius: 14px; background: var(--v2-surface); }
+.kids-drive__box--pad { background: var(--v2-robot); }
 .kids-drive__h { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-family: var(--serif, inherit); font-size: 20px; font-weight: 700; }
 .kids-drive__h i { color: var(--app-play); font-size: 18px; }
 .kids-dpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -205,7 +206,7 @@ body.kids .kids-main { background-image: radial-gradient(var(--pb-grid, transpar
   background: var(--v2-tint); color: var(--v2-tint-ink); font-size: 15px; font-weight: 700; }
 .kids-petkind:empty { display: none; }
 .kids-petwrap { flex: 1; display: flex; gap: 24px; align-items: center; justify-content: center; }
-.kids-petstage { position: relative; flex: 0 1 380px; display: flex; flex-direction: column; align-items: center; }
+.kids-petstage { position: relative; padding: 12px 12px 14px; border-radius: 16px; background: var(--v2-robot); --v2-ink-3: var(--v2-ink-2); flex: 0 1 380px; display: flex; flex-direction: column; align-items: center; }
 .kids-pet { width: 320px; height: 320px; max-width: 80vw; max-height: 80vw; border: 0; background: transparent; padding: 0; }
 .kids-pet svg { width: 100%; height: 100%; overflow: visible; }
 .kids-pet.is-bounce .kids-face__body { animation: kids-bounce .5s ease-out; }
@@ -261,11 +262,11 @@ body.kids .kids-main { background-image: radial-gradient(var(--pb-grid, transpar
   box-shadow: inset 0 -5px 0 rgba(0,0,0,.18), 0 2px 6px var(--v2-shadow);
 }
 .kids-act b { font-size: 22px; }
-.kids-act--feed  { background: #ff8a3d; }
+.kids-act--feed  { background: #d4620a; }
 .kids-act--play  { background: #e8467c; }
 .kids-act--sleep { background: #5b6cff; }
-.kids-act--wash  { background: #20a4c7; }
-.kids-act__hw { position: absolute; right: 10px; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.3);
+.kids-act--wash  { background: #15809c; }
+.kids-act__hw { position: absolute; right: 10px; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.28);
   font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 body.pet-sleeping .kids-petstage { filter: brightness(.85); }
 
@@ -311,6 +312,7 @@ body.pet-sleeping .kids-petstage { filter: brightness(.85); }
   .kids-petwrap { flex-direction: column; gap: 12px; }
   .kids-petside { flex-basis: auto; width: 100%; max-width: 520px; }
   .kids-pet { width: 240px; height: 240px; }
+  .kids-petstage { flex: none; }
 }
 @media (max-width: 600px) {
   body.kids { --k-card: 72px; }
@@ -365,3 +367,4 @@ body.kids[data-app="play"] .kids-head { --app: var(--app-play); --app-t: var(--a
 /* 터치(태블릿): 버튼은 40px 이상. 태그로만 걸어 더 큰 버튼(밥·놀기 88px, 카드 84px)을 줄이지 않는다
    (261222 — 키트의 'body.kids button' 규칙이 88px 버튼을 40px 로 눌렀다) */
 @media (pointer: coarse) { button { min-height: 40px; min-width: 40px; } }
+@media (max-width: 480px) { .kids-dmoves { grid-template-columns: repeat(5, minmax(0, 1fr)); } }   /* 폰: 영문 이름이 옆 칸과 겹쳤다 */

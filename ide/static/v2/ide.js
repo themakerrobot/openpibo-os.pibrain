@@ -128,13 +128,26 @@
   new MutationObserver(showName).observe(cp, { childList: true, characterData: true, subtree: true });
   showName();
 
+  /* 3-2) 실행 자리의 로봇 (261222) ─────────────────────────────────────────── */
+  // 출력이 비어 있고 실행 중이 아닐 때 '실행하면 결과가 여기에 나와요'. index.js 가 result.value 에 쓰므로 그 쓰기를 같이 본다
+  (function hello() {
+    var box = $id('v2_hello'), out = $id('result');
+    if (!box || !out || document.documentElement.getAttribute('data-style') === 'dev') return;   // 개발자 스타일은 터미널(devmode.js)
+    if (window.PiboArt) $id('v2_hello_art').innerHTML = PiboArt.svg('hello');
+    var proto = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+    var show = function () { box.hidden = !!proto.get.call(out) || document.body.hasAttribute('data-running'); };
+    Object.defineProperty(out, 'value', { configurable: true, get: function () { return proto.get.call(out); }, set: function (v) { proto.set.call(out, v); show(); } });
+    new MutationObserver(show).observe(document.body, { attributes: true, attributeFilter: ['data-running'] });
+    show();
+  })();
+
   /* 3-1) 빈 작업판 안내 (261120) ───────────────────────────────────────────── */
   // 파일을 안 열었을 때 작업판 가운데에 [새 파일][예제 열기][내 파일 열기]. 전엔 빈 작업판뿐이고 블록을 끌면
   // '파일을 고르거나…' 경고창이 떴다(그 경고는 그대로 둔다). 바탕은 눌러도 지나가서 툴박스·블록 찾기는 그대로 쓴다
   var start = $id('v2_start');
   if (start) {
     var placeStart = function () {
-      // 블록 모드면 툴박스 오른쪽 작업판 가운데에(툴박스를 가리지 않게)
+      // 블록 모드면 툴박스 오른쪽 작업판에(툴박스를 가리지 않게)
       var bd = $id('blocklyDiv'), tb = document.querySelector('#blocklyDiv .blocklyToolboxDiv');
       var blockOn = bd && bd.offsetParent !== null;
       var left = blockOn && tb ? tb.offsetWidth : 0;

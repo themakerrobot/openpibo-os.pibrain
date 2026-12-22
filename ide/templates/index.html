@@ -23,11 +23,11 @@
     if (/(?:^|;\s*)pibo_style=dev(?:;|$)/.test(document.cookie)) document.documentElement.setAttribute('data-style', 'dev'); } catch (e) {} })();</script>
   <link rel="stylesheet" href="../static/all.min.css" type="text/css" />
   <link rel="stylesheet" href="../static/codemirror.css" />
-  <link rel="stylesheet" href="../static/pibo-ui.css?ver=261222v2" />
-  <link rel="stylesheet" href="../static/v2/ide.css?ver=261222v4" />
-  <link rel="shortcut icon" href="../static/icon.png?ver=261124v1" type="image/png" />
+  <link rel="stylesheet" href="../static/pibo-ui.css?ver=261222v7" />
+  <link rel="stylesheet" href="../static/v2/ide.css?ver=261222v7" />
+  <link rel="shortcut icon" href="../static/icon.png?ver=261222v7" type="image/png" />
 
-  <script src="../static/ko2en.js?ver=261222v3"></script>
+  <script src="../static/ko2en.js?ver=261222v7"></script>
   <script src="../static/blockly_compressed.js?ver=240319v1"></script>
   <script src="../static/blocks_compressed.js?ver=240319v1"></script>
   <script src="../static/python_compressed.js?ver=240319v1"></script>
@@ -158,9 +158,9 @@
           <div class="v2-start" id="v2_start" hidden>
             <p class="v2-start__title" data-key="v2_start_title"></p>
             <div class="v2-start__cards">
-              <button type="button" class="v2-start__card" data-start="new"><span class="v2-start__ic"><i class="fa-solid fa-file-circle-plus"></i></span><b data-key="v2_start_new"></b><small data-key="v2_start_new_d"></small></button>
-              <button type="button" class="v2-start__card" data-start="example"><span class="v2-start__ic v2-start__ic--ex"><i class="fa-solid fa-lightbulb"></i></span><b data-key="v2_start_ex"></b><small data-key="v2_start_ex_d"></small></button>
-              <button type="button" class="v2-start__card" data-start="open"><span class="v2-start__ic v2-start__ic--open"><i class="fa-solid fa-folder-open"></i></span><b data-key="v2_start_open"></b><small data-key="v2_start_open_d"></small></button>
+              <button type="button" class="v2-start__card" data-start="new"><i class="fa-solid fa-file-circle-plus"></i><b data-key="v2_start_new"></b><small data-key="v2_start_new_d"></small><svg class="v2-start__tab" width="30" height="9" aria-hidden="true"><path d="M1 0l6 7h16l6-7"/></svg></button>
+              <button type="button" class="v2-start__card" data-start="example"><i class="fa-solid fa-lightbulb"></i><b data-key="v2_start_ex"></b><small data-key="v2_start_ex_d"></small><svg class="v2-start__tab" width="30" height="9" aria-hidden="true"><path d="M1 0l6 7h16l6-7"/></svg></button>
+              <button type="button" class="v2-start__card" data-start="open"><i class="fa-solid fa-folder-open"></i><b data-key="v2_start_open"></b><small data-key="v2_start_open_d"></small><svg class="v2-start__tab" width="30" height="9" aria-hidden="true"><path d="M1 0l6 7h16l6-7"/></svg></button>
             </div>
           </div>
         </div>
@@ -191,6 +191,7 @@
               <button id="eraser" class="v2-icon" data-title-key="v2_clear"><i class="fa-solid fa-eraser"></i></button>
             </div>
             <div id="v2_errbox" class="v2-err" hidden role="alert"></div>
+            <div class="v2-hello" id="v2_hello" hidden aria-hidden="true"><span id="v2_hello_art"></span><p data-key="v2_hello"></p></div>
             <textarea id="result" class="result" readonly aria-label="Output" data-aria-key="v2_output"></textarea>
             <div class="v2-term__input">
               <span class="v2-term__caret">&gt;</span>
@@ -259,12 +260,13 @@
   </div>
 
 
-  <script src="../static/pibo-ui.js?ver=261222v2"></script>
+  <script src="../static/pibo-ui.js?ver=261222v7"></script>
   <script src="../static/index.js?ver=261222v3"></script>
   <script src="../static/v2/errhelp.js?ver=261120v1"></script>
   <script src="../static/v2/examples.js?ver=261222v3"></script>
   <script src="../static/v2/vendor/toolbox-search.js?ver=1.2.11"></script>
-  <script src="../static/v2/ide.js?ver=261222v4"></script>
+  <script src="../static/v2/pibo-art.js?ver=261222v7"></script>
+  <script src="../static/v2/ide.js?ver=261222v7"></script>
   <script src="../static/v2/devmode.js?ver=261222v5"></script>
 </body>
 

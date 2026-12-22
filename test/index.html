@@ -22,11 +22,11 @@
     --ink-soft:   #555;
     --line:       #b9bcc2;
     --head-bg:    #eef1f5;
-    --accent:     #1f5f7a;   /* 주 동작 — 학습지 층의 남색 펜(261123, 다른 화면과 같게. 전엔 파랑 #2563eb) */
-    --accent-hov: #174b61;
-    --canvas:     #eceef4;   /* 화면 바닥 — IDE·도구의 부드럽게와 같다 */
-    --frame:      #fbf7ef;   /* 상단바 — 학습지 종이색(261123, 다른 앱과 같게) */
-    --frame-ink:  #3d2f12;
+    --accent:     #2563c9;   /* 주 동작 — 회사 색 층의 파랑(261222, 다른 화면과 같게) */
+    --accent-hov: #1c4c9c;
+    --canvas:     #e6ebf1;   /* 화면 바닥 — IDE·도구의 부드럽게와 같다 */
+    --frame:      #f6f8fa;   /* 상단바 — 다른 앱과 같게(261222) */
+    --frame-ink:  #22303c;
     --pass:       #0f7a3d;
     --fail:       #c02626;
     --wait:       #8a6d00;
@@ -200,20 +200,20 @@
   @media screen {
     body { padding-top: 0; }
     .hw-top { display: flex; align-items: center; gap: 8px; height: 48px; margin: 0 -12px 16px; padding: 0 16px;
-              background: var(--frame); color: var(--frame-ink); border-bottom: 1px solid #4a3f2e;
+              background: var(--frame); color: var(--frame-ink); border-bottom: 1px solid rgba(34, 48, 60, .11);
               font-size: 16px; font-weight: 700; letter-spacing: -.2px; }
     .hw-top span { font-weight: 400; }
     .hw-top .hw-mark { flex: none; margin-right: 2px; }
     .hw-top span::before { content: "·"; margin: 0 6px 0 -2px; opacity: .55; font-weight: 700; }
-    html[data-theme="light"] body { --canvas: #f1f3f8; }
+    html[data-theme="light"] body { --canvas: #eef2f6; }
     html[data-theme="light"] .hw-top { background: #ffffff; }
-    html[data-theme="dark"] body { --canvas: #151922; }
-    html[data-theme="dark"] .hw-top { background: #24211c; color: #efe8db; border-bottom-color: #b9ab92; }
+    html[data-theme="dark"] body { --canvas: #13161b; }
+    html[data-theme="dark"] .hw-top { background: #1b1f26; color: #e8eaee; border-bottom-color: rgba(255, 255, 255, .1); }
     html[data-theme="dark"] .toolbar .btn:not(.btn-primary):not(.btn-danger) { background: #242935; color: #e4e7ef; border-color: #3b4252; }
-    html[data-theme="dark"] .toolbar .btn-primary { background: #7fb6cf; color: #1c1a16; border-color: #7fb6cf; }   /* 어둡게의 주 동작은 옅은 남색(다른 화면과 같게, 261123 전엔 노랑) */
+    html[data-theme="dark"] .toolbar .btn-primary { background: #86b2f5; color: #0f1826; border-color: #86b2f5; }
     .hw-home { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px;
                color: inherit; text-decoration: none; font-size: 13px; font-weight: 700; }
-    .hw-home:hover { background: rgba(74, 63, 46, .08); }
+    .hw-home:hover { background: rgba(34, 48, 60, .06); }
     html[data-theme="dark"] .toolbar .btn-danger { background: #242935; color: #ffb0b2; border-color: #e8676b; }
     .sheet { border-radius: 12px; }
   }

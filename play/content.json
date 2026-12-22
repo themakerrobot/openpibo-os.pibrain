@@ -23,7 +23,7 @@
 
   "pet": {
     "kinds":     {"calm": {"icon": "fa-face-smile", "ko": "얌전이", "en": "Calm", "about_ko": "모든 게 천천히 바뀌어요.", "about_en": "Everything changes slowly."}, "foodie": {"icon": "fa-cookie-bite", "ko": "먹보", "en": "Foodie", "about_ko": "금방 배고파지고, 밥을 많이 먹어요.", "about_en": "Gets hungry fast and eats a lot."}, "sleepyhead": {"icon": "fa-bed", "ko": "잠꾸러기", "en": "Sleepyhead", "about_ko": "금방 졸리고, 잠도 빨리 자요.", "about_en": "Gets sleepy fast and falls asleep quickly."}, "playful": {"icon": "fa-futbol", "ko": "장난꾸러기", "en": "Playful", "about_ko": "금방 심심해하고, 놀면 아주 기뻐해요.", "about_en": "Gets bored fast and loves to play."}},
-    "colors":    ["#2b7de9", "#ffb703", "#ff6b9a", "#4cc9f0", "#80d36b", "#b388ff", "#ff8a3d"],
+    "colors":    ["#0594dc", "#2b7de9", "#ffb703", "#ff6b9a", "#4cc9f0", "#80d36b", "#b388ff", "#ff8a3d"],
     "names_ko":  ["몽이", "콩이", "별이", "보리", "하루", "토리"],
     "names_en":  ["Momo", "Bean", "Star", "Coco", "Sunny", "Toto"],
     "acts":      {"feed": {"icon": "fa-utensils", "ko": "밥", "en": "Feed"}, "play": {"icon": "fa-futbol", "ko": "놀기", "en": "Play"}, "sleep": {"icon": "fa-bed", "ko": "재우기", "en": "Sleep"}, "wash": {"icon": "fa-bath", "ko": "씻기", "en": "Wash"}},

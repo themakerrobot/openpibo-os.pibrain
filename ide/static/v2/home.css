@@ -2,7 +2,7 @@
    첫 화면(대문, 261123) — / . 앱을 골라 같은 탭으로 들어간다. 파이보·PiBrain 같은 파일.
    '학습지' 컨셉(사용자 — ai-lab 과 같게, 디자이너가 한 것처럼):
    · 책상 위 모눈 바탕에 활동지 한 장 — 왼쪽 철 구멍 셋 · 빨간 여백선 두 줄 · 머리(캐릭터 · 눈썹 글 · 형광펜 제목 · 날짜 도장)
-   · 활동 1 만들기(큰 카드 넷) · 활동 2 놀이 · 배우기 / 활동 3 설정 · 도움말(가로 카드 둘씩) — 활동마다 펜 색 하나(남색 · 초록 · 갈색)
+   · 활동 1 만들기(큰 카드 넷) · 활동 2 놀이 · 배우기 / 활동 3 설정 · 도움말(가로 카드 둘씩) — (활동마다 다르던 색은 261222 에 뺐다)
    · 카드 = 흰 종이 + 아이콘 딱지(옅은 칸 + 판화처럼 어긋난 색 그림자) + 이름 + 설명 + '시작하기 →'. 누르면 종이가 들리고 그림자가 커진다
    · 켜진 앱은 빨간 고무 도장 '켜져 있음', 아니면 마지막에 쓴 앱에 노란 꼬리표 '지난번'
    · 오른쪽: 로봇 상태(괘선 표 · 막대) · 이어서 하기(노란 메모지 + 마스킹 테이프)
@@ -22,9 +22,8 @@ html[data-theme="dark"] .home { --hl: rgba(214, 170, 60, .38); --grid: transpare
 /* ── 활동지 한 장 ─────────────────────────────────────────────────
    261130(사용자 '너무 유아틱하다', 시안 A): 철 구멍·빨간 여백선·형광펜 밑줄·기운 도장·메모지 테이프·머리 캐릭터·'오늘의 활동지' 이름표를 뺐다.
    종이색 바탕·명조 제목·카드의 캐릭터 장면은 남긴다 */
-.sheet { position: relative; background: var(--v2-surface); border: 1px solid var(--v2-line); border-radius: 12px;
-  padding: 22px 26px 26px; box-shadow: 0 1px 2px rgba(74, 63, 46, .08), 0 8px 24px -12px rgba(74, 63, 46, .22); }
-html[data-theme="dark"] .sheet { box-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 26px -12px rgba(0, 0, 0, .6); }
+.sheet { position: relative; background: var(--v2-surface); border: 1px solid var(--pb-sheet-line, var(--v2-line)); border-radius: 12px;
+  padding: 22px 26px 26px; }
 /* 머리 — 제목 · 연결 · 켜진 시간 */
 .sheet__head { display: flex; align-items: center; gap: 18px; padding-bottom: 16px; margin-bottom: 4px; border-bottom: 1px solid var(--v2-line); position: relative; }
 .sheet__title { flex: 1 1 auto; min-width: 0; }
@@ -40,14 +39,10 @@ html[data-theme="dark"] .sheet { box-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px
 
 /* ── 활동 ───────────────────────────────────────────────────────── */
 .act { padding-top: 22px; }
-.act--play { --pen: var(--v2-green); --pen-t: var(--v2-green-t); --pen-t2: #d4e8da; --pen-ink: var(--v2-green-ink); }
-.act--admin { --pen: #7a6a4f; --pen-t: #f3eee4; --pen-t2: #e4dac8; --pen-ink: #5a4c35; }
-html[data-theme="dark"] .act--play { --pen-t2: #2a4434; }
-html[data-theme="dark"] .act--admin { --pen: #c9b896; --pen-t: #2b2720; --pen-t2: #3b352a; --pen-ink: #e0d2b4; }
+/* 활동 1·2·3 의 색을 따로 두지 않는다(261222) — 번호 동그라미도 파랑 하나 */
 .act__h { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
-.act__no { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--pen); color: var(--v2-on-accent);
+.act__no { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--v2-dark); color: var(--v2-on-dark);
   display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 17px; font-weight: 700; line-height: 1; }
-html[data-theme="dark"] .act__no { color: #17140f; }
 .act__h b { font-family: var(--serif); font-size: 20px; font-weight: 700; color: var(--v2-ink); white-space: nowrap; }
 .act__h small { font-size: 13.5px; color: var(--v2-ink-3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 점선 지시선 — 활동 이름 뒤로 줄 끝까지 */
@@ -58,7 +53,7 @@ html[data-theme="dark"] .act__no { color: #17140f; }
 
 /* ── 활동 카드 ──────────────────────────────────────────────────── */
 .home-app { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px 18px 14px; text-align: left;
-  border: 1px solid var(--v2-line); border-radius: 14px; background: var(--v2-surface); color: var(--v2-ink); font: inherit; cursor: pointer;
+  border: 1px solid var(--pb-sheet-line, var(--v2-line)); border-radius: 14px; background: var(--v2-sunken); color: var(--v2-ink); font: inherit; cursor: pointer;
   box-shadow: var(--pb-sheet-sh); transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
   -webkit-tap-highlight-color: transparent; animation: home-in .34s ease both; }
 @keyframes home-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -117,8 +112,8 @@ html[data-theme="dark"] .act__no { color: #17140f; }
 /* ── 오른쪽 ────────────────────────────────────────────────────── */
 .home-side { display: flex; flex-direction: column; gap: 26px; }
 /* 로봇 상태 — 괘선 표 + 막대 */
-.card-st { background: var(--v2-surface); border: 1px solid var(--v2-line); border-radius: 14px; padding: 16px 18px 10px; box-shadow: var(--pb-sheet-sh); }
-.card-st h2, .memo h2 { margin: 0 0 6px; padding-bottom: 10px; border-bottom: 2px solid var(--v2-frame-line); font-family: var(--serif); font-size: 17px; font-weight: 700;
+.card-st { background: var(--v2-surface); border: 1px solid var(--pb-sheet-line, var(--v2-line)); border-radius: 14px; padding: 16px 18px 10px; box-shadow: var(--pb-sheet-sh); }
+.card-st h2, .memo h2 { margin: 0 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--v2-line); font-family: var(--serif); font-size: 17px; font-weight: 700;
   color: var(--v2-ink); display: flex; align-items: center; gap: 9px; }
 .card-st h2 > i { color: var(--v2-red); font-size: 15px; }
 .card-st h2 em { margin-left: auto; font-style: normal; font-weight: 400; font-size: 11.5px; color: var(--v2-ink-3); font-family: var(--font-ui); white-space: nowrap; }
@@ -131,7 +126,7 @@ html[data-theme="dark"] .act__no { color: #17140f; }
 .home-bar i { display: block; height: 100%; border-radius: 3px; background: var(--v2-accent); }
 .home-bar + b { margin-left: 8px; min-width: 42px; }
 /* 이어서 하기 — 로봇 상태와 같은 카드(261130 전엔 노란 메모지 + 마스킹 테이프) */
-.memo { position: relative; background: var(--v2-surface); border: 1px solid var(--v2-line); border-radius: 14px; padding: 16px 18px 10px; box-shadow: var(--pb-sheet-sh); }
+.memo { position: relative; background: var(--v2-surface); border: 1px solid var(--pb-sheet-line, var(--v2-line)); border-radius: 14px; padding: 16px 18px 10px; box-shadow: var(--pb-sheet-sh); }
 .memo h2 { border-bottom-color: transparent; padding-bottom: 6px; }
 .memo h2 > i { color: var(--v2-ink-2); font-size: 15px; }
 .home-li { display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 4px; border: 0; background: none;
@@ -223,7 +218,7 @@ html[data-theme="dark"] .act__no { color: #17140f; }
 .home-wifi__form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--v2-ink-2); }
 .home-wifi__form input { height: 40px; padding: 0 12px; border: 1px solid var(--v2-line-2); border-radius: 8px; background: var(--v2-surface); color: var(--v2-ink); font-size: 15px; }
 .home-wifi__form input:read-only { background: var(--v2-sunken); }
-.home-wifi__form input:focus { outline: none; border-color: var(--v2-accent); box-shadow: 0 0 0 3px var(--v2-ring, rgba(31, 95, 122, .2)); }
+.home-wifi__form input:focus { outline: none; border-color: var(--v2-accent); box-shadow: 0 0 0 3px var(--v2-ring, rgba(37, 99, 201, .2)); }
 .home-wifi__msg { margin: 0; min-height: 1.4em; font-size: 13.5px; line-height: 1.5; white-space: pre-line; color: var(--v2-ink-2); }
 .home-wifi__msg[data-err] { color: var(--v2-red-ink); }
 #wf_go[data-armed] { background: var(--pen-red); border-color: var(--pen-red); color: var(--v2-on-red); }
