@@ -70,7 +70,7 @@
     var q = lastAsk || (kind === 'chat' ? tr('chat_try_hello') : kind === 'emotion' ? tr('chat_try_emo_happy') : tr('chat_try_look'));
     $('dev_code').querySelector('pre').innerHTML = PiboUI.pyHtml(
       "from openpibo.speech import Dialog\n\ndialog = Dialog()\ndialog.set_llm_model(" + PiboUI.pyStr(m) + ")\ndialog.start_llm()\n\nanswer = dialog.call_llm(\n    " + PiboUI.pyStr(q) + ")\nprint(answer)" +
-      (kind === 'chat' ? '' : '\n\n# ' + tr(kind === 'emotion' ? 'chat_dev_note_emo' : 'chat_dev_note').replace(/\n/g, '\n# ')));
+      (kind === 'chat' ? '' : '\n\n# ' + tr(kind === 'emotion' ? 'chat_dev_note_emo' : BOT === 'pibrain' ? 'chat_dev_note_b' : 'chat_dev_note').replace(/\n/g, '\n# ')));
     var ready = st.warm === 'ready' && !switching;
     PiboUI.devBar('model', st.model ? st.model + ' ' + tr(ready ? 'chat_dev_ready' : 'chat_dev_wait') : tr('chat_model_none'));
     PiboUI.devBar('port', ':50020');

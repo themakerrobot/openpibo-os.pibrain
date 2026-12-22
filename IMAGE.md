@@ -341,6 +341,8 @@ sudo rm -f  /tmp/pibrain_capture.jpg                                 # 검수 �
 sudo find /home/pi/.kids -mindepth 1 -maxdepth 1 ! -name voice -exec rm -rf {} + 2>/dev/null   # 로봇 놀이 기록·재주·사진(미리 만든 목소리 voice/ 는 남긴다)
 sudo rm -f  /home/pi/.pibo_style                                     # 화면 스타일 → 학습지(기본)
 sudo rm -f  /home/pi/.pibo_volume                                    # 기본 소리 크기 → 80 (261202 — 다르게 납품할 때만: echo 60 | sudo tee /home/pi/.pibo_volume)
+sudo rm -f  /home/pi/.pibo_voice                                     # 기본 목소리 → 여성 1
+sudo rm -f  /home/pi/.tmp* /home/pi/tmp.mp3 /home/pi/capture.jpg    # 검수 중 남은 사진·말소리(.tmp_stt.wav — 받아쓰기한 목소리)
 # 특성화고처럼 개발자 스타일로 납품할 때만: echo dev | sudo tee /home/pi/.pibo_style && sudo chown pi:pi /home/pi/.pibo_style   (261126 — CLAUDE.md '개발자 스타일')
 
 # 로그

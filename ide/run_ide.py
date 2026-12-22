@@ -1313,7 +1313,7 @@ def reset_extra():
   except OSError as e:
     print(f'[restore] {kids}: {e}')
   for p in (glob.glob('/home/pi/mymotion.json*') + ['/home/pi/custom_motion.json', '/home/pi/.motion.json', '/home/pi/capture.jpg',
-            '/home/pi/.tmp.py', '/home/pi/.tmp.jpg', '/home/pi/.tmp_tools.wav', '/home/pi/tmp.mp3',
+            '/home/pi/.tmp.py', '/home/pi/.tmp.jpg', '/home/pi/.tmp_tools.wav', '/home/pi/.tmp_stt.wav', '/home/pi/tmp.mp3',
             '/home/pi/.pibo_style',    # 화면 스타일 → 학습지(261126)
             '/home/pi/.pibo_volume',    # 기본 소리 크기 → 80(261202)
             '/home/pi/.pibo_voice']):   # 기본 목소리 → 여성 1(261215)

@@ -283,6 +283,7 @@ const translations = {
   chat_err_model_file: { ko: "이 모델 파일이 아직 기기에 없어요.", en: "This model file is not on the robot yet." },
   chat_dev_code:    { ko: "같은 일을 하는 코드", en: "The same thing in code" },
   chat_dev_note:    { ko: "코드에서는 글자로만 대답해요.\n불빛·보기·움직이기는 이 화면에서만 해요.", en: "In code it answers in text only.\nLight, look and move work on this screen only." },
+  chat_dev_note_b:  { ko: "코드에서는 글자로만 대답해요.\n불빛·보기는 이 화면에서만 해요.", en: "In code it answers in text only.\nLight and look work on this screen only." },
   chat_dev_note_emo:{ ko: "코드에서는 감정 이름 하나만 돌려줘요.", en: "In code it returns just one emotion name." },
   chat_dev_ready:   { ko: "준비됨", en: "ready" },
   chat_dev_wait:    { ko: "준비 중", en: "loading" },
