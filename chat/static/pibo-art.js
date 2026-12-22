@@ -118,7 +118,7 @@
       '<rect x="' + f(x + 4) + '" y="' + f(y + h / 2 - .9 + (hat ? 1 : 0)) + '" width="' + f(Math.min(w - 10, w * .5)) + '" height="1.8" rx=".9" fill="#fff" opacity=".75"' + (extra || '') + '/>';
   }
 
-  function shadow(cx) { return '<ellipse cx="' + cx + '" cy="114.5" rx="50" ry="3.4" fill="#000" opacity=".07"/>'; }
+  function shadow(tx, ty, sc) { return '<ellipse cx="' + f(tx + 60 * sc) + '" cy="' + f(ty + 113.4 * sc) + '" rx="' + f(34 * sc) + '" ry="2.6" fill="#000" opacity=".1"/>'; }   // 발 바로 아래(발끝 y 112.6)
   // 카드 한 장(가운데 x,y 기준이 아니라 왼쪽 위 x,y · 돌기 a · 안 그림은 카드 가운데 기준)
   function card(x, y, w, h, a, inner, bg) {
     var cx = x + w / 2, cy = y + h / 2;
@@ -154,7 +154,7 @@
       var tx = -8, ty = 7, sc = .84;
       var p = pibo(id, { R: -138, L: 10, look: 1.8, lookY: .6, tilt: 4, Rfront: true });
       var hand = place(p.R, tx, ty, sc);
-      var s = '<ellipse cx="60" cy="114.5" rx="52" ry="3.4" fill="#000" opacity=".07"/>';
+      var s = shadow(tx, ty, sc);
       // 블록 창(종이 카드 + 위 막대 + 점 셋)
       s += '<rect x="70.5" y="18" width="47" height="62" rx="6" fill="#000" opacity=".06"/>' +
         '<rect x="69" y="16" width="47" height="62" rx="6" fill="#fff" stroke="' + C.line + '" stroke-width="1.1"/>' +
@@ -175,7 +175,7 @@
       var tx = 9, ty = 6, sc = .86;
       var p = pibo(id, { R: -152, L: 18, look: .8, lookY: -1.2, tilt: -3, mouth: 'smile', Rfront: false });
       var hand = place(p.R, tx, ty, sc);
-      var s = '<ellipse cx="58" cy="114.5" rx="50" ry="3.4" fill="#000" opacity=".07"/>';
+      var s = shadow(tx, ty, sc);
       s += '<g transform="translate(' + tx + ' ' + ty + ') scale(' + sc + ')">' + p.svg + '</g>';
       // 렌치 — 손에서 위로, 끝이 벌어진 머리 + 고리 꼬리
       var wa = 24;
@@ -207,7 +207,7 @@
       var tx = 9, ty = 7, sc = .84;
       var p = pibo(id, { R: -150, L: 14, cap: true, look: 1.4, lookY: -1, tilt: -3 });
       var hand = place(p.R, tx, ty, sc);
-      var s = shadow(60) ;
+      var s = shadow(tx, ty, sc);
       // 배운 카드 둘(왼쪽 위, 살짝 기울어짐)
       s += card(3, 20, 21, 26, -10, '<path d="M-5 4 Q0 -7 7 -5 Q2 -3 -1 6 Z" fill="#f5c84a" stroke="#c99a1c" stroke-width=".8"/>') +
            card(5, 50, 21, 26, 6, '<circle cx="0" cy="0" r="6" fill="#3b8ff0"/><path d="M-6 0 H6 M0 -6 Q-3 0 0 6 M0 -6 Q3 0 0 6" stroke="#fff" stroke-width=".9" fill="none"/>') +
@@ -223,7 +223,7 @@
     llm: function (id) {
       var tx = 15, ty = 9, sc = .82;
       var p = pibo(id, { L: 124, R: -10, mouth: 'o', look: -1.2, lookY: -.6, tilt: -4, Lfront: false });
-      var s = shadow(60);
+      var s = shadow(tx, ty, sc);
       // 아이 말(파랑, 왼쪽 위)
       s += '<path d="M5 8 h30 q5 0 5 5 v12 q0 5 -5 5 h-18 l-7 6 v-6 h-5 q-5 0 -5 -5 v-12 q0 -5 5 -5 z" fill="#3b8ff0"/>' +
            '<rect x="8" y="14.4" width="24" height="2.6" rx="1.3" fill="#fff" opacity=".9"/><rect x="8" y="20.6" width="16" height="2.6" rx="1.3" fill="#fff" opacity=".9"/>';
@@ -240,7 +240,7 @@
     cards: function (id) {
       var tx = 10, ty = 6, sc = .86;
       var p = pibo(id, { L: -18, R: 18, Lfront: true, Rfront: true, look: 0, lookY: 1.6, eyes: 'happy' });
-      var s = shadow(60);
+      var s = shadow(tx, ty, sc);
       s += card(94, 88, 20, 24, 16, glyph('star', '#9b6bd6'), '#f1eafc');
       s += '<g transform="translate(' + tx + ' ' + ty + ') scale(' + sc + ')">' + p.svg + '</g>';
       // 부채 카드 — 손 사이 가슴 앞
@@ -256,7 +256,7 @@
     pet: function (id) {
       var tx = 6, ty = 6, sc = .88;
       var p = pibo(id, { L: -14, R: 14, Lfront: true, Rfront: true, eyes: 'happy', tilt: 5 });
-      var s = shadow(60);
+      var s = shadow(tx, ty, sc);
       s += '<g transform="translate(' + tx + ' ' + ty + ') scale(' + sc + ')">' + p.svg + '</g>';
       s += heart(59.5, 86, 1.25, '#ff6f8e', '#e04e70');
       [[p.L, -1], [p.R, 1]].forEach(function (a) { var h = place(a[0], tx, ty, sc); s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1] - 2) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width=".8"/>'; });
@@ -267,7 +267,7 @@
     play: function (id) {
       var tx = 10, ty = 6, sc = .86;
       var p = pibo(id, { L: -22, R: 22, Lfront: true, Rfront: true, eyes: 'happy', lookY: 1.4, tilt: -3 });
-      var s = shadow(60);
+      var s = shadow(tx, ty, sc);
       s += heart(98, 24, .5, '#ff8fa8', '#e86a88') + heart(20, 40, .38, '#ffb3c4', '#ef8aa3');
       s += '<g transform="translate(' + tx + ' ' + ty + ') scale(' + sc + ')">' + p.svg + '</g>';
       var hl = place(p.L, tx, ty, sc), hr = place(p.R, tx, ty, sc);
@@ -287,7 +287,7 @@
     drive: function (id) {
       var tx = 30, ty = 9, sc = .8;
       var p = pibo(id, { L: 24, R: -24, look: -1.6, tilt: -4 });
-      var s = shadow(66);
+      var s = shadow(tx, ty, sc);
       s += '<g transform="translate(' + tx + ' ' + ty + ') scale(' + sc + ')">' + p.svg + '</g>';
       // 걷는 줄(발 옆)
       s += '<path d="M60 104 h-7 M62 109 h-10" stroke="' + C.spark + '" stroke-width="1.6" stroke-linecap="round"/>';
@@ -309,7 +309,7 @@
       var tx = -10, ty = 8, sc = .82;
       var p = pibo(id, { R: -96, L: 14, look: 1.8, lookY: -.4, tilt: 3, eyes: 'happy', Rfront: true });
       var hand = place(p.R, tx, ty, sc);
-      var s = shadow(56);
+      var s = shadow(tx, ty, sc);
       // 이젤(다리 셋) + 칸 그림판
       s += '<path d="M80 92 L74 113 M104 92 L110 113 M92 92 V112" stroke="#8f5a2b" stroke-width="2.6" stroke-linecap="round"/>' +
            rr(70, 26, 44, 64, 3, 'fill="#fff" stroke="#8f5a2b" stroke-width="2"');
@@ -337,7 +337,7 @@
       var tx = 2, ty = 7, sc = .86;
       var p = pibo(id, { R: -146, L: 14, look: 1.4, lookY: -1.4, tilt: -3, eyes: 'happy' });
       var hand = place(p.R, tx, ty, sc);
-      var s = shadow(56);
+      var s = shadow(tx, ty, sc);
       s += '<g transform="translate(18 28) scale(1.1)">' + glyph('star', '#f2b632') + '</g><g transform="translate(10 56) scale(.7)">' + glyph('star', '#f5c84a') + '</g>';
       s += '<g transform="translate(' + tx + ' ' + ty + ') scale(' + sc + ')">' + p.svg + '</g>';
       var x = hand[0] + .4, top = hand[1] - 36;
@@ -353,7 +353,7 @@
       var tx = 4, ty = 7, sc = .86;
       var p = pibo(id, { R: -138, L: 12, look: 1.6, lookY: -1.2, tilt: -4, mouth: 'o' });
       var hand = place(p.R, tx, ty, sc);
-      var s = shadow(58);
+      var s = shadow(tx, ty, sc);
       s += card(8, 18, 24, 30, -10, glyph('loop', '#3b8ff0'), '#e8f1fe') + card(14, 52, 20, 25, 8, glyph('fwd', '#3aa266'), '#eaf6ef');
       s += '<g transform="translate(' + tx + ' ' + ty + ') scale(' + sc + ')">' + p.svg + '</g>';
       // 마술봉(검정 + 흰 끝) — 손에서 오른쪽 위로
@@ -370,7 +370,7 @@
     settings: function (id) {
       var tx = -6, ty = 7, sc = .86;
       var p = pibo(id, { R: -128, L: 10, look: 1.6, lookY: -1.2, tilt: 3, Rfront: true });
-      var s = shadow(56);
+      var s = shadow(tx, ty, sc);
       s += gear(90, 40, 21, 10, '#9aa6b5', '#6f7a89') + gear(106, 66, 11, 8, '#3b8ff0', '#2466b8');
       s += '<path d="M78 17 a24 24 0 0 1 22 2" stroke="' + C.spark + '" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M100 19 l-1 -4.4 M100 19 l-4.4 1" stroke="' + C.spark + '" stroke-width="1.8" stroke-linecap="round"/>';
       s += '<g transform="translate(' + tx + ' ' + ty + ') scale(' + sc + ')">' + p.svg + '</g>';
@@ -380,7 +380,7 @@
     guide: function (id) {
       var tx = 6, ty = 7, sc = .86;
       var p = pibo(id, { L: 2, R: -2, Lfront: true, Rfront: true, look: 0, lookY: 2.2, tilt: -4 });
-      var s = shadow(60);
+      var s = shadow(tx, ty, sc);
       s += '<g transform="translate(' + tx + ' ' + ty + ') scale(' + sc + ')">' + p.svg + '</g>';
       // 펼친 책(표지 남색 · 종이 두 쪽 · 줄)
       s += '<path d="M33 76 Q46 72 59 77 Q72 72 85 76 V98 Q72 94 59 99 Q46 94 33 98 Z" fill="#2563c9"/>' +
