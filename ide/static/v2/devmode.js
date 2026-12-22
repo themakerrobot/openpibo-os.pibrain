@@ -5,7 +5,7 @@
       맥은 ⌘. 입력칸·대화상자 안에서는 Ctrl+S·Ctrl+P 만 먹는다(브라우저의 페이지 저장·인쇄 창을 막으려고)
    2) 개발자 스타일(html[data-style="dev"])에서만:
       - 버튼 옆 단축키 글자(<kbd>) — 마우스가 있는 화면에서만(태블릿은 CSS 로 숨김)
-      - 출력 칸을 터미널처럼: 명령 줄(pi@piBo:~/code$ python3 hand.py), 줄 앞 받은 시각, 오류 줄 빨강,
+      - 출력 칸을 터미널처럼: 명령 줄(pi@192.168.0.21:~/code$ python3 hand.py), 줄 앞 받은 시각, 오류 줄 빨강,
         'line N' 을 누르면 그 줄(블록 모드는 그 블록 — errhelp 의 [줄 보기]), 끝나면 'exit 0 · 3.2 s'
         #result(textarea)는 값 저장소로 그대로 두고(index.js 가 쓰고 읽는다) 화면만 <pre> 로 그린다
    서버(run_ide.py)는 끝날 때 update.exit_code(끝 코드)를 같이 보낸다(update.code 는 파일 내용). 옛 서버면 'exit' 만 */
@@ -228,9 +228,8 @@
     }
   });
 
-  // 명령 줄: pi@piBo:~/code$ python3 hand.py  (블록은 # 손동작.json)
+  // 명령 줄: pi@192.168.0.21:~/code$ python3 hand.py  (블록은 # 손동작.json)
   function cmdLine() {
-    var prod = document.documentElement.getAttribute('data-product') || 'piBo';
     var path = ($('#codepath').text() || '').trim();
     var block = !!document.querySelector('div[name=codetype] button[name=block].checked');
     var dir = path ? path.replace(/\/[^/]*$/, '') : '/home/pi/code';
@@ -239,7 +238,7 @@
     runFile = block ? '/home/pi/.tmp.py' : path;
     var el = document.createElement('span');
     el.className = 'v2-dterm__cmd';
-    el.innerHTML = '<span class="v2-dterm__u">pi@' + esc(prod) + '</span>:<span class="v2-dterm__d">' + esc(cwd) + '</span>$ ' +
+    el.innerHTML = '<span class="v2-dterm__u">pi@' + esc(location.hostname) + '</span>:<span class="v2-dterm__d">' + esc(cwd) + '</span>$ ' +
       (block ? 'python3 ~/.tmp.py <span class="v2-dterm__t"># ' + esc(name || 'blocks') + '</span>' : 'python3 ' + esc(name));
     return el;
   }

@@ -1069,7 +1069,7 @@ classifier 언어 토글, 검수 보고서 구조, Tools 서비스.
 
 **전문 툴처럼 — 기능으로(261214, 사용자 — 시안 승인. 1·2·5·6·7번, 도구 실시간 로그는 자리가 없어 뺐다)**. 학습지 스타일은 그대로(단축키만 같이):
 - **코딩 출력 = 터미널**(`ide/static/v2/devmode.js`, 두 리포 같은 파일): `#result`(textarea)는 값 저장소로 두고(index.js 가 그대로 쓴다) 화면은 옆 `<pre id="v2_dterm">` 가 그린다 — `value` 쓰기를 가로채 이어 붙인 부분만 그림.
-  첫 줄 `pi@piBo:~/code$ python3 hand.py`(블록은 `python3 ~/.tmp.py # 파일 이름`), 줄 앞 받은 시각(오류 덩어리엔 안 붙임), Traceback~`XxxError:` 빨강, `line N` 을 누르면 그 줄(블록은 오류 상자의 [블록 보기]), 끝에 `exit 0 · 3.2 s`(오류 빨강 · [정지]는 '정지됨 (signal 15)').
+  첫 줄 `pi@<로봇 IP>:~/code$ python3 hand.py`(제품 이름이 아니라 IP — 261222, 사용자)(블록은 `python3 ~/.tmp.py # 파일 이름`), 줄 앞 받은 시각(오류 덩어리엔 안 붙임), Traceback~`XxxError:` 빨강, `line N` 을 누르면 그 줄(블록은 오류 상자의 [블록 보기]), 끝에 `exit 0 · 3.2 s`(오류 빨강 · [정지]는 '정지됨 (signal 15)').
   서버(`run_ide.py`)가 끝날 때 `update.exit_code` 를 같이 보낸다 — **`update.code` 는 파일 내용이라 쓰지 말 것**(처음 그 이름으로 넣었다가 편집기가 깨졌다). `[exit]` 기록 글자는 그대로(외부 도구 호환)
 - **단축키(모든 스타일)**: Ctrl+S 저장 · Ctrl+. 정지 · Ctrl+P 파일 찾기(맥 ⌘) · Ctrl+Enter 실행(전부터). 버튼 title 에 단축키. 개발자 스타일 + 마우스 + 1100px 이상이면 [저장]·[실행] 옆에 `<kbd>`([정지]는 좁아서 title 만)
   - Ctrl+P: `GET /file_index`(code 폴더 두 겹까지 .py·.json, 최근 고친 순 200개 — `home_recent` 재사용) → 이름으로 찾기(붙은 글자 우선, 빠진 글자 허용) · ↑↓ · Enter(저장 안 한 것은 먼저 물음 `askSaveOpen`) · Esc
