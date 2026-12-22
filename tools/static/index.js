@@ -42,10 +42,7 @@ function applyLang() {
   syncThemeLabel();
   if (typeof paintCams === 'function') paintCams(true);   // 카메라 고르기(보드 카메라 이름이 언어를 따른다)
 
-  /* Result / status placeholders — only reset if still showing placeholder */
-  const vr = document.getElementById('vision-result');
-  const isPlaceholder = (el, keys) => keys.some(k => el.textContent === (T[k].ko || '') || el.textContent === (T[k].en || ''));
-  if (isPlaceholder(vr, ['result_ph', 'no_result'])) setVisionResult('');
+  if (typeof paintVision === 'function') paintVision();   // 인식 결과 칸(제목·안내가 언어를 따른다)
 
   /* 말할 글자·LCD 글자: 비어 있거나 처음 글자(어느 언어든) 그대로면 지금 언어의 처음 글자로. 사용자가 고친 글자는 그대로 둔다 */
   [['tts-text', 'tts_sample'], ['lcd-text', 'lcd_sample']].forEach(([id, key]) => {
@@ -187,9 +184,6 @@ function syncLed(ch, val) {
   if (ch === 'r') R = val; else if (ch === 'g') G = val; else B = val;
   document.getElementById(`${ch}-range`).value = val;
   document.getElementById(`${ch}-num`).value   = val;
-  const el = document.getElementById('led-preview');
-  el.style.background  = `rgb(${R},${G},${B})`;
-  el.style.boxShadow   = R + G + B > 0 ? `0 0 24px rgba(${R},${G},${B},0.5)` : 'none';
   document.getElementById('led-picker').value  =
     '#' + [R, G, B].map(v => v.toString(16).padStart(2, '0')).join('');
   markSwatch();
@@ -205,11 +199,20 @@ function applyColorPicker(hex) {
   syncLed('r', parseInt(hex.slice(1, 3), 16));
   syncLed('g', parseInt(hex.slice(3, 5), 16));
   syncLed('b', parseInt(hex.slice(5, 7), 16));
+  sendLed();
 }
 
+/* 고르면 바로 켠다([적용] 없음, 261222 — 파이보 도구 [기기] 와 같게). 막대를 끄는 동안은 0.12초에 한 번, 마지막 색은 꼭 보낸다 */
+let ledT = 0, ledWait = false;
+function sendLed() {
+  if (ledT) { ledWait = true; return; }
+  applyLed();
+  ledT = setTimeout(() => { ledT = 0; if (ledWait) { ledWait = false; sendLed(); } }, 120);
+}
+function pickLed(ch, val) { syncLed(ch, val); sendLed(); }
 function applyLed() { fetch(`/led?r=${R}&g=${G}&b=${B}`); devLed(R, G, B); }
-function ledOff()   { syncLed('r', 0); syncLed('g', 0); syncLed('b', 0); fetch('/led_off'); devLed(0, 0, 0); }
-function setPreset(r, g, b) { syncLed('r', r); syncLed('g', g); syncLed('b', b); applyLed(); }
+function ledOff()   { clearTimeout(ledT); ledT = 0; ledWait = false; syncLed('r', 0); syncLed('g', 0); syncLed('b', 0); fetch('/led_off'); devLed(0, 0, 0); }
+function setPreset(r, g, b) { syncLed('r', r); syncLed('g', g); syncLed('b', b); sendLed(); }
 
 /* ── Camera ──────────────────────────────────────────────────*/
 let camOn = false, resultInterval = null;
@@ -228,6 +231,7 @@ function toggleCamera() {
     fetch('/camera?d=off');
     camOn = false;
     clearInterval(resultInterval);
+    setVisionResult('');
     setCamLabel('cam_on_btn');
     document.getElementById('btn-capture').disabled  = true;
     document.getElementById('cam-ph').textContent    = t('cam_off_msg');
@@ -238,11 +242,13 @@ function toggleCamera() {
     document.getElementById('btn-capture').disabled  = false;
     document.getElementById('cam-ph').textContent    = t('cam_streaming');
     devSetScreen('camera');
+    if (!NO_RESULT.includes(currentVision)) setVision(currentVision, document.querySelector('.vbtn.active'));   // 켜기 전에 고른 기능의 결과도 받는다
     // 못 켜면(고른 USB 카메라가 빠짐 등) 버튼을 되돌리고 안내한다(261120)
     fetch('/camera?d=on').then((r) => r.json()).then((j) => {
       if (j && j.ok === false && camOn) {
         camOn = false;
         clearInterval(resultInterval);
+        setVisionResult('');
         setCamLabel('cam_on_btn');
         document.getElementById('btn-capture').disabled = true;
         document.getElementById('cam-ph').textContent   = t('cam_off_msg');
@@ -337,11 +343,20 @@ function resetVision() {
 }
 
 /* 결과 칸(키트 .pb-result). 빈 결과면 안내 글(data-empty — 흐린 보통 글꼴) */
+/* 인식 결과(261222): 기능 이름을 제목으로, 알아본 것을 크게(키트 seeResult — 파이보 도구와 같다). [시각]은 결과가 없어 칸을 숨긴다 */
+const NO_RESULT = ['camera','grayscale','canny','edgePreservingFilter','cartoon','sketch_rgb','detail'];   // pose 는 결과가 있다(261216 — 빠져 있어 포즈 인식 결과가 안 보였다)
+let visionText = '';
 function setVisionResult(text) {
-  const el = document.getElementById('vision-result');
-  el.textContent = text || t('result_ph');
-  el.toggleAttribute('data-empty', !text);
+  const v = currentVision, el = document.getElementById('vision-result'), b = document.querySelector('.vbtn.active');
+  const first = !visionText && !!text;
+  visionText = text || '';
+  el.hidden = NO_RESULT.includes(v) || !camOn;
+  PiboUI.seeResult(el, { title: t('v_result_of', b ? b.textContent.trim() : ''), text: visionText, rows: ['object', 'hand'].includes(v),
+    empty: t('v_result_none'), hint: t(v === 'object' ? 'v_result_hint_obj' : v === 'qr' || v === 'marker' ? 'v_result_hint_code' : 'v_result_hint_me') });
+  if (first && !el.hidden && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });   // 결과가 처음 나오면 칸이 커진다(태블릿)
 }
+
+var paintVision = () => setVisionResult(visionText);   // var — applyLang 이 이 줄보다 먼저 불릴 수 있다
 
 function setVision(type, btn) {
   currentVision = type;
@@ -353,17 +368,13 @@ function setVision(type, btn) {
   if (type === 'face_id') faceLoad();
   fetch(`/vision_type?t=${type}&ml=${ml}`);
   clearInterval(resultInterval);
-  const noResult = ['camera','grayscale','canny','edgePreservingFilter','cartoon','sketch_rgb','detail'];   // pose 는 결과가 있다(261216 — 빠져 있어 포즈 인식 결과가 안 보였다)
-  if (!noResult.includes(type)) {
+  setVisionResult('');
+  if (!NO_RESULT.includes(type)) {
+    const vr = document.getElementById('vision-result');
+    if (!vr.hidden && vr.scrollIntoView) vr.scrollIntoView({ block: 'nearest' });   // 태블릿에서는 결과 칸이 화면 아래에 있다
     resultInterval = setInterval(() => {
-      fetch('/vision_result').then(r => r.json()).then(d => {
-        const el = document.getElementById('vision-result');
-        el.textContent = d.result || t('no_result');
-        el.toggleAttribute('data-empty', !d.result);
-      });
+      fetch('/vision_result').then(r => r.json()).then(d => { if (currentVision === type) setVisionResult(d.result); }).catch(() => {});
     }, 500);
-  } else {
-    setVisionResult('');
   }
 }
 

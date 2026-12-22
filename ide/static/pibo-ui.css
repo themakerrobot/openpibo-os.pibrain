@@ -99,7 +99,7 @@
      높이   --ctl-sm 32 · --ctl-md 40 · --ctl-lg 48 (상단바 = --header-h 48)
      모서리 --r-chip 6 · --r-ctl 8 · --r-card 12 · --r-dlg 16 · --r-pill 999
      간격   --sp-1 4 · --sp-2 8 · --sp-3 12 · --sp-4 16 · --sp-5 24
-     글자   --fs-xs 12 · --fs-sm 13 · --fs-md 14 · --fs-lg 16 · --fs-xl 20, 굵기는 400·700 두 가지(글꼴 파일이 둘뿐)
+     글자   --fs-xs 13 · --fs-sm 14 · --fs-md 15 · --fs-lg 16 · --fs-xl 20 (261222 — 한 단계씩 키움), 굵기는 400·700 두 가지(글꼴 파일이 둘뿐)
 
    오래된 브라우저(학교 PC·태블릿): Chrome/Edge 88+, Safari 14, Firefox 78 기준.
    :has() · :is() · :where() · color-mix() · backdrop-filter · dvh · aspect-ratio · inset · @layer · @container 를 쓰지 않는다.
@@ -109,7 +109,7 @@
   --ctl-sm: 32px;  --ctl-md: 40px;  --ctl-lg: 48px;
   --r-chip: 6px;   --r-ctl: 8px;    --r-card: 12px;  --r-dlg: 16px;  --r-pill: 999px;
   --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;  --sp-4: 16px;  --sp-5: 24px;
-  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px;
+  --fs-xs: 13px; --fs-sm: 14px; --fs-md: 15px; --fs-lg: 16px; --fs-xl: 20px;
   --fw-n: 400;  --fw-b: 700;
   --font-ui: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
              "Noto Sans KR", "Malgun Gothic", "맑은 고딕", "Segoe UI", Roboto, sans-serif;
@@ -365,7 +365,7 @@ body.pb .pb-header select.pb-field--sm option, body.pb .pb-header .pb-lang optio
   cursor: pointer; white-space: nowrap; text-decoration: none;
   box-shadow: var(--v2-btn2-sh);
 }
-.pb-btn > i { font-size: 13px; }
+.pb-btn > i { font-size: 14px; }
 .pb-btn:hover:not(:disabled)  { background: var(--v2-hover); }
 .pb-btn:active:not(:disabled) { filter: brightness(.93); }
 
@@ -1072,9 +1072,9 @@ body.pb-v2 img.preview-img { background-color: var(--v2-sunken); border-color: v
 body.pb-v2 footer.pb-statusbar {
   background: var(--v2-frame); border-top: 1px solid var(--v2-frame-line); box-shadow: none;
   color: var(--v2-frame-dim); min-height: 26px; height: auto; padding-top: 3px; padding-bottom: 3px;
-  font-size: 12.5px !important;
+  font-size: 13px !important;
 }
-body.pb-v2 footer.pb-statusbar * { font-size: 12.5px !important; }
+body.pb-v2 footer.pb-statusbar * { font-size: 13px !important; }
 
 /* ── 대화상자: 모양은 위 '대화상자' 절. 도구의 옛 버튼 규칙(!important)을 이기도록 확인 버튼만 여기서 한 번 더 ── */
 body.pb-v2 #alertOkBtn, body.pb-v2 #confirmOkBtn, body.pb-v2 #promptOkBtn {
@@ -1096,11 +1096,11 @@ body.pb-v2 .cls-hold.is-on { background: var(--v2-red); border-color: transparen
    분류기 학습 화면에 파란 판이 [꾹 눌러 모으기]×종류 수 + [AI 가르치기] + [저장] 으로
    네다섯 개 떠 있었고, 수치는 노랑(장수·막대·결과)·청록(표)·베이지가 섞여 있었다.
    꽉 찬 파랑은 [AI 가르치기]·[저장] 만 남기고 나머지는 옅은 파랑, 수치는 파랑 한 가지로 */
-body.pb-v2 .cls-hold:not(.is-on),
+body.pb-v2 .cls-hold:not(.is-on):not(.pb-btn--accent),
 body.pb-v2 .store-card .pb-btn--accent {
   background: var(--v2-tint); color: var(--v2-tint-ink); border-color: transparent; box-shadow: none;
 }
-body.pb-v2 .cls-hold:not(.is-on):hover:not(:disabled),
+body.pb-v2 .cls-hold:not(.is-on):not(.pb-btn--accent):hover:not(:disabled),
 body.pb-v2 .store-card .pb-btn--accent:hover:not(:disabled) { background: var(--v2-tint-hov); border-color: transparent; }
 /* [AI 가르치기] 는 크기 대신 자리로 눈에 띈다. 64px 판이 화면을 누르고 있었다 */
 body.pb-v2 #train_btn { min-height: 48px; height: 48px; font-size: 16px; }
@@ -1147,7 +1147,7 @@ body.pb-v2 .pibo-section > div:first-child {
 body.pb-v2 .pibo-section > div:first-child > div { float: none !important; display: flex; align-items: center; gap: 6px; }
 body.pb-v2 #init_bt { position: static; }
 body.pb-v2 #m_time_val { width: 72px; text-align: right; }
-body.pb-v2 .motion-unit { margin-left: -2px; color: var(--v2-ink-3); font-size: 13px; }
+body.pb-v2 .motion-unit { margin-left: -2px; color: var(--v2-ink-3); font-size: 14px; }
 
 /* ── [동작] 사진 위 번호 점 + 옆 조작 패널 (260928) ─────────────────────────────
    사진에 모터 칸 10개를 겹쳐 두던 것을 번호 점(현재 각도)으로 바꾸고, 누른 모터 하나를 옆 패널에서
@@ -1162,11 +1162,11 @@ body.pb-v2 #article_motion .mstage .mdot {
   position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 5px;
   height: 30px; padding: 0 4px 0 3px; border-radius: 999px; cursor: text; white-space: nowrap;
   background: var(--v2-raise) !important; color: var(--v2-ink) !important; border: 2px solid var(--v2-accent) !important;
-  box-shadow: 0 2px 6px rgba(20, 24, 40, .18) !important; font-size: 13px !important; font-weight: 700;
+  box-shadow: 0 2px 6px rgba(20, 24, 40, .18) !important; font-size: 14px !important; font-weight: 700;
 }
 body.pb-v2 #article_motion .mstage .mdot > b {
   display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
-  background: var(--v2-accent); color: var(--v2-on-accent); font-size: 12px;
+  background: var(--v2-accent); color: var(--v2-on-accent); font-size: 13px;
 }
 /* 점 안 숫자칸(261116): 판 없이 점과 한 몸처럼. 눌러서 바로 친다 */
 body.pb-v2 #article_motion .mstage .mdot .mdot__in {
@@ -1190,7 +1190,7 @@ body.pb-v2 #article_motion > .pibo-section { min-width: 0; width: auto; }
 body.pb-v2 .mlib__tools > button > span, body.pb-v2 .mlib__tools > label > span { display: none; }
 body.pb-v2 .mlib__tools > button, body.pb-v2 .mlib__tools > label { width: var(--ctl-sm); padding: 0 !important; justify-content: center; }
 @media (max-width: 1199px) and (min-width: 901px) {
-  body.pb-v2 #motor_table td { padding: 3px 1px; font-size: 12.5px; }
+  body.pb-v2 #motor_table td { padding: 3px 1px; font-size: 13px; }
   /* 표 버튼 줄이 좁다: [이 줄 지우기](⌫)·[표 비우기](휴지통)는 아이콘만, 이름은 title */
   body.pb-v2 #article_motion #ms_delete > span, body.pb-v2 #article_motion #init_frame_bt > span { display: none; }
 }
@@ -1264,8 +1264,8 @@ body.pb-v2 .motion-input-row > div {
 }
 body.pb-v2 .pibo-section { padding-bottom: 28px; }   /* 카드가 된 발 칸(M0·M6)이 아래에서 잘리지 않게 */
 body.pb-v2 .motion-input-label { gap: 6px; }
-body.pb-v2 .motion-input-label span { font-size: 12.5px; font-weight: 600; letter-spacing: 0; color: var(--v2-ink-2); white-space: nowrap; }
-body.pb-v2 .motion-input-label input { width: 50px; height: 24px; padding: 0 4px; text-align: right; font-size: 13px; }
+body.pb-v2 .motion-input-label span { font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--v2-ink-2); white-space: nowrap; }
+body.pb-v2 .motion-input-label input { width: 50px; height: 24px; padding: 0 4px; text-align: right; font-size: 14px; }
 body.pb-v2 .motion-input-row input[type="range"] { width: 100%; margin: 2px 0 0; accent-color: var(--v2-accent); }
 
 /* 오른쪽 버튼 줄: ⋮·'-' 대신 간격으로 묶는다 */
@@ -1306,7 +1306,7 @@ body.pb-v2 .mlib__head { display: flex; align-items: center; gap: 8px; min-width
 body.pb-v2 .mlib__head > .motion-saved-title { white-space: nowrap; }
 body.pb-v2 .mlib__head > input#motion-path-disabled {
   flex: 0 1 auto; width: 9.5em; min-width: 0; border: 0 !important; background: transparent !important; padding: 0; height: auto;
-  font-family: var(--pb-mono); font-size: 12px; color: var(--v2-ink-3);
+  font-family: var(--pb-mono); font-size: 13px; color: var(--v2-ink-3);
 }
 body.pb-v2 .mlib__tools { margin-left: auto; display: flex; align-items: center; gap: 4px; flex: none; }
 body.pb-v2 .mlib__tools > button, body.pb-v2 .mlib__tools > label { height: var(--ctl-sm); padding: 0 8px; font-size: var(--fs-sm); white-space: nowrap; }
@@ -1333,9 +1333,9 @@ body.pb-v2 .mlib .motion-samples[data-open] #motion_samples_toggle > i { transfo
 /* 표: 늘 500px 이던 것을 내용만큼으로(최대는 예전 그대로 500px — 42vh 로 줄였더니 노트북에서 12줄밖에
    안 보이고 아래가 비었다). 비어 있으면 안내 한 줄 */
 body.pb-v2 .motion-table-wrap { height: auto; min-height: 150px; max-height: 500px; overflow-y: auto; border-radius: 10px; }
-body.pb-v2 #motor_table thead td { position: sticky; top: 0; z-index: 1; font-size: 12.5px; font-weight: 600; color: var(--v2-ink-2); background: var(--v2-sunken); }
+body.pb-v2 #motor_table thead td { position: sticky; top: 0; z-index: 1; font-size: 13px; font-weight: 600; color: var(--v2-ink-2); background: var(--v2-sunken); }
 body.pb-v2 #motor_table tbody tr { cursor: pointer; }
-body.pb-v2 #motor_table td { padding: 3px 4px; font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.pb-v2 #motor_table td { padding: 3px 4px; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* 로봇 칸은 늘 왼쪽에 붙어 있다(그림을 보며 모터를 맞추는 화면). 오른쪽(표·저장)만 스크롤되고,
    화면보다 크면 index.js 의 fitRobot 이 zoom 으로 줄인다. 오른쪽은 남는 폭을 다 쓴다.
    (한때 1200px 아래에서 오른쪽을 로봇 아래로 내렸는데, 표를 보려면 로봇이 화면 밖으로 나가서 되돌렸다)
@@ -1389,8 +1389,8 @@ body.pb-v2 .v-stage:not([data-has]) > .v-stage__empty {
 }
 body.pb-v2 .v-stage__empty > i { font-size: 26px; opacity: .7; animation: pb-conn-blink 1.6s ease-in-out infinite; }
 /* 카메라 방향: 제목 + 값 칩, 좌우·위아래 슬라이더. 아이콘은 가운데로 돌리는 버튼 */
-body.pb-v2 .v-pos > header { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--v2-ink); margin-bottom: 6px; }
-body.pb-v2 .v-pos > header > i { font-size: 12px; font-weight: 600; color: var(--v2-ink-2); background: var(--v2-sunken); border-radius: 999px; padding: 3px 9px; }
+body.pb-v2 .v-pos > header { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--v2-ink); margin-bottom: 6px; }
+body.pb-v2 .v-pos > header > i { font-size: 13px; font-weight: 600; color: var(--v2-ink-2); background: var(--v2-sunken); border-radius: 999px; padding: 3px 9px; }
 body.pb-v2 .v-pos > header > i > span { font-family: var(--pb-font); font-variant-numeric: tabular-nums; }
 body.pb-v2 .v-pos > div { gap: 8px; }
 body.pb-v2 .v-pos a#v_pan_reset, body.pb-v2 .v-pos a#v_tilt_reset {
@@ -1408,7 +1408,7 @@ body.pb-v2 #v_tiles { display: grid !important; grid-template-columns: repeat(au
 body.pb-v2 #v_tiles .v-tile {
   display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 7px; height: 38px; min-height: 38px; padding: 0 10px;
   border-radius: var(--r-ctl); border: 1px solid var(--v2-line-2); background: var(--v2-raise) !important; color: var(--v2-ink-2);
-  font-size: 12.5px !important; font-weight: var(--fw-b); line-height: 1.15; text-align: left; box-shadow: var(--pb-shadow); cursor: pointer; min-width: 0;
+  font-size: 13px !important; font-weight: var(--fw-b); line-height: 1.15; text-align: left; box-shadow: var(--pb-shadow); cursor: pointer; min-width: 0;
 }
 body.pb-v2 #v_tiles .v-tile > i { flex: none; width: 16px; font-size: 14px; text-align: center; color: var(--v2-ink-3); }
 /* 이름은 두 줄까지(영문 'Object detection' 등). 한글은 낱말 안에서 안 끊는다 */
@@ -1418,10 +1418,10 @@ body.pb-v2 #v_tiles .v-tile > span {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 }
 body.pb-v2 #v_tiles .v-group, .vision-grid .v-group { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; margin: 8px 0 0;
-  font-size: 13px; font-weight: var(--fw-b); color: var(--v2-ink); }
+  font-size: 14px; font-weight: var(--fw-b); color: var(--v2-ink); }
 body.pb-v2 #v_tiles .v-group:first-child, .vision-grid .v-group:first-child { margin-top: 0; }
 body.pb-v2 #v_tiles .v-group > i, .vision-grid .v-group > i { flex: none; align-self: center; width: 10px; height: 10px; border-radius: 3px; background: var(--grp); }
-body.pb-v2 #v_tiles .v-group > small, .vision-grid .v-group > small { font-size: 12px; font-weight: var(--fw-n); color: var(--v2-ink-3); }
+body.pb-v2 #v_tiles .v-group > small, .vision-grid .v-group > small { font-size: 13px; font-weight: var(--fw-n); color: var(--v2-ink-3); }
 .v-group--vision { --grp: #958D69; } .v-group--recognition { --grp: #6791BB; }   /* 블록 분류 색(customblock.js color_type 과 같게) */
 /* 카메라 칸: 노트북 화면은 폭이 아니라 높이가 모자란다 — 칸 폭 = 화면 높이에 들어가는 4:3 폭(위·아래 줄 약 262px 를 뺀 높이 × 4/3), 최대 62%.
    제목 줄과 화면 사이 빈 줄을 줄이고, '카메라 위치' 이름과 슬라이더 둘을 한 줄로(261203) */
@@ -1435,6 +1435,8 @@ body.pb-v2 #article_vision .v-cam .v-stage { margin: 8px 0 10px; }
 body.pb-v2 #article_vision .v-pos { display: flex; align-items: center; gap: 12px; }
 body.pb-v2 #article_vision .v-pos > header { flex: none; margin: 0; }
 body.pb-v2 #article_vision .v-pos > div { flex: 1 1 0; min-width: 0; margin: 0; }
+body.pb-v2 #article_vision .v-pos input[type="range"] { min-width: 0; }
+@media (max-width: 1199px) { body.pb-v2 #article_vision .v-pos { flex-wrap: wrap; } body.pb-v2 #article_vision .v-pos > header { flex: 1 1 100%; } }   /* 영문 태블릿에서 슬라이더가 카드 밖으로 나갔다(261222) */
 /* 아직 모델이 안 올라온 기능(260929): 흐리게 + '준비 중' 꼬리표. 눌러 둘 수는 있다 */
 body.pb-v2 #v_tiles .v-tile[data-wait] { position: relative; opacity: .6; }
 body.pb-v2 #v_tiles .v-tile[data-wait]::after {
@@ -1445,7 +1447,7 @@ body.pb-v2 #v_tiles .v-tile[data-wait]::after {
 body.pb-v2 .v-boot { display: flex; flex-direction: column; gap: 7px; margin: 0 0 10px; padding: 10px 12px; border-radius: 10px;
   background: var(--v2-tint); color: var(--v2-ink); }
 body.pb-v2 .v-boot[hidden] { display: none; }
-body.pb-v2 .v-boot__row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+body.pb-v2 .v-boot__row { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
 body.pb-v2 .v-boot__row > i { color: var(--v2-accent); }
 body.pb-v2 .v-boot__n { margin-left: auto; font-weight: 600; color: var(--v2-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 body.pb-v2 .v-boot__bar { height: 4px; border-radius: 999px; background: var(--v2-sunken); overflow: hidden; }
@@ -1457,15 +1459,23 @@ body.pb-v2 #v_tiles .v-tile[aria-pressed="true"] { background: var(--v2-tint) !i
 body.pb-v2 #v_tiles .v-tile[aria-pressed="true"] > i { color: var(--v2-tint-ink); }
 /* 마커 길이는 마커일 때만 */
 body.pb-v2 #article_vision:not([data-func="marker"]) .v-marker { display: none; }
-body.pb-v2 .v-marker { display: flex; align-items: center; gap: 8px; margin: -2px 0 12px; font-size: 13px; }
-body.pb-v2 .v-marker .label { font-size: 13px !important; }
-/* 결과: 읽기 전용 글자 칸 */
-/* 키트 .pb-result. textarea 라 높이를 정해 두고, 도구의 옛 textarea 규칙(16px !important·노랑 바탕)을 이긴다 */
-body.pb-v2 #v_result.pb-result {
-  height: 88px; border: 0; border-radius: var(--r-ctl); opacity: 1; padding: 10px 12px;
-  background: var(--v2-sunken) !important; color: var(--v2-ink); -webkit-text-fill-color: var(--v2-ink);
-  font: var(--fs-sm)/1.5 var(--pb-mono) !important; font-size: var(--fs-sm) !important;
-}
+body.pb-v2 .v-marker { display: flex; align-items: center; gap: 8px; margin: -2px 0 12px; font-size: 14px; }
+body.pb-v2 .v-marker .label { font-size: 14px !important; }
+/* 인식 결과(261222, 사용자 승인 시안) — 사진을 가리지 않고 기능 버튼 아래 빈 자리에 크게. 만드는 곳은 pibo-ui.js seeResult.
+   [시각](사진 바꾸기)은 결과가 없어 칸을 숨긴다 */
+.pb-see { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; padding: 16px 18px; border-radius: var(--r-card); background: var(--v2-tint); }
+.pb-see[hidden] { display: none; }
+.pb-see > h4 { margin: 0; font: var(--fw-b) 14px/1.3 var(--font-ui); color: var(--v2-tint-ink); }
+.pb-see__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(48px, 120px) 48px; gap: 12px; align-items: center; }
+.pb-see__row > b { font: var(--fw-b) 26px/1.25 var(--font-ui); color: var(--v2-ink); overflow-wrap: anywhere; }
+.pb-see__row + .pb-see__row > b { font-size: 19px; }
+.pb-see__row > span { height: 10px; border-radius: 9px; background: var(--v2-raise); overflow: hidden; }
+.pb-see__row > span > i { display: block; height: 100%; background: var(--v2-accent); border-radius: 9px; transition: width .2s ease-out; }
+.pb-see__row > em { font: var(--fw-b) 17px/1 var(--font-ui); font-variant-numeric: tabular-nums; text-align: right; color: var(--v2-ink-2); }
+.pb-see__big { margin: 0; font: var(--fw-b) 21px/1.4 var(--font-ui); color: var(--v2-ink); overflow-wrap: anywhere; word-break: keep-all; }
+.pb-see > small { font-size: 14px; color: var(--v2-ink-2); }
+.pb-see.is-none { background: var(--v2-sunken); }
+.pb-see.is-none > h4 { color: var(--v2-ink-3); }
 
 /* 음성: 이름표 폭을 맞춘 줄들. 주 동작은 칸마다 하나([실행하기] · [녹음하기]) */
 body.pb-v2 .s-speak .speech-input-group { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -1480,7 +1490,7 @@ body.pb-v2 .s-speak textarea#s_tts_val {
   background: var(--v2-raise); color: var(--v2-ink); font: 15px/1.5 var(--pb-font, inherit);
 }
 body.pb-v2 .s-speak textarea#s_tts_val:focus { outline: 2px solid var(--v2-accent); outline-offset: 1px; }
-body.pb-v2 .s-speak .s-count { margin-left: auto; font-size: 12px; color: var(--v2-ink-3); font-variant-numeric: tabular-nums; }
+body.pb-v2 .s-speak .s-count { margin-left: auto; font-size: 13px; color: var(--v2-ink-3); font-variant-numeric: tabular-nums; }
 body.pb-v2 .s-speak .s-count--full { color: var(--v2-red-ink, #b3261e); font-weight: 600; }
 /* 목소리: PiBrain 도구처럼 타일(select 는 v2 에서 숨기고 값만 맞춘다) */
 body.pb-v2 .s-speak .s-voice-row { align-items: flex-start; }
@@ -1489,6 +1499,7 @@ body.pb-v2 .s-speak .s-voice-row > select, body.pb-v2 .s-speak .s-voice-row > .p
 /* 늘 5칸(남성 줄·여성 줄) — auto-fill 이면 1024 에서 3칸이 되어 남녀가 섞였다. 좁으면 아이콘을 빼고 글자를 줄인다 */
 body.pb-v2 #s_voice_tiles { flex: 1 1 0; min-width: 0; display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 body.pb-v2 #s_voice_tiles .s-voice > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1599px) { body.pb-v2 #s_voice_tiles .s-voice { padding: 0 4px; } body.pb-v2 #s_voice_tiles .s-voice:not([data-v="espeak"]) > i { display: none; } }   /* 글자를 키운 뒤(261222) 영문 이름이 1366 에서 잘렸다 */
 /* 카드가 좁을 때(1299px 이하 — 태블릿 가로 1024 등): 이름표를 칸 위로 올려 폭을 다 쓰고, 목소리 타일은 아이콘을 뺀다.
    이름표를 왼쪽에 둔 채 5칸이면 영문 'Female 1' 이 잘렸다 */
 @media (max-width: 1299px) {
@@ -1559,11 +1570,11 @@ body.pb-v2 .motion-path { display: flex; flex-direction: column; gap: 4px; margi
 body.pb-v2 .motion-saved-title { font-size: var(--fs-sm); font-weight: var(--fw-b); color: var(--v2-ink); }
 body.pb-v2 .motion-path input#motion-path-disabled {
   border: 0 !important; background: transparent !important; padding: 0; height: auto;
-  font-family: var(--pb-mono); font-size: 12px; color: var(--v2-ink-3);
+  font-family: var(--pb-mono); font-size: 13px; color: var(--v2-ink-3);
 }
 body.pb-v2 .motion-path textarea {
   background: var(--v2-sunken); color: var(--v2-ink-2); border: 1px solid var(--v2-line); border-radius: 8px;
-  padding: 8px 10px; font-size: 13px; line-height: 1.5; height: 64px; min-height: 64px;
+  padding: 8px 10px; font-size: 14px; line-height: 1.5; height: 64px; min-height: 64px;
 }
 /* 예제 동작: 주황 글씨를 쉼표로 늘어놓던 것 → 누르는 알약. 쉼표 글자는 font-size 0 으로 감춘다.
    평소엔 접어 둔다([예제 동작 29개 ▸]). 펼치면 표가 그만큼 줄어든다 */
@@ -1580,7 +1591,7 @@ body.pb-v2 .motion-samples:not([data-open]) > b { display: none; }
 body.pb-v2 .motion-samples > b { display: block; margin-top: 6px; font-weight: 600; }
 body.pb-v2 #motion_samples { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0; }
 body.pb-v2 #motion_samples > a {
-  font-size: 12.5px; color: var(--v2-ink-2) !important; background: var(--v2-sunken); border: 1px solid var(--v2-line);
+  font-size: 13px; color: var(--v2-ink-2) !important; background: var(--v2-sunken); border: 1px solid var(--v2-line);
   border-radius: 999px; padding: 3px 10px; font-family: var(--pb-mono); text-decoration: none;
 }
 body.pb-v2 #motion_samples > a:hover { background: var(--v2-tint); color: var(--v2-tint-ink) !important; border-color: transparent; }
@@ -1709,7 +1720,7 @@ html[data-theme="dark"] {
 /* 상단바 — 종이색, 아래 갈색 괘선 한 줄, 제품 이름은 명조 */
 .pb-header__brand b, .v2-brand b { font-family: var(--serif); letter-spacing: 0; font-size: 18px; }
 /* 앱 이름 — 대문의 '오늘의 활동지' 와 같은 테 두른 이름표(명조 제품 이름 옆) */
-.pb-header__app, .v2-app .v2-brand > span { font-family: var(--font-ui); font-size: 12.5px; font-weight: 700; line-height: 1; letter-spacing: 0;
+.pb-header__app, .v2-app .v2-brand > span { font-family: var(--font-ui); font-size: 13px; font-weight: 700; line-height: 1; letter-spacing: 0;
   padding: 5px 10px; margin-left: 2px; border: 1px solid var(--v2-accent); border-radius: 999px; color: var(--v2-accent-ink); background: var(--v2-surface); }
 .pb-header__app::before { content: none; }
 .pb-header__app:empty { display: none; }
@@ -1784,7 +1795,7 @@ body.kids[data-app="cards"] #start_bt > i { color: var(--app-kids); }
 .pb-help li::marker { color: var(--v2-accent); font-weight: 700; }
 .pb-help__more { display: inline-flex; align-items: center; gap: 6px; padding-top: 8px; width: 100%; border-top: 1px dashed var(--v2-line); font-weight: 700; color: var(--v2-accent-ink); text-decoration: none; }
 .pb-help__more:hover { text-decoration: underline; }
-.pb-help__more > i { font-size: 12px; }
+.pb-help__more > i { font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .pb-help { animation: none; } }
 .pb-help:focus { outline: none; }
 /* 좁은 폰(≤520px): 상단바에 [사용법]이 늘어 칸이 모자라 연결 칩은 점만(글자는 title 로 — 261126) */
@@ -1837,7 +1848,7 @@ html[data-theme="dark"] {
 .pb-header, .v2-top { background: var(--v2-frame) !important; border-bottom: 1px solid var(--v2-frame-line) !important; }
 .pb-header__brand b, .v2-brand b { font-family: var(--font-ui); font-weight: 800; font-size: 17px; letter-spacing: -.02em; }
 .pb-header__app, .v2-app .v2-brand > span { border: 0; border-left: 1px solid var(--v2-line-2); border-radius: 0; background: none;
-  padding: 0 0 0 12px; margin-left: 10px; color: var(--v2-ink-2); font-weight: 600; font-size: 13px; }
+  padding: 0 0 0 12px; margin-left: 10px; color: var(--v2-ink-2); font-weight: 600; font-size: 14px; }
 /* 바탕 · 판 — 고른 회색 위 흰 판(옅은 선 + 아주 옅은 깊이), 모눈 점 없음 */
 body.pb-v2 .pb-panes { background-image: none; }
 body.pb-v2 .pb-pane, body.pb-v2 article > section, .pb-panel { border-color: var(--v2-line); box-shadow: var(--pb-sheet-sh); }
@@ -1875,13 +1886,13 @@ html[data-style="dev"] .pb-title::before, html[data-style="dev"] body.pb-v2 .mar
 .pb-apps-bt { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; margin-left: 12px; margin-right: auto;
   border: 1px solid var(--v2-line-2); border-radius: var(--r-ctl); background: var(--v2-surface); color: var(--v2-ink);
   font: 600 13px/1 var(--font-ui); cursor: pointer; white-space: nowrap; }
-.pb-apps-bt > i { color: var(--v2-ink-2); font-size: 13px; }
+.pb-apps-bt > i { color: var(--v2-ink-2); font-size: 14px; }
 .pb-apps-bt:hover, .pb-apps-bt[aria-expanded="true"] { background: var(--v2-hover); }
 .pb-apps-bt:focus { outline: 3px solid var(--v2-focus); outline-offset: 1px; }
 .pb-apps { position: fixed; z-index: 1200; width: 440px; max-width: calc(100vw - 16px); padding: 12px;
   background: var(--v2-raise); color: var(--v2-ink); border: 1px solid var(--v2-line); border-radius: 14px;
   box-shadow: 0 16px 40px var(--v2-shadow); font-family: var(--font-ui); animation: pb-pop .14s ease-out; }
-.pb-apps__head { margin: 2px 6px 8px; font-size: 12px; font-weight: 700; color: var(--v2-ink-3); }
+.pb-apps__head { margin: 2px 6px 8px; font-size: 13px; font-weight: 700; color: var(--v2-ink-3); }
 .pb-apps__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .pb-apps__item { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 10px; border: 0; border-radius: 10px;
   background: none; color: var(--v2-ink); font: inherit; text-align: left; cursor: pointer; }
@@ -1891,13 +1902,13 @@ html[data-style="dev"] .pb-title::before, html[data-style="dev"] body.pb-v2 .mar
 .pb-apps__ic { flex: none; width: 34px; height: 34px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; }
 .pb-apps__tx { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .pb-apps__tx b { font-size: 14px; font-weight: 700; line-height: 1.25; }
-.pb-apps__tx small { font-size: 12px; color: var(--v2-ink-3); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-apps__tx small { font-size: 13px; color: var(--v2-ink-3); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pb-apps__item.is-now small { color: var(--v2-accent-ink); font-weight: 600; }
 .pb-apps__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 4px 0; border-top: 1px solid var(--v2-line); }
 .pb-apps__home { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: none;
   color: var(--v2-ink-2); font: 600 13px var(--font-ui); cursor: pointer; }
 .pb-apps__home:hover, .pb-apps__home:focus { background: var(--v2-hover); outline: none; }
-.pb-apps__host { font-size: 12px; color: var(--v2-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-apps__host { font-size: 13px; color: var(--v2-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 999px) { .pb-apps-bt > span { display: none; } .pb-apps-bt { padding: 0 9px; } }
 .pb-apps-bt.has-status { margin-right: 0; }
 .pb-header__status { display: flex; align-items: center; gap: 8px; margin-left: -4px; margin-right: auto; min-width: 0; white-space: nowrap; }   /* 상단바 간격 12 - 4 = [앱]과 8px */
@@ -1948,7 +1959,7 @@ html[data-style="dev"][data-theme="light"], html[data-style="dev"][data-theme="s
 /* 학습지 장식 끄기 — 명조·이름표 알약·모눈·종이 그림자 */
 html[data-style="dev"] .pb-header__brand b, html[data-style="dev"] .v2-brand b { font-family: var(--font-ui); font-size: 15px; font-weight: 700; }
 html[data-style="dev"] .pb-header__app, html[data-style="dev"] .v2-app .v2-brand > span { border: 0; border-radius: 0; background: transparent; padding: 0 0 0 8px;
-  margin-left: 6px; border-left: 1px solid var(--v2-line-2); color: var(--v2-frame-dim); font-weight: 400; font-size: 13px; }
+  margin-left: 6px; border-left: 1px solid var(--v2-line-2); color: var(--v2-frame-dim); font-weight: 400; font-size: 14px; }
 html[data-style="dev"] body.pb-v2 .pb-panes { background-image: none; }
 html[data-style="dev"] .pb-btn, html[data-style="dev"] .v2-btn, html[data-style="dev"] .pb .popup-buttons button { border-radius: 2px !important; }
 
@@ -1993,7 +2004,7 @@ html[data-style="dev"] body.pb-v2 #article_motion .m3card__val > input, html[dat
   .pb-header select, .v2-top select { height: 40px; }
   .pb-header .cls-tabs > button { height: 40px; }      /* AI 가르치기 학습·시험·보관함 26 → 40 */
   /* 내용 칸: 버튼·입력 40px 이상(아이콘만 있는 32x32 도 40x40) */
-  body.pb-v2 button, body.v2-app button, body.kids button, .tl-body button, .tl-body .btn, body.v2-app summary, body.pb-v2 summary,
+  body.pb-v2 button, body.v2-app button, .tl-body button, .tl-body .btn, body.v2-app summary, body.pb-v2 summary,
   body.pb-v2 select, body.v2-app select, .tl-body select,
   body.pb-v2 input[type=text], body.pb-v2 input[type=number], body.v2-app input[type=text], body.v2-app input[type=number],
   .tl-body input[type=number], .tl-body input[type=text],
@@ -2005,4 +2016,25 @@ html[data-style="dev"] body.pb-v2 #article_motion .m3card__val > input, html[dat
   .blocklyWidgetDiv button, .blocklyToolboxDiv button { min-height: 0; min-width: 0; }
   body.pb-v2 #v_tiles .v-tile { height: 40px; min-height: 40px; }
   .pb-step .pb-step__b { width: 40px !important; min-width: 40px !important; max-width: 40px; }
+}
+
+/* ── 상단바 보조 버튼은 옅게(261222, 사용자 승인 시안) — 글자는 그대로 두고 색·굵기만 낮춰 본문의 할 일이 먼저 보이게.
+   제품 이름 · [앱] · 가운데 탭은 그대로. 올리거나 포커스되면 원래 색 ── */
+.pb-header .pb-iconbtn:not(#pb_apps_bt):not([aria-pressed="true"]), .pb-header .tl-hbtn:not(#pb_apps_bt),
+body.pb .pb-header select.pb-field--sm, .v2-top select { color: var(--v2-ink-3) !important; }
+.pb-header .pb-iconbtn:not(#pb_apps_bt) .pb-iconbtn__label, .pb-header .tl-hbtn:not(#pb_apps_bt), body.pb .pb-header select.pb-field--sm, .v2-top select { font-weight: 400 !important; }
+.pb-header .pb-iconbtn:not(#pb_apps_bt):hover, .pb-header .pb-iconbtn:not(#pb_apps_bt):focus, .pb-header .tl-hbtn:not(#pb_apps_bt):hover, .pb-header .tl-hbtn:not(#pb_apps_bt):focus { color: var(--v2-ink) !important; }
+
+/* ── 도구 [동작] — [실행] 이 오른쪽 카드의 주 버튼, 도는 동안은 [정지] 가 빨강(261222) ── */
+body.pb-v2 #article_motion #play_frame_bt:not(:disabled) { background: var(--v2-dark) !important; border-color: transparent !important; padding: 0 20px; }
+body.pb-v2 #article_motion #play_frame_bt:not(:disabled):hover { background: var(--v2-dark-hov, var(--v2-dark)) !important; }
+body.pb-v2 #article_motion #play_frame_bt:not(:disabled), body.pb-v2 #article_motion #play_frame_bt:not(:disabled) > * { color: var(--v2-on-dark) !important; font-size: 16px; }
+body.pb-v2 #article_motion .is-running > #stop_frame_bt { background: var(--v2-red) !important; border-color: transparent !important; padding: 0 20px; }
+body.pb-v2 #article_motion .is-running > #stop_frame_bt, body.pb-v2 #article_motion .is-running > #stop_frame_bt > * { color: var(--v2-on-red) !important; }
+body.pb-v2 #motor_table > tbody > tr.is-now > * { background: var(--v2-tint) !important; font-weight: var(--fw-b); }
+body.pb-v2 #article_motion #add_motion_bt { background: var(--v2-tint) !important; border-color: transparent !important; }
+body.pb-v2 #article_motion #add_motion_bt, body.pb-v2 #article_motion #add_motion_bt > * { color: var(--v2-tint-ink) !important; }
+body.pb-v2 #motor_table td { padding-top: 5px; padding-bottom: 5px; }
+@media (pointer: coarse) and (min-width: 1024px) {   /* 40px 버튼 두 줄 + 이름 칩 — 전엔 저장된 동작 칩 아래쪽이 잘렸다 */
+  body.pb-v2 #article_motion { --m-bot: 166px; }
 }

@@ -201,3 +201,8 @@ html[data-pb-theme="dark"] .pb-topbar { --pb-frame: #1b1e24; --pb-frame-2: rgba(
 .pb-topbar__app, html[data-pb-theme="dark"] .pb-topbar__app { border: 0; border-left: 1px solid rgba(17, 24, 39, .22); border-radius: 0;
   background: none; color: #4b5363; padding: 2px 0 2px 10px; margin-left: 4px; font-size: 13px; font-weight: 600; }
 html[data-pb-theme="dark"] .pb-topbar__app { border-left-color: rgba(255, 255, 255, .22); color: #c1c6cf; }
+
+/* 상단바 보조 버튼은 옅게(261222) — 다른 앱(키트)과 같은 14px 보통 굵기 */
+.pb-topbar .pb-topbar__btn, .pb-topbar .pb-topbar__btn:visited, .pb-topbar .pb-topbar__lang { font-size: 14px; font-weight: 400; color: #636b7b; }
+html[data-pb-theme="dark"] .pb-topbar .pb-topbar__btn, html[data-pb-theme="dark"] .pb-topbar .pb-topbar__btn:visited, html[data-pb-theme="dark"] .pb-topbar .pb-topbar__lang { color: #9aa1ad; }
+.pb-topbar .pb-topbar__btn:hover, .pb-topbar .pb-topbar__btn:focus { color: var(--pb-frame-ink); }

@@ -63,7 +63,7 @@ The piBrain picture on the left follows along: a pressed button lights up, the w
 
 ![Tools: LED](images/tools_led.png)
 
-- **LED**: pick a color and press [Apply] to light the LED in that color
+- **LED**: tap a color and the LED lights up right away. [Off] turns it off
 
 ![Tools: Camera](images/tools_camera.png)
 
@@ -86,7 +86,7 @@ The piBrain picture on the left follows along: a pressed button lights up, the w
 
 Collect examples with the camera and teach the AI, for example "this is a cat, this is food". The piBrain camera is portrait (3:4), so the view is portrait too.
 
-**Training steps** above the camera (① Collect examples → ② Teach the AI → ③ Save and test, with the [Teach the AI] button) outline the step to do now in blue and check off finished steps.
+Above the camera you see the **steps** (1 Collect → 2 Teach → 3 Save and test) and one sentence that says **what to do now**. Only the button to press next is filled, and [Teach the AI] appears once at least two classes have examples.
 
 1. **What should it learn from?** — Image (the whole picture) · Hand (hand shape) · Face (expression) · Pose (body posture)
 2. Name each **class** and keep pressing **[Hold to collect]** to collect examples. You can also upload files with [Photos].
@@ -118,7 +118,7 @@ Chat in text with the language model (LLM) that runs inside piBrain. Choose a mo
 | TheMaker EN | The English version of TheMaker. If the model file is not on the robot, it shows "(not installed)" and can't be chosen |
 | TheMaker Feelings | Tell it about your day — it notices the feeling (happy, proud, sad, angry, worried, bored, tired, neutral) and reacts with fitting words and lights. Korean and English (it answers in the language you use) |
 
-TheMaker listens and **chooses a tool by itself**. The tool it ran appears in small text under the answer (for example `Light red`). Things to try stay in the **[Try saying]** box during the chat too (to the right on wide screens, above the input on narrow ones). Open **[What the robot can do]** below it to see the values each tool can use (light colors, motions), phrases like "stop" and "just talk", and what it cannot do (it starts folded).
+TheMaker listens and **chooses a tool by itself**. The tool it ran appears in small text under the answer (for example `Light red`). Things to try are shown large in the middle at first, and move to the **[Try saying]** box once you start chatting (to the right on wide screens, above the input on narrow ones). Open **[What the robot can do]** below it to see the values each tool can use (light colors, motions), phrases like "stop" and "just talk", and what it cannot do (it starts folded).
 
 | Tool | Try saying | What it does |
 |---|---|---|

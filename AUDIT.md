@@ -35,7 +35,7 @@ PY=<파이썬> bash design/audit/func/run_all.sh ../openpibo-os.pibrain cards pl
 | S7 | 유출 | 세션 링크·`Claude-Session`·개인 메일·키·토큰 0, 261102 뒤 커밋 메시지에 세션 링크 0, 업체·제품 이름 0(목록이 있을 때) |
 | S8 | 영문판 | `origin/main`↔`origin/global` 차이 = 16개(CLAUDE.md 표), 모드 차이 0, global `ko2en.js` 3종 1행 `const blang = 'en';`, main 은 아님, global 이 main 을 다 받음 |
 | S9 | 도움말 | 원본(`docs/source*`·`openpibo/`·블록 문구)이 마지막 빌드 뒤에 안 바뀜, `update_po.py --check` 빈 번역 0 |
-| S10 | CLAUDE.md 규칙 | `circul.us` 서버 주소 0 · 옛 `llama-server.service` 0 · 옛 `TemplateResponse(이름, …)` 0 · `enable=off` fetch 는 모두 `keepalive` · `sio.on('connection')` 0 · `run_ide.py` 문자열에 한글 0(키를 보낸다) · 앱 화면에 소리 크기 막대·`/api/volume` 0(소리 크기는 대문 [설정] 하나 — 261215) · 브라우저 기본 `confirm()` 0(확인창은 키트 `PiboUI.confirm` — 261215) · `ko2en.js` 3종이 언어 쿠키 `pibo_lang` 을 읽음(261215) · 도움말 `html_baseurl` = 그 리포의 GitHub Pages 주소 · `openpibo/speech.py` 의 감정 모델 시스템 글·감정 9가지 = `chat/model.py`(학습 글, 261221 — 블록 [대화 모델 고르기] 더메이커 감정) |
+| S10 | CLAUDE.md 규칙 | 빠른 색 한 벌(빨강·주황·노랑·초록·파랑·보라·하양 — 도구 LED·조종하기 눈) = `chat/tools.py` `COLORS` · `circul.us` 서버 주소 0 · 옛 `llama-server.service` 0 · 옛 `TemplateResponse(이름, …)` 0 · `enable=off` fetch 는 모두 `keepalive` · `sio.on('connection')` 0 · `run_ide.py` 문자열에 한글 0(키를 보낸다) · 앱 화면에 소리 크기 막대·`/api/volume` 0(소리 크기는 대문 [설정] 하나 — 261215) · 브라우저 기본 `confirm()` 0(확인창은 키트 `PiboUI.confirm` — 261215) · `ko2en.js` 3종이 언어 쿠키 `pibo_lang` 을 읽음(261215) · 도움말 `html_baseurl` = 그 리포의 GitHub Pages 주소 · `openpibo/speech.py` 의 감정 모델 시스템 글·감정 9가지 = `chat/model.py`(학습 글, 261221 — 블록 [대화 모델 고르기] 더메이커 감정) |
 | S12 | API 설명 | `openpibo/*.py`(modules 제외) 함수 설명의 `:param 이름` 이 실제 인자에 있음(261120 — 손으로 찾던 것을 자동으로) |
 | S11 | 작업본 | (정보) 커밋 안 한 변경 목록 |
 
@@ -57,7 +57,7 @@ PY=<파이썬> bash design/audit/func/run_all.sh ../openpibo-os.pibrain cards pl
 1. 높이 48px · 아래 1px 선(갈색 괘선) · 바탕은 모든 앱이 같은 색(학습지 종이색 — 261123 전엔 노랑, 어둡게는 어두운 종이색)
 2. 왼쪽 `[제품 아이콘] 제품 · 앱 이름`(예 `piBo · 도구`), 탭 제목 `제품 .IP끝 · 앱`(예 `piBo .211 · 도구` — 탭이 좁아도 기기를 가르게 앞에, IP 가 아닌 주소면 `piBo · 도구`, 261125)
 3. 오른쪽 순서: **(앱 동작) → 사용법 → 처음 화면 → 전체화면 → 밝기 → 언어**. [사용법](`?` — 이 화면에서 할 수 있는 것 3~4줄 + 도움말의 그 절, 키트 `addHelpButton`, 261126)은 앱 화면(코딩·도구·AI 가르치기·대화·카드 코딩·로봇 놀이)에만, 대문·도움말·대기 페이지에는 없다. 앱 동작(새 대화·카드 처음·카드 코딩 [설정]·코딩의 [⋯] 등)은 [처음 화면] 왼쪽. 코딩(IDE)도 같다(261123 — 앱은 대문에서 고르고, 예전 IDE 상단바의 앱 버튼·[IDE] 버튼·IDE 아래 상태 줄은 없앴다)
-4. 버튼 높이 32px. 사용법·처음 화면·전체화면·밝기는 **아이콘 + 글자**(13px, 굵게), **999px 이하는 아이콘만**(키트 기준과 같이)
+4. 버튼 높이 32px. 사용법·처음 화면·전체화면·밝기는 **아이콘 + 글자**(14px, 보통 굵기 · 옅은 글자색 — 화면의 할 일보다 눈에 띄지 않게, 261222), **999px 이하는 아이콘만**(키트 기준과 같이)
 5. 언어는 늘 지금 언어를 보여 주는 select — 모든 앱에(로봇 놀이도 — 261120, 사용자)
 6. 대문 카드 이름 = 그 앱 상단바의 앱 이름(예: 대문 [AI 가르치기] ↔ `piBo · AI 가르치기`, [코딩] ↔ `piBo · 코딩` — 261123. 전엔 IDE 상단바 앱 버튼과 견줬다)
 7. 상단바·대기 페이지의 아이콘은 **작은 Font Awesome 기호**(앱마다 같은 기호 — CLAUDE.md '아이콘'). 앱으로 가는 아이콘은 **앱 색**(키트 `--app-*`)으로 칠하고, 대문 카드(그림 바탕·이름 앞 아이콘)도 같은 색. 캐릭터 그림은 대문 카드·체험 앱 처음 화면 카드·키우기 친구에만(261123 사용자 — 상단바에 얼굴이 줄줄이 나오면 이상하다). 카드 코딩 = `--app-kids`(주황, `fa-shapes`), 로봇 놀이 = `--app-play`(청록, `fa-gamepad`)
@@ -113,7 +113,7 @@ PY=<파이썬> bash design/audit/func/run_all.sh ../openpibo-os.pibrain cards pl
 | ID | 무엇 |
 |---|---|
 | D1 | CLAUDE.md 의 '실기기 확인 필요' 를 grep 해 이번 변경과 관계있는 것을 목록으로 보고 |
-| D2 | 서비스가 뜨는지(`systemctl is-active ide.service booting.service`), 도구·분류기·대화·카드 코딩·로봇 놀이 켜고 끄기(파이보 [조종하기] 단추마다 동작 — 다리 안 씀 · PiBrain [픽셀 그림] 칠하면 LCD 에 바로 · 재생 · 다시 보기 · 저장), [도움말](8080) 첫 화면 · 대문 [설정] → WiFi 설정에서 목록이 뜨고 연결하면 로봇이 다시 켜지는지(AP 모드 포함), 대문 [로봇 상태]의 시리얼·충전 표시 |
+| D2 | 서비스가 뜨는지(`systemctl is-active ide.service booting.service`), 도구·분류기·대화·카드 코딩·로봇 놀이 켜고 끄기(파이보 [조종하기] 단추마다 동작 — 다리 안 씀 · 눈 7색·[끄기] · 가슴 화면 표정·[지우기] · 나가면 눈 꺼짐 · PiBrain [픽셀 그림] 칠하면 LCD 에 바로 · 재생 · 다시 보기 · 저장), [도움말](8080) 첫 화면 · 대문 [설정] → WiFi 설정에서 목록이 뜨고 연결하면 로봇이 다시 켜지는지(AP 모드 포함), 대문 [로봇 상태]의 시리얼·충전 표시 |
 | D3 | 카메라·소리·서보·센서가 쓰이는 변경이면 그 기능을 실제로 |
 | D4 | 한 로봇 한 사용자(261129) — 태블릿·노트북 두 대로: 한 대가 앱을 쓰는 중 다른 대에서 같은·다른 앱 카드를 누르면 '다른 기기(.IP)에서 … 사용 중' 창, [끊고 여기서 쓰기] 면 먼저 쓰던 쪽이 3초 안에 종료 페이지, 돌던 프로그램은 그대로, 코딩은 다시 열면 '저장하지 않은 작업' 불러오기. 태블릿을 잠재운 뒤 90초가 지나면 묻지 않고 들어가지는지 |
 
