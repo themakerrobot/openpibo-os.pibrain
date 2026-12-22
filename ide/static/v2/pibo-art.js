@@ -1,70 +1,67 @@
 /* 파이보 캐릭터 장면 — 대문 카드 그림(코딩 · 도구 · AI 가르치기 · 대화 · 카드 코딩 · 로봇 놀이 · 키우기 · 설정 · 도움말)
    + 체험 앱 처음 화면 그림(도전 · 내 재주 · 조종하기 · 픽셀 그림, 261123) + 머리 캐릭터(face). PiBrain 은 머리가 보드(검은 화면 속 하늘색 얼굴 · 카메라 · 버튼 넷)인 같은 몸.
    파이보·PiBrain 같은 파일(ide/static/v2/pibo-art.js). 그림 파일 없이 SVG 로 직접 그렸다(회사 캐릭터라 그대로 따라도 된다 — 사용자).
-   261124(사용자): 회사 캐릭터 컨셉으로 — 큰 호빵 모양 머리(위는 좁고 아래가 퍼짐) · 동그란 안경 · 볼터치 · 벌린 입 · 파란 고리 안테나(작은 고리 둘) ·
-   짧은 몸(가슴 명찰) · 짧은 팔 + 동그란 손 · 짧은 다리 + 동그란 발. PiBrain 은 머리만 보드(원래 네모라 모서리만 조금 둥글게) */
+   261222(사용자): 회사 캐릭터 그림에서 비율을 재서 다시 그렸다 — 옆으로 넓은 둥근 머리(높이 = 폭의 87%) · 굵고 짙은 청회색 선(#435355) + 음영 없는 흰색 ·
+   큰 동그란 안경(다리는 짧게, 머리 끝에 닿지 않음) · 가운데로 살짝 모인 눈 · 옅고 둥근 볼 · 청회색 입 + 분홍 혀 · 청록 고리 안테나(작은 고리 둘) ·
+   배가 볼록한 몸(가슴 명찰) · 벙어리장갑 같은 팔 · 넓은 발. 키우기 친구(play/static/pet.js)도 같은 얼굴이다. PiBrain 은 머리만 보드 */
 (function (root) {
   'use strict';
-  var C = { line: '#aab4c3', w1: '#ffffff', w2: '#e3e9f0', dark: '#1d2127', cyan: '#1fb5d6', blue: '#2a9bd4',
+  var C = { ol: '#435355', line: '#aab4c3', dark: '#1d2127', teal: '#22aeb6', cyan: '#1fb5d6',
             metal: '#8e99a8', metal2: '#c8d0da', spark: '#ffbf2e' };
   var n = 0, PB = false;   // PB: 지금 그리는 것이 PiBrain(머리가 보드)
   function f(v) { return Math.round(v * 100) / 100; }
   function rot(p, a) { var r = a * Math.PI / 180; return [p[0] * Math.cos(r) - p[1] * Math.sin(r), p[0] * Math.sin(r) + p[1] * Math.cos(r)]; }
-  function W(id) { return 'fill="url(#' + id + 'g)" stroke="' + C.line + '" stroke-width="1.1"'; }
+  function W(id) { return 'fill="#fff" stroke="' + C.ol + '" stroke-width="1.7" stroke-linejoin="round"'; }
   function rr(x, y, w, h, r, attr, ry) { return '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(h) + '" rx="' + f(r) + '"' + (ry ? ' ry="' + f(ry) + '"' : '') + ' ' + attr + '/>'; }
 
   /* 팔 — 어깨(px,py)에서 아래로 늘어진 짧은 팔 + 동그란 손을 a 도 돌린다(+ 시계 방향). side: -1 왼쪽(화면 왼쪽) / 1 오른쪽 */
-  function arm(id, px, py, a, side) {
-    var s = '<g transform="translate(' + px + ' ' + py + ') rotate(' + a + ')">' +
-      '<path d="M-4.4 2.4 A4.4 4.4 0 0 1 4.4 2.4 L4.4 10.63 A6.2 6.2 0 1 1 -4.4 10.63 Z" ' + W(id) + '/>' +   // 짧은 팔 + 동그란 손(경계 없이 한 덩어리)
-      '<path d="M-3 12.2 Q-1.2 10.6 1.2 10.8" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".9"/>' +
-      '</g>';
-    var h = rot([0, 15], a);
+  function arm(id, px, py, a, side, len, front) {
+    len = len || 0;
+    var q = ' C-5.4 4 -6.9 ' + (9.5 + len) + ' -6.9 ' + (15 + len) + ' A6.9 6.9 0 1 0 6.9 ' + (15 + len) + ' C6.9 ' + (9.5 + len) + ' 5.4 4 ';
+    var s = '<g transform="translate(' + px + ' ' + py + ') rotate(' + a + ')">' + (front
+      ? '<path d="M-5 1' + q + '5 1 A5 5 0 0 0 -5 1 Z" ' + W(id) + '/></g>'
+      : '<path d="M-5 -5' + q + '5 -5 Z" fill="#fff"/><path d="M-5 -4' + q + '5 -4" fill="none" stroke="' + C.ol + '" stroke-width="1.7" stroke-linecap="round"/></g>');
+    var h = rot([0, 16 + len], a);
     return { svg: s, hand: [px + h[0], py + h[1]] };
   }
 
-  /* 파이보 — 회사 캐릭터(261124, 사용자): 큰 호빵 모양 머리 · 동그란 안경 · 볼터치 · 벌린 입 · 파란 고리 안테나 · 짧은 몸(가슴 명찰) · 동그란 손발.
+  /* 파이보 — 회사 캐릭터(261222, 머리 폭 62 기준으로 옮김).
      기준 좌표(가운데 x=60, 발바닥 y=112). o.L/o.R 팔 각도, o.look 눈 x, o.tilt 머리 기울기, o.front(손, 몸 위에 그릴 것) */
   function pibo(id, o) {
     o = o || {};
-    var L = arm(id, 45.5, 74, o.L == null ? 10 : o.L, -1), R = arm(id, 74.5, 74, o.R == null ? -10 : o.R, 1);
+    var L = arm(id, 45, 72.5, o.L == null ? 27 : o.L, -1, o.len, o.Lfront), R = arm(id, 75, 72.5, o.R == null ? -27 : o.R, 1, 0, o.Rfront);
     var s = '';
-    // 다리 · 동그란 발
-    s += '<path d="M46 90 L46 102.44 A8.6 5.4 0 1 0 57.5 103.78 L57.5 90 Z" ' + W(id) + '/>' +          // 다리 + 동그란 발(한 덩어리)
-         '<path d="M74 90 L74 102.44 A8.6 5.4 0 1 1 62.5 103.78 L62.5 90 Z" ' + W(id) + '/>';
+    // 다리 · 동그란 발 — 회사 캐릭터에서 잰 비율(머리 폭 62)
+    s += '<path d="M45 88 L45.6 103.2 C42.6 103.8 41.4 106 41.4 108 C41.4 111.4 44 112.6 47 112.6 L54.6 112.6 C57.6 112.6 58.9 111.2 58.9 108.6 L58.6 92 Z" ' + W(id) + '/>' +
+         '<path d="M75 88 L74.4 103.2 C77.4 103.8 78.6 106 78.6 108 C78.6 111.4 76 112.6 73 112.6 L65.4 112.6 C62.4 112.6 61.1 111.2 61.1 108.6 L61.4 92 Z" ' + W(id) + '/>';
     // 팔(몸 뒤)
     if (!o.Lfront) s += L.svg; if (!o.Rfront) s += R.svg;
     // 몸통 · 가슴 명찰
-    s += rr(42.5, 64, 35, 34, 16, W(id), 14) +
-         '<path d="M47.5 74 Q49.5 70.5 53 69.4" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
-         rr(53.4, 76.5, 13.2, 6, 1.8, 'fill="#3a3d43"');
+    s += '<path d="M48 66 C43 72 40.6 79 40.6 85.4 C40.6 90 42 93 45 95.4 Q60 100 75 95.4 C78 93 79.4 90 79.4 85.4 C79.4 79 77 72 72 66 Z" fill="#fff"/>' +
+         '<path d="M45.2 71.6 C41.8 76 40.6 80.4 40.6 85.4 C40.6 89.6 42 92.4 45 94.4 M74.8 71.6 C78.2 76 79.4 80.4 79.4 85.4 C79.4 89.6 78 92.4 75 94.4 M52.6 95.4 Q60 97.6 67.4 95.4" fill="none" stroke="' + C.ol + '" stroke-width="1.7" stroke-linecap="round"/>' +
+         rr(53.6, 75.6, 12.8, 5.3, 2.4, 'fill="' + C.ol + '"');
     if (o.Lfront) s += L.svg; if (o.Rfront) s += R.svg;
     // 머리(살짝 기울일 수 있음)
-    var h = '<g transform="rotate(' + (o.tilt || 0) + ' 60 60)">';
+    var h = '<g transform="rotate(' + (o.tilt || 0) + ' 60 72)">';
     if (PB) { s += rr(54, 61.5, 12, 5, 2, W(id)); return { svg: s + boardHead(id, o, h) + '</g>', L: L.hand, R: R.hand }; }
     // 안테나(학사모를 쓰면 안 보임)
-    if (!o.cap) h += rr(57.7, 11.5, 4.6, 8, 1.4, 'fill="' + C.blue + '"') +
-         '<circle cx="60" cy="8.2" r="5.4" fill="none" stroke="' + C.blue + '" stroke-width="2.6"/>' +
-         '<circle cx="65" cy="4.4" r="1.9" fill="#fff" stroke="' + C.blue + '" stroke-width="1.4"/>' +
-         '<circle cx="55" cy="12" r="1.9" fill="#fff" stroke="' + C.blue + '" stroke-width="1.4"/>';
-    h += '<path d="M60 17.5 C80.5 17.5 91 31 91.5 47 C92 60.5 80 68.5 60 68.5 C40 68.5 28 60.5 28.5 47 C29 31 39.5 17.5 60 17.5 Z" ' + W(id) + '/>' +   // 호빵 머리(위는 좁고 아래가 퍼짐)
-         '<path d="M39 32 Q44.5 23.6 55 21" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".95"/>';
-    // 볼터치 · 눈 · 안경 · 입 — 회사 캐릭터 비율(머리 폭 63 기준: 안경 알 지름 35% · 눈 16% · 입 폭 20%, 261124)
-    h += '<ellipse cx="43.3" cy="58" rx="6" ry="4.6" fill="#f59ab0" opacity=".7"/><ellipse cx="76.7" cy="58" rx="6" ry="4.6" fill="#f59ab0" opacity=".7"/>';
+    var ring = function (w, c) { return '<g fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round"><path d="M60 13.8 V17.4"/><circle cx="60" cy="7.6" r="5.5"/></g>'; };
+    if (!o.cap) h += ring(3.5, C.ol) + '<circle cx="64.4" cy="3.9" r="3.1" fill="' + C.ol + '"/><circle cx="54.9" cy="10.6" r="3.1" fill="' + C.ol + '"/>' + ring(1.75, C.teal) +
+         '<circle cx="64.4" cy="3.9" r="1.65" fill="' + C.ol + '" stroke="' + C.teal + '" stroke-width="1.3"/><circle cx="54.9" cy="10.6" r="1.65" fill="' + C.ol + '" stroke="' + C.teal + '" stroke-width="1.3"/>';
+    h += '<path d="M60 16.6 C79.5 16.6 91 28.4 91 43.8 C91 60 79 70.2 60 70.2 C41 70.2 29 60 29 43.8 C29 28.4 40.5 16.6 60 16.6 Z" ' + W(id) + '/>';
+    h += '<circle cx="41.1" cy="55.6" r="5.3" fill="#fbcfdb"/><circle cx="78.9" cy="55.6" r="5.3" fill="#fbcfdb"/>';
     var lx = (o.look || 0) * .7, ly = (o.lookY || 0) * .7;
-    [45.6, 74.4].forEach(function (cx, k) {
-      var happy = o.eyes === 'happy' || (o.eyes === 'wink' && k === 1);
-      h += happy ? '<path d="M' + f(cx - 5) + ' 47.8 Q' + cx + ' 41.6 ' + f(cx + 5) + ' 47.8" stroke="' + C.dark + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
-        : '<circle cx="' + f(cx + lx) + '" cy="' + f(46.2 + ly) + '" r="5.46" fill="' + C.dark + '"/>' +
-          '<circle cx="' + f(cx + lx + 1.7) + '" cy="' + f(44.4 + ly) + '" r="1.9" fill="#fff"/>';
+    [45.5, 74.5].forEach(function (cx, k) {
+      var happy = o.eyes === 'happy' || (o.eyes === 'wink' && k === 1), px = cx + (k ? -1.9 : 1.9) + lx, py = 44.6 + ly;
+      h += happy ? '<path d="M' + f(cx - 5) + ' 46.6 Q' + cx + ' 40.2 ' + f(cx + 5) + ' 46.6" stroke="' + C.ol + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+        : '<circle cx="' + f(px) + '" cy="' + f(py) + '" r="5.5" fill="' + C.ol + '"/><circle cx="' + f(px + 2) + '" cy="' + f(py - 1.5) + '" r="1.45" fill="#d3dde3"/>';
     });
-    h += '<g fill="none" stroke="' + C.dark + '" stroke-width="1.7" stroke-linecap="round">' +
-         '<circle cx="45.6" cy="45.6" r="11"/><circle cx="74.4" cy="45.6" r="11"/>' +
-         '<path d="M56.6 44.6 Q60 42.8 63.4 44.6"/><path d="M34.6 44.6 Q31.5 44.8 28.8 46.8"/><path d="M85.4 44.6 Q88.5 44.8 91.2 46.8"/></g>';
+    h += '<g fill="none" stroke="' + C.ol + '" stroke-width="1.5" stroke-linecap="round"><circle cx="45.5" cy="43.6" r="11.4"/><circle cx="74.5" cy="43.6" r="11.4"/>' +
+         '<path d="M57 42.4 Q60 40.4 63 42.4"/><path d="M34 42.8 H31.8"/><path d="M86 42.8 H88.2"/></g>';
     h += o.mouth === 'o'
-      ? '<ellipse cx="60" cy="58" rx="3.3" ry="3.8" fill="#5b1a1d"/>'
-      : '<path d="M53.6 54 Q60 53 66.4 54 Q65.6 62 60 62.4 Q54.4 62 53.6 54 Z" fill="#5b1a1d"/>' +
-        '<path d="M55.6 59.6 Q60 56.8 64.4 59.6 Q62.4 62.2 60 62.3 Q57.6 62.2 55.6 59.6 Z" fill="#f2737f"/>';
+      ? '<ellipse cx="60" cy="57" rx="3.1" ry="3.7" fill="' + C.ol + '"/>'
+      : '<path d="M54.9 52.9 Q60 54 65.1 52.9 Q65.6 60.6 60 60.6 Q54.4 60.6 54.9 52.9 Z" fill="' + C.ol + '" stroke="' + C.ol + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '<ellipse cx="60" cy="58.4" rx="3.3" ry="1.8" fill="#fb8883"/>';
     if (o.cap) h += '<g transform="translate(0 -3)">' + capSvg() + '</g>';
     h += '</g>';
     s += h;
@@ -98,8 +95,7 @@
       '<path d="M77.4 25.6 h3.2 l.6 4.6 h-4.4 z" fill="#f2b632"/>';
   }
   function defs(id) {
-    return '<defs><linearGradient id="' + id + 'g" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="' + C.w1 + '"/><stop offset=".55" stop-color="#f4f7fa"/><stop offset="1" stop-color="' + C.w2 + '"/></linearGradient>' +
-      '<linearGradient id="' + id + 'm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a7b1bf"/><stop offset=".5" stop-color="#d5dbe3"/><stop offset="1" stop-color="#8e99a8"/></linearGradient></defs>';
+    return '<defs><linearGradient id="' + id + 'm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a7b1bf"/><stop offset=".5" stop-color="#d5dbe3"/><stop offset="1" stop-color="#8e99a8"/></linearGradient></defs>';
   }
   function place(p, tx, ty, sc) { return [p[0] * sc + tx, p[1] * sc + ty]; }
 
@@ -177,7 +173,7 @@
         '<rect x="-2.4" y="-21" width="4.8" height="22" rx="2.4" fill="url(#' + id + 'm)" stroke="#6f7a89" stroke-width=".9"/>' +
         '<path d="M-2.3 -29.6 A6 6 0 1 0 2.3 -29.6 L2.3 -25.6 L-2.3 -25.6 Z" fill="url(#' + id + 'm)" stroke="#6f7a89" stroke-width=".9" stroke-linejoin="round"/>' +
         '<path d="M-.8 -18 V-3" stroke="#fff" stroke-width=".9" opacity=".7" stroke-linecap="round"/>' +
-        '<circle cx="0" cy="-2" r="4.2" fill="url(#' + id + 'g)" stroke="' + C.line + '" stroke-width="1"/>' +   // 손이 쥔 모양
+        '<circle cx="0" cy="-2" r="4.8" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>' +   // 손이 쥔 모양
         '</g>';
       // 반짝
       var t = [hand[0] + 16, hand[1] - 24];
@@ -243,7 +239,7 @@
            card(cx, cy - 4, 22, 28, 0, glyph('turn', '#f08a24'), '#fff1e2') +
            card(cx + 15, cy, 22, 28, 16, glyph('loop', '#3b8ff0'), '#e8f1fe');
       // 엄지(손) — 카드 위로
-      [p.L, p.R].forEach(function (a) { var h = place(a, tx, ty, sc); s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1]) + '" r="4.4" fill="url(#' + id + 'g)" stroke="' + C.line + '" stroke-width="1"/>'; });
+      [p.L, p.R].forEach(function (a) { var h = place(a, tx, ty, sc); s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>'; });
       return s;
     },
     // 키우기 — 큰 하트를 꼭 안고 웃는다, 작은 하트가 둥실
@@ -253,7 +249,7 @@
       var s = shadow(60);
       s += '<g transform="translate(' + tx + ' ' + ty + ') scale(' + sc + ')">' + p.svg + '</g>';
       s += heart(59.5, 86, 1.25, '#ff6f8e', '#e04e70');
-      [[p.L, -1], [p.R, 1]].forEach(function (a) { var h = place(a[0], tx, ty, sc); s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1] - 2) + '" r="4.4" fill="url(#' + id + 'g)" stroke="' + C.line + '" stroke-width="1"/>'; });
+      [[p.L, -1], [p.R, 1]].forEach(function (a) { var h = place(a[0], tx, ty, sc); s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1] - 2) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>'; });
       s += heart(96, 26, .5, '#ff8fa8', '#e86a88') + heart(106, 42, .36, '#ffb3c4', '#ef8aa3') + heart(18, 36, .42, '#ff8fa8', '#e86a88');
       return s;
     },
@@ -273,7 +269,7 @@
         '<path d="M-13.5 -1.8 h3 v-3 h3 v3 h3 v3 h-3 v3 h-3 v-3 h-3 z" fill="#fff"/>' +
         '<circle cx="10.4" cy="-3.6" r="1.8" fill="#f5c04a"/><circle cx="14.4" cy="0" r="1.8" fill="#f07a6a"/><circle cx="10.4" cy="3.6" r="1.8" fill="#5cc68a"/><circle cx="6.4" cy="0" r="1.8" fill="#8fd0ff"/>' +
         '</g>';
-      [hl, hr].forEach(function (h) { s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1]) + '" r="4.4" fill="url(#' + id + 'g)" stroke="' + C.line + '" stroke-width="1"/>'; });
+      [hl, hr].forEach(function (h) { s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>'; });
       s += spark(cx + 30, cy - 34);
       return s;
     },
@@ -323,7 +319,7 @@
            rr(-2, -2.6, len - 6, 5.2, 1.2, 'fill="#f5c84a" stroke="#c99a1c" stroke-width=".8"') +
            '<path d="M' + f(len - 8) + ' -2.6 L' + f(len) + ' 0 L' + f(len - 8) + ' 2.6 Z" fill="#f3d9b1" stroke="#c99a1c" stroke-width=".8"/>' +
            '<path d="M' + f(len - 2.6) + ' -.9 L' + f(len) + ' 0 L' + f(len - 2.6) + ' .9 Z" fill="#e8463c"/></g>' +
-           '<circle cx="' + f(hx) + '" cy="' + f(hy) + '" r="4.4" fill="url(#' + id + 'g)" stroke="' + C.line + '" stroke-width="1"/>';
+           '<circle cx="' + f(hx) + '" cy="' + f(hy) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>';
       return s;
     },
     // 도전(카드 코딩, 261123) — 깃발을 높이 들고, 별이 반짝
@@ -339,7 +335,7 @@
            '<path d="M' + f(x + 1.3) + ' ' + f(top + 2) + ' h22 l-5.4 7.4 l5.4 7.4 h-22 z" fill="#f08a24" stroke="#c96506" stroke-width="1" stroke-linejoin="round"/>' +
            '<g transform="translate(' + f(x + 10.4) + ' ' + f(top + 9.4) + ') scale(.6)">' + glyph('star', '#fff') + '</g>' +
            '<circle cx="' + f(x) + '" cy="' + f(top - 1) + '" r="2.6" fill="#f2b632" stroke="#c99a1c" stroke-width=".8"/>' +
-           '<circle cx="' + f(hand[0]) + '" cy="' + f(hand[1]) + '" r="4.4" fill="url(#' + id + 'g)" stroke="' + C.line + '" stroke-width="1"/>';
+           '<circle cx="' + f(hand[0]) + '" cy="' + f(hand[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>';
       return s;
     },
     // 내 재주(카드 코딩, 261123) — 마술봉을 휘두르자 별이 반짝, 만든 재주 카드가 떠오른다
@@ -355,7 +351,7 @@
            rr(-1.7, -28, 3.4, 30, 1.7, 'fill="' + C.dark + '"') + rr(-1.7, -28, 3.4, 6, 1.7, 'fill="#fff" stroke="' + C.dark + '" stroke-width=".7"') +
            '<g transform="translate(0 -33) scale(1.05)">' + glyph('star', '#f2b632') + '</g>' +
            '</g>' +
-           '<circle cx="' + f(hand[0]) + '" cy="' + f(hand[1]) + '" r="4.4" fill="url(#' + id + 'g)" stroke="' + C.line + '" stroke-width="1"/>';
+           '<circle cx="' + f(hand[0]) + '" cy="' + f(hand[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>';
       var tip = [hand[0] + Math.sin(32 * Math.PI / 180) * 33, hand[1] - Math.cos(32 * Math.PI / 180) * 33];
       s += spark(tip[0] + 6, tip[1] - 4) + '<g transform="translate(' + f(tip[0] - 9) + ' ' + f(tip[1] + 2) + ') scale(.45)">' + glyph('star', '#ffbf2e') + '</g>';
       return s;
@@ -381,7 +377,7 @@
            '<path d="M35 74 Q47 70 59 75 V96 Q47 91 35 95 Z" fill="#fff" stroke="' + C.line + '" stroke-width=".9"/>' +
            '<path d="M83 74 Q71 70 59 75 V96 Q71 91 83 95 Z" fill="#fbf7ef" stroke="' + C.line + '" stroke-width=".9"/>' +
            '<path d="M39 80 Q47 77 55 80 M39 85 Q47 82 55 85 M39 90 Q45 87.6 51 89.6 M63 80 Q71 77 79 80 M63 85 Q71 82 79 85" stroke="#b9c2cf" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
-      [[p.L], [p.R]].forEach(function (a) { var h = place(a[0], tx, ty, sc); s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1]) + '" r="4.4" fill="url(#' + id + 'g)" stroke="' + C.line + '" stroke-width="1"/>'; });
+      [[p.L], [p.R]].forEach(function (a) { var h = place(a[0], tx, ty, sc); s += '<circle cx="' + f(h[0]) + '" cy="' + f(h[1]) + '" r="4.9" fill="#fff" stroke="' + C.ol + '" stroke-width="1.7"/>'; });
       // 물음표 풍선
       s += '<circle cx="99" cy="22" r="11" fill="#f2b632"/><path d="M93 30 l-4 6 l8 -3 z" fill="#f2b632"/>' +
            '<path d="M95.2 19 q0 -4.4 4 -4.4 q4 0 4 3.8 q0 2.6 -3.2 3.8 q-.9 .4 -.9 1.8 v.8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +

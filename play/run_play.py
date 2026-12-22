@@ -171,7 +171,7 @@ def screen_key():
 
 # ── 키우기 (지금 아이의 친구만 시간이 간다) ────────────────────────────────
 pet = Pet()
-pet_profile = {'name': '', 'color': CONTENT['pet']['colors'][0], 'hat': 'antenna', 'glasses': False}
+pet_profile = {'name': '', 'color': CONTENT['pet']['colors'][0], 'hat': 'antenna', 'glasses': True}
 HATS = ('antenna', 'cap')
 pet_state = {'mode': False, 'lang': 'ko', 'last_need': 0.0, 'face': None, 'screen': None,
              'last_talk': 0.0, 'idle_n': 0, 'say': {'t': 0.0, 'key': None}}   # say = 마지막 혼잣말(태블릿이 말풍선·흔들기)
@@ -772,7 +772,8 @@ def main():
   pet = Pet.load(path('p', ONLY, 'pet.json'))
   d = read_json(os.path.join('p', ONLY, 'pet.json'), {})
   pet_profile.update(name=d.get('name', ''), color=d.get('color', CONTENT['pet']['colors'][0]),
-                     hat=d.get('hat') if d.get('hat') in HATS else 'antenna', glasses=bool(d.get('glasses')))
+                     hat=d.get('hat') if d.get('hat') in HATS else 'antenna',
+                     glasses=bool(d.get('glasses', DEVICE == 'pibo')))   # 회사 캐릭터는 안경을 쓴다(261222). PiBrain 은 보드 머리라 처음엔 안 씀
   app.state.robot = robot
   threading.Thread(target=react_worker, daemon=True).start()
   threading.Thread(target=pet_loop, daemon=True).start()

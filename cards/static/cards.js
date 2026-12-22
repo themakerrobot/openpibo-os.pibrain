@@ -536,7 +536,7 @@
   });
 
   /* 결과 그림 — 로봇 놀이 키우기와 같은 친구(pet.js 사본, 원본은 play/static/pet.js). 꾸미기는 로봇 놀이에만 있어 기본 모습 */
-  function faceSvg(pose) { return window.PetArt ? PetArt.svg(pose, { color: '#2b7de9', hat: 'antenna', glasses: false, device: C && C.device }) : ''; }
+  function faceSvg(pose) { return window.PetArt ? PetArt.svg(pose, { color: '#22aeb6', hat: 'antenna', glasses: !(C && C.device === 'pibrain'), device: C && C.device }) : ''; }
 
   /* ── 결과 ───────────────────────────────────────────────────────── */
   function miniRow(box, ids, other) {
