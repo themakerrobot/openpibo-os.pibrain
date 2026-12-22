@@ -171,6 +171,7 @@ main.chat.is-start .chat-side .chat-try .pb-btn i { width: 24px; text-align: cen
 
 /* 입력 */
 .chat-input { display: flex; gap: 8px; align-items: flex-end; padding: 10px 0 16px; }
+.is-picking .chat-voice, .is-picking .chat-input { display: none !important; }
 .chat-input textarea {
   flex: 1 1 auto; resize: none; min-height: var(--ctl-lg); max-height: 140px;
   padding: 13px 14px; line-height: 1.4; font-size: 16px; border-radius: var(--r-ctl);

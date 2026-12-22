@@ -64,10 +64,7 @@
     var sum = $('home_sum'); sum.innerHTML = '';
     var fr = stat('fa-heart', tr('kids_sum_friend'), '…'); sum.appendChild(fr);
     var extra = null;
-    if (feature() === 'drive') {
-      var dv = (C.drive || {}), cnt = (dv.move || []).length + (dv.motion || []).length;
-      sum.appendChild(stat('fa-gamepad', tr('kids_sum_drive'), tr('kids_sum_drive_v', cnt)));
-    } else if (feature() === 'art') {
+    if (feature() === 'art') {
       extra = stat('fa-palette', tr('kids_sum_art'), '…'); sum.appendChild(extra);
       get('/api/art').then(function (r) {
         var v = tr('kids_sum_of', (r.items || []).length, C.art_max || 30);

@@ -255,10 +255,43 @@ const codeEditor = CodeMirror.fromTextArea(
         CodeMirror.signal(codeEditor, "change");
         socket.emit("save", { codepath: $("#codepath").text(), codetext: saveCode });
       },
-      "Ctrl-/": "toggleComment"
+      "Ctrl-/": "toggleComment",
+      /* 들여쓰기(261222) — 전엔 Tab 이 탭 글자를 넣어 자동 들여쓰기(빈칸)와 섞였다. 눈에는 똑같은데 실행하면 TabError 가 났다 */
+      Tab: (cm) => {
+        if (cm.somethingSelected()) return cm.indentSelection("add");
+        const n = cm.getOption("indentUnit");
+        cm.replaceSelection(cm.getOption("indentWithTabs") ? "\t" : " ".repeat(n - (cm.getCursor().ch % n)), "end", "+input");
+      },
+      "Shift-Tab": "indentLess",
+      Backspace: (cm) => {   // 줄 앞 빈칸은 한 단계씩 지운다
+        const c = cm.getCursor(), n = cm.getOption("indentUnit"), head = cm.getLine(c.line).slice(0, c.ch);
+        if (cm.somethingSelected() || cm.getOption("indentWithTabs") || !/^ {2,}$/.test(head)) return CodeMirror.Pass;
+        cm.replaceRange("", { line: c.line, ch: c.ch - (c.ch % n || n) }, c, "+delete");
+      },
     },
   }
 );
+// 들여쓰기 폭은 연 파일을 따른다(블록에서 만든 코드는 2칸), 새 파일은 4칸. 짧은 파일은 줄을 다 그려 브라우저 찾기(Ctrl+F)가 안 보이는 줄도 찾게 한다
+function fitEditor() {
+  let unit = 4, tabs = false;
+  for (let i = 0; i < codeEditor.lineCount(); i++) {
+    const m = /^([ \t]+)[^\s#]/.exec(codeEditor.getLine(i));
+    if (!m) continue;
+    tabs = m[1][0] === "\t";
+    if (!tabs) unit = m[1].length >= 8 || m[1].length < 2 ? 4 : m[1].length;
+    break;
+  }
+  const all = codeEditor.lineCount() <= 1000 ? Infinity : 10;
+  if (codeEditor.getOption("indentWithTabs") !== tabs) codeEditor.setOption("indentWithTabs", tabs);
+  if (codeEditor.getOption("indentUnit") !== unit) codeEditor.setOption("indentUnit", unit);
+  if (codeEditor.getOption("viewportMargin") !== all) codeEditor.setOption("viewportMargin", all);
+}
+codeEditor.on("change", (cm, ch) => { if (ch.origin === "setValue") fitEditor(); });
+codeEditor.on("beforeChange", (cm, ch) => {   // 붙여 넣은 코드의 줄 앞 탭도 빈칸으로
+  if (ch.origin !== "paste" || cm.getOption("indentWithTabs") || !ch.text.some((l) => /^ *\t/.test(l))) return;
+  ch.update(ch.from, ch.to, ch.text.map((l) => l.replace(/^[ \t]+/, (s) => s.replace(/\t/g, " ".repeat(cm.getOption("indentUnit"))))));
+});
+fitEditor();
 
 const execute = document.getElementById("execute");
 const stop = document.getElementById("stop");
