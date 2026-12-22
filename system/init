@@ -53,11 +53,11 @@ mkdir -p /home/pi/myaudio
 mkdir -p /home/pi/mymodel
 
 # motor init
-sudo servo init
+sudo servo init || true          # 모터 보드가 답하지 않아도 아래 서비스는 뜬다(261222, -e 라 여기서 멈추면 접속할 길이 없다)
 
 # network init
 #/etc/systemd/system/booting.service
-sudo systemctl start booting.service
+sudo systemctl start booting.service || true
 
 # run server
 sudo systemctl start ide.service

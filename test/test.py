@@ -342,7 +342,7 @@ async def halt_system():
 @app.get("/")
 async def read_root():
     touch()
-    return FileResponse(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'index.html'))
+    return FileResponse(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'index.html'), headers={'Cache-Control': 'no-cache'})   # 업데이트 뒤 옛 화면이 남지 않게(261222)
 
 
 # ==============================================================================

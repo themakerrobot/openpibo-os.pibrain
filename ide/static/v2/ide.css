@@ -872,7 +872,7 @@ html[data-theme="dark"] .v2-dterm { --t-bg: #181818; --t-ink: #cccccc; --t-dim: 
     border-radius: 3px; font: 11px/15px var(--mono); opacity: 1; vertical-align: 1px; white-space: nowrap; }
 }
 /* Ctrl+P 파일 찾기 — 모든 스타일(색은 화면 토큰) */
-.v2-find { position: fixed; inset: 0; z-index: 400; background: var(--c-scrim); }
+.v2-find { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 400; background: var(--c-scrim); }
 .v2-find[hidden] { display: none; }
 .v2-find__card { position: absolute; left: 50%; top: 64px; width: min(560px, calc(100vw - 32px)); transform: translateX(-50%);
   background: var(--c-card); color: var(--c-ink); border: 1px solid var(--c-line); border-radius: 8px; box-shadow: 0 12px 32px rgba(0, 0, 0, .28); overflow: hidden; }

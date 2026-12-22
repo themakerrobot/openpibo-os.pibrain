@@ -226,6 +226,7 @@
   var lines = [];           // [{el, text}] — 마지막 줄은 아직 줄바꿈이 안 왔을 수 있다
   var shownText = '';       // 지금 그려 둔 #result 값
   var inTrace = false;      // Traceback 안
+  var gone = [];            // 실행 중에 화면에서 뺀 앞쪽 줄 — 끝나면 시각까지 그대로 다시 넣는다(261222)
   var running = false, t0 = 0, runFile = '';
   function hhmmss() {
     var d = new Date(), p = function (n, w) { return String(n).padStart(w || 2, '0'); };
@@ -260,7 +261,7 @@
   }
   function rebuild(v) {
     var follow = near();
-    lines.forEach(function (L) { L.el.remove(); }); lines = []; inTrace = false;
+    lines.forEach(function (L) { L.el.remove(); }); lines = []; gone = []; inTrace = false;
     if (v) v.split('\n').forEach(function (s) { addLine(s, ''); });
     shownText = v;
     if (follow) pre.scrollTop = pre.scrollHeight;
@@ -280,6 +281,28 @@
     shownText += add;
     if (follow) pre.scrollTop = pre.scrollHeight;
   }
+  function nls(s) { var n = 0, i = -1; while ((i = s.indexOf('\n', i + 1)) >= 0) n++; return n; }
+  // index.js 의 runLog 가 값을 바꾸기 전에 부른다: 앞쪽 n 글자를 뺀다 · 뺐던 앞쪽을 다시 넣는다
+  window.PiboTerm = {
+    drop: function (n) {
+      var head = shownText.slice(0, n), rest = shownText.slice(n);
+      if (n > shownText.length || head.slice(-1) !== '\n') { rebuild(rest); return; }    // 줄 중간이면 새로 그린다
+      var follow = near(), below = pre.scrollHeight - pre.scrollTop;
+      lines.splice(0, nls(head)).forEach(function (L) { L.el.remove(); gone.push(L); });
+      if (gone.length > 40000) gone.splice(0, gone.length - 40000);
+      shownText = rest;
+      pre.scrollTop = follow ? pre.scrollHeight : pre.scrollHeight - below;
+    },
+    restore: function (head) {
+      var back = gone.slice(-nls(head)), ok = back.length && back.map(function (L) { return L.text; }).join('\n') + '\n' === head;
+      if (!ok) { rebuild(head + shownText); return; }
+      var follow = near(), below = pre.scrollHeight - pre.scrollTop, box = document.createDocumentFragment();
+      back.forEach(function (L) { box.appendChild(L.el); });
+      pre.insertBefore(box, lines.length ? lines[0].el : null);
+      lines = back.concat(lines); gone = []; shownText = head + shownText;
+      pre.scrollTop = follow ? pre.scrollHeight : pre.scrollHeight - below;
+    }
+  };
   Object.defineProperty(ta, 'value', {
     configurable: true,
     get: function () { return desc.get.call(ta); },
