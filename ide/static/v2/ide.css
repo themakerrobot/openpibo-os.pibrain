@@ -627,6 +627,9 @@ body[data-side="closed"] #v2_side { display: flex; }   /* 예전 규칙(접으�
 .v2-stage .v2-run { align-items: center; }
 .v2-stage .v2-run .pb-runstat { flex: none; margin-left: 2px; height: 26px; font-size: 12px; }
 .v2-stage .v2-run .pb-runstat[hidden] { display: none; }
+#execute.has-chip .v2-kbd { display: none !important; }   /* 칩('실행 중 00:12')이 화면 밖으로 잘리지 않게(261222) — 단축키는 버튼 title 에도 있다 */
+@media (max-width: 480px) { #v2_side.v2-drawer { max-width: calc(100vw - 76px); } }   /* 휴대폰 폭에서 서랍의 [×]·[추가]가 실행 줄 밑으로 안 들어가게 */
+@media (max-width: 1279px) { .v2-stage .v2-run .pb-runstat { margin-left: -2px; padding: 0 6px; gap: 4px; } }
 /* 접힘 = '실행 줄'(261203): 실행 화면 대신 76px 줄에 [실행]·[정지]·[출력]만 남긴다. 전엔 통째로 숨어 [실행]까지 사라졌다 */
 body[data-stage="closed"] .pb-resizer[data-target="v2_stage"],
 body[data-stage="closed"] .v2-stage__body, body[data-stage="closed"] .v2-stage #run_status { display: none; }
@@ -872,7 +875,7 @@ html[data-theme="dark"] .v2-dterm { --t-bg: #181818; --t-ink: #cccccc; --t-dim: 
     border-radius: 3px; font: 11px/15px var(--mono); opacity: 1; vertical-align: 1px; white-space: nowrap; }
 }
 /* Ctrl+P 파일 찾기 — 모든 스타일(색은 화면 토큰) */
-.v2-find { position: fixed; inset: 0; z-index: 400; background: var(--c-scrim); }
+.v2-find { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 400; background: var(--c-scrim); }
 .v2-find[hidden] { display: none; }
 .v2-find__card { position: absolute; left: 50%; top: 64px; width: min(560px, calc(100vw - 32px)); transform: translateX(-50%);
   background: var(--c-card); color: var(--c-ink); border: 1px solid var(--c-line); border-radius: 8px; box-shadow: 0 12px 32px rgba(0, 0, 0, .28); overflow: hidden; }

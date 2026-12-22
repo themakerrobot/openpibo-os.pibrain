@@ -577,7 +577,11 @@
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">speeds</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">10</span><span class="p">:</span>
       <span class="k">raise</span> <span class="ne">Exception</span> <span class="p">(</span><span class="sa">f</span><span class="s1">'len(</span><span class="si">{</span><span class="n">speeds</span><span class="si">}</span><span class="s1">) must be 10'</span><span class="p">)</span>
 
-    <span class="n">_servo</span><span class="p">(</span><span class="s1">'speed'</span><span class="p">,</span> <span class="s1">'all'</span><span class="p">,</span> <span class="o">*</span><span class="p">[</span><span class="n">_to_int</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">speeds</span><span class="p">])</span></div>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="n">_to_int</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">speeds</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">v</span> <span class="o">&lt;=</span> <span class="mi">255</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="p">):</span>   <span class="c1"># 하나씩 정하는 함수와 같게(261222) — 전엔 300·-1 도 서보로 갔다</span>
+      <span class="k">raise</span> <span class="ne">Exception</span> <span class="p">(</span><span class="sa">f</span><span class="s1">'"</span><span class="si">{</span><span class="n">values</span><span class="si">}</span><span class="s1">" must be 0~255'</span><span class="p">)</span>
+
+    <span class="n">_servo</span><span class="p">(</span><span class="s1">'speed'</span><span class="p">,</span> <span class="s1">'all'</span><span class="p">,</span> <span class="o">*</span><span class="n">values</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Motion.set_acceleration">
@@ -634,7 +638,11 @@
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">accels</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">10</span><span class="p">:</span>
       <span class="k">raise</span> <span class="ne">Exception</span> <span class="p">(</span><span class="sa">f</span><span class="s1">'len(</span><span class="si">{</span><span class="n">accels</span><span class="si">}</span><span class="s1">) must be 10'</span><span class="p">)</span>
 
-    <span class="n">_servo</span><span class="p">(</span><span class="s1">'accelerate'</span><span class="p">,</span> <span class="s1">'all'</span><span class="p">,</span> <span class="o">*</span><span class="p">[</span><span class="n">_to_int</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">accels</span><span class="p">])</span></div>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="n">_to_int</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">accels</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">v</span> <span class="o">&lt;=</span> <span class="mi">255</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="p">):</span>   <span class="c1"># 하나씩 정하는 함수와 같게(261222) — 전엔 300·-1 도 서보로 갔다</span>
+      <span class="k">raise</span> <span class="ne">Exception</span> <span class="p">(</span><span class="sa">f</span><span class="s1">'"</span><span class="si">{</span><span class="n">values</span><span class="si">}</span><span class="s1">" must be 0~255'</span><span class="p">)</span>
+
+    <span class="n">_servo</span><span class="p">(</span><span class="s1">'accelerate'</span><span class="p">,</span> <span class="s1">'all'</span><span class="p">,</span> <span class="o">*</span><span class="n">values</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Motion.get_motion">

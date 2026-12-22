@@ -126,6 +126,7 @@ body[data-tab="store"] .pb-resizer { display: none !important; }
   position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center;
 }
 .stage.has-frame::before { display: none; }
+body.pb-v2 .stage.is-off:not(.has-frame)::before { animation: none; background-image: none; }   /* 카메라를 껐으면 '기다리는 중' 훑는 선도 멈춘다(261222) */
 .stage.is-off #cam, .stage.is-off #overlay, .stage.is-off .crop-box { visibility: hidden; }
 #cam, #overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
 #cam:not([src]) { visibility: hidden; }

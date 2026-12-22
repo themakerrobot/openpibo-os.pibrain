@@ -31,7 +31,16 @@ apmode = False
 wifi_busy = False   # [WiFi 설정] 이 연결을 바꾸는 동안은 10초 점검이 AP 를 켜고 끄지 않는다(261207)
 nw = netwatch.NetWatch()   # 학교 WiFi ↔ AP 전환 판단(netwatch.py — 파이보와 같은 파일, 261102 에 옮김)
 
-app.mount("/build", StaticFiles(directory="/home/pi/openpibo-os/docs/build"), name="build")
+class DocsFiles(StaticFiles):
+  """도움말 쪽(html)은 쓸 때마다 새 판인지 묻게 한다(261222) — 전엔 브라우저가 옛 쪽을 며칠 그대로 보여 줄 수 있었다.
+  그림·css 는 그대로 캐시한다(주소에 판 번호가 붙는다). 안 바뀌었으면 304 라 다시 받지 않는다"""
+  async def get_response(self, path, scope):
+    r = await super().get_response(path, scope)
+    if path.endswith('.html') or path.endswith('searchindex.js'):
+      r.headers['Cache-Control'] = 'no-cache'
+    return r
+
+app.mount("/build", DocsFiles(directory="/home/pi/openpibo-os/docs/build"), name="build")
 
 @app.get('/', response_class=HTMLResponse)
 async def read_root(request: Request):

@@ -1300,7 +1300,12 @@ def reset_user_dir(p):
     if os.path.lexists(p) and not os.path.isdir(p):
       os.remove(p)   # 같은 이름의 파일·깨진 링크
     if os.path.isdir(p):
-      os.system(f"rm -rf '{p}'/*")
+      for n in os.listdir(p):   # 숨은 파일까지(261222) — 전엔 rm -rf 폴더/* 라 저장하다 만 .save-*.tmp(앞 학생 코드)가 남았다
+        q = os.path.join(p, n)
+        if os.path.isdir(q) and not os.path.islink(q):
+          shutil.rmtree(q, ignore_errors=True)
+        else:
+          os.remove(q)
     else:
       os.makedirs(p, exist_ok=True)
       shutil.chown(p, user='pi', group='pi')

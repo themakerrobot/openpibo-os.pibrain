@@ -204,6 +204,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .field-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px 14px; margin-top: 12px; }
 .field-grid label { display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-xs); font-weight: var(--fw-b); color: var(--c-ink-2); }
 .field-grid input[type=number] { width: 100%; }
+#tab-lcd .field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }   /* 크기·X·Y 한 줄, 글자색·배경색 한 줄 — 배경색만 혼자 떨어졌다(261222) */
 
 /* ── 2분할(261102) — 왼쪽 PiBrain 그림 · 오른쪽 탭 줄 + 조작 카드 ─────────────
    그림 색은 밝기와 상관없이 실물 색(파랑 몸체). 화면은 canvas 를 그림의 화면 자리에 겹친다
@@ -411,3 +412,5 @@ button, input, textarea, select { font: inherit; color: inherit; }
 #tab-tts.is-dev .sd-row output { display: flex; align-items: center; color: var(--v2-ink-2); background: transparent; }
 #tab-tts.is-dev .sd-code .pb-code { padding: 0; }
 .sd-wave p { margin: 8px 0 0; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--v2-ink-3); } #tab-tts.is-dev .pb-wave { height: 110px; }
+/* 받아쓴 글자가 없을 때는 쓸 수 없는 버튼을 안 보인다(261222, 파이보 도구와 같게) */
+html:not([data-style="dev"]) #stt-to-tts:disabled { visibility: hidden; }

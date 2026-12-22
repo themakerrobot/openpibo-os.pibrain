@@ -218,7 +218,11 @@ Functions:
     if len(speeds) != 10:
       raise Exception (f'len({speeds}) must be 10')
 
-    _servo('speed', 'all', *[_to_int(v) for v in speeds])
+    values = [_to_int(v) for v in speeds]
+    if not all(0 <= v <= 255 for v in values):   # 하나씩 정하는 함수와 같게(261222) — 전엔 300·-1 도 서보로 갔다
+      raise Exception (f'"{values}" must be 0~255')
+
+    _servo('speed', 'all', *values)
 
   def set_acceleration(self, n, accel):
     """
@@ -269,7 +273,11 @@ Functions:
     if len(accels) != 10:
       raise Exception (f'len({accels}) must be 10')
 
-    _servo('accelerate', 'all', *[_to_int(v) for v in accels])
+    values = [_to_int(v) for v in accels]
+    if not all(0 <= v <= 255 for v in values):   # 하나씩 정하는 함수와 같게(261222) — 전엔 300·-1 도 서보로 갔다
+      raise Exception (f'"{values}" must be 0~255')
+
+    _servo('accelerate', 'all', *values)
 
   def get_motion(self, name=None, path=None):
     """

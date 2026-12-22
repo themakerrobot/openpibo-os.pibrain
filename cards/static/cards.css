@@ -106,12 +106,12 @@ body.kids .kids-main { background-image: radial-gradient(var(--pb-grid, transpar
 .kids-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 /* 도전 목록 — 차시 묶음을 화면 폭에 맞춰 여러 칸으로, 가운데에(261124, 사용자 — 넓은 화면에서 왼쪽에만 몰려 있었다) */
 #v_challenges > .kids-bar, #ch_list { width: 100%; max-width: 1560px; margin-left: auto; margin-right: auto; }
-#ch_list { display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); gap: 6px 28px; align-items: start; }
-@media (max-width: 1059px) {   /* 한 칸만 들어가는 폭(태블릿)은 왼쪽에 붙지 않게 가운데 좁은 칸으로 */
+#ch_list { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 6px 28px; align-items: start; }
+@media (max-width: 999px) {   /* 한 칸만 들어가는 폭(태블릿 세로)은 왼쪽에 붙지 않게 가운데 좁은 칸으로 */
   #v_challenges > .kids-bar, #ch_list { max-width: 520px; }
 }
 .kids-lsec { margin-bottom: 22px; min-width: 0; }
-#ch_list .kids-cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }   /* 칸 안의 도전 카드도 칸 폭에 맞춘다 */
+#ch_list .kids-cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }   /* 칸 안의 도전 카드도 칸 폭에 맞춘다 */
 #ch_list .kids-ctile { width: auto; }
 .kids-lsec__head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 20px; }
 .kids-lsec__head > i { color: var(--k-motion); }
@@ -125,8 +125,6 @@ body.kids .kids-main { background-image: radial-gradient(var(--pb-grid, transpar
 .kids-ctile__t { flex: 1; font-size: 16px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
 .kids-ctile__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .kids-ctile.is-done .kids-ctile__ic { background: var(--v2-green-t); color: var(--v2-green-ink); }
-.kids-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
-  background: var(--k-trick); color: #fff; }
 .kids-stars { display: inline-flex; gap: 2px; font-size: 20px; color: var(--v2-line-2); }
 .kids-stars .on { color: #f7b500; }
 
@@ -259,6 +257,8 @@ body.is-running .kids-row .kcard, body.is-running .kids-loop__head, body.is-runn
   background: var(--v2-surface); color: var(--v2-ink); box-shadow: 0 10px 40px var(--v2-shadow); animation: kids-pop .25s ease-out; }
 .kids-modal__box h2 { margin: 0 0 16px; }
 .kids-modal__btns { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; margin-top: 20px; }
+/* 긴 창(꾸미기 등)은 버튼 줄이 늘 보이게(261222) — 노트북 768px·영문에서 [저장]이 창 아래로 숨었다 */
+.kids-modal__box > .kids-modal__btns { position: sticky; bottom: -24px; margin: 8px -4px -24px; padding: 12px 4px 24px; background: inherit; z-index: 1; }
 
 .kids-result { text-align: center; max-width: 560px; }
 .kids-result__art { width: 150px; height: 150px; margin: -4px auto 0; }

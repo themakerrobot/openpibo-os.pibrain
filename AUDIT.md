@@ -37,6 +37,7 @@ PY=<파이썬> bash design/audit/func/run_all.sh ../openpibo-os.pibrain cards pl
 | S9 | 도움말 | 원본(`docs/source*`·`openpibo/`·블록 문구)이 마지막 빌드 뒤에 안 바뀜, `update_po.py --check` 빈 번역 0, 사용법 글(`piboMaker.md`) 한 줄 420자까지(261222 — 긴 설명은 목록·표로) |
 | S10 | CLAUDE.md 규칙 | 빠른 색 한 벌(빨강·주황·노랑·초록·파랑·보라·하양 — 도구 LED·조종하기 눈) = `chat/tools.py` `COLORS` · `circul.us` 서버 주소 0 · 옛 `llama-server.service` 0 · 옛 `TemplateResponse(이름, …)` 0 · `enable=off` fetch 는 모두 `keepalive` · `sio.on('connection')` 0 · `run_ide.py` 문자열에 한글 0(키를 보낸다) · 앱 화면에 소리 크기 막대·`/api/volume` 0(소리 크기는 대문 [설정] 하나 — 261215) · 브라우저 기본 `confirm()` 0(확인창은 키트 `PiboUI.confirm` — 261215) · `ko2en.js` 3종이 언어 쿠키 `pibo_lang` 을 읽음(261215) · 도움말 `html_baseurl` = 그 리포의 GitHub Pages 주소 · `openpibo/speech.py` 의 감정 모델 시스템 글·감정 9가지 = `chat/model.py`(학습 글, 261221 — 블록 [대화 모델 고르기] 더메이커 감정) |
 | S12 | API 설명 | `openpibo/*.py`(modules 제외) 함수 설명의 `:param 이름` 이 실제 인자에 있음(261120 — 손으로 찾던 것을 자동으로) |
+| S13 | 구형 브라우저 | 화면 JS(HTML 안 스크립트 포함)가 ES2020 문법으로 읽히고 그 뒤 함수(`.at(` · `structuredClone` 등)·뒤보기 정규식이 없음, CSS 에 `:has` · `aspect-ratio` · `inset` · `color-mix` 등 0 (261222 — CLAUDE.md '구형 브라우저 기준', `oldjs.js`) |
 | S11 | 작업본 | (정보) 커밋 안 한 변경 목록 |
 
 ## B — 화면 검사 (`browser_check.js`, 자동, 미리보기)
@@ -49,6 +50,7 @@ PY=<파이썬> bash design/audit/func/run_all.sh ../openpibo-os.pibrain cards pl
 | B2 | 상단바 규칙 | 아래 표. 폭 1366·820 × 한/영 |
 | B3 | 예제 | 국내 `examples/*.json`(한국어) · 영문 `origin/global` 예제(영어)가 모르는 블록·오류·경고 없이 열리고 코드가 나옴 |
 | B5 | 개발자 스타일 | `dev_check.js`(261222) — 코딩 시작 화면(시작 4줄·최근 파일)·대화 기록과 도구 줄·[음성] 네 칸(파형·코드)·아래 상태 줄이 실제로 돌아감, 화면 밝기 3 × 파이썬 편집기 어둡게/밝게 × 두 스타일에서 시작 안내 글자 4.5:1 이상 |
+| B6 | 칸 안 잘림 | `clip_check.js`(261222) — 페이지는 안 넘쳐도 `overflow: hidden` 칸 밖으로 나가 안 보이는 글자·버튼 0(코딩 '실행 중 00:12' 칩이 그랬다). 앱 × 탭 × 1366·1024·820·390 × 한/영 × 두 스타일, 코딩은 준비·실행 중·끝·오류마다 + 오류로 끝나면 출력 마지막 줄이 보임 |
 | B4 | 캡처 | 상단바 모음(`headers_<폭>_<언어>.png`)·화면 전체(`page_*.png`)를 남긴다 → M1 에서 사람이 본다 |
 
 ### B2 상단바 규칙 (일관성은 기본이다 — 261120, 사용자)
@@ -83,7 +85,7 @@ PY=<파이썬> bash design/audit/func/run_all.sh ../openpibo-os.pibrain cards pl
 |---|---|---|
 | F1 | `blocks` · `blocks_check.py` | 전체·쉬움 툴박스 모든 블록(한/영, 드롭다운 선택지마다) + 예제(국내·영문) → 파이썬 만들기·컴파일·가짜 `openpibo` 로 실행(실제 인자 검사·motion_db) · **F-BLK-…-EMO**: [대화 모델 고르기 (더메이커 감정)] + [AI에게 말하기] 를 진짜 `Dialog` 로(서버 요청만 가짜 — 학습 글·json_schema 감정 9가지·잘린 답·목록 밖·영어·빈 말·서버 꺼짐, 261221) |
 | F2 | `ide` · `ide_check.py` | 실제 `run_ide.py`: 파일 서랍(추가·이름·지우기·올리기·내려받기·복사·옮기기·경로 밖 막기)·열기·저장·실행·입력·정지·사용권·설정 API·공장 초기화가 지우는 것 |
-| F3 | `ui` · `ui_check.py` | 대문(카드 8개·설정 줄마다·설정 창은 1366·1024 에서 내리지 않고 [전원 끄기]까지·WiFi 창) · 코딩 화면(파일 없을 때 카드 뒤 블록 숨김·서랍·블록/파이썬·쉬움/전체·단축키·오류 상자·예제 갤러리) 브라우저로 |
+| F3 | `ui` · `ui_check.py` | 대문(카드 8개·설정 줄마다·설정 창은 1366·1024 에서 내리지 않고 [전원 끄기]까지·WiFi 창) · 코딩 화면(파일 없을 때 카드 뒤 블록 숨김·서랍·블록/파이썬·쉬움/전체·단축키·오류 상자·예제 갤러리 · **긴 출력**: 9,000줄이 앞뒤 모두 남고, 끝없이 찍는 프로그램도 6배 느린 노트북에서 [정지]가 먹음 — 두 스타일, 261222) 브라우저로 |
 | F4 | `boot` · `boot_check.py` | `booting.py` WiFi 저장 검사(SSID·비밀번호·EAP·셸 문자)·AP 모드 저장·스캔 해석·도움말 언어 |
 | F5 | `cards` · `cards_check.py` | 카드 코딩 모든 카드(두 제품·교차)·반복·만약·센서·재주(한도·순환)·도전 20개 정답/오답·[블록으로 보기] → IDE 파이썬 → 가짜 실행·잘못된 입력 400·화면 14단계(탭마다 카드 이름 안 잘림·자리가 남으면 크게, 261222) |
 | F6 | `play` · `play_check.py` | 로봇 놀이 키우기 규칙(오라클 대조)·돌보기·입력·혼잣말·조종 동작 전부·픽셀 그림(LCD 픽셀까지)·그림첩·화면 버튼 전부 |
@@ -93,7 +95,7 @@ PY=<파이썬> bash design/audit/func/run_all.sh ../openpibo-os.pibrain cards pl
 | F10 | `launch` · `launch_check.py` | 대기 페이지 앱마다·사용권 묻기·종료 페이지·언어 |
 | F11 | `logic` · `logic_check.py` | **논리(261222, 사용자)** — 앱 여섯의 화면마다 값을 바꿔 두고 보이는 버튼을 하나씩 누른다: ① 누른 것과 상관없는 선택(모드·수준·목소리·색·숫자 칸·탭)은 그대로 ② 묻는 창에서 [취소]면 아무것도 안 바뀜 ③ 다른 칸에 갔다 오기·언어 바꾸기·새로 고침 뒤에도 그대로 ④ 예제·파일은 고른 모드로 열리고, 열기만 해서는 '고침' 표시가 안 켜짐 ⑤ 만들던 것이 묻지 않고 사라지지 않음 |
 | F12 | `hwtest` · `hwtest_check.py` | **H/W 검수(261222)** — 실제 `test/test.py` 와 그 화면: [Run all tests] 로 항목마다 장치가 받은 명령까지(모터 10개 +10°→−10°→0° · LED 순서 · 화면 · 소리 · 녹음 · 센서 20번 · 버튼) · 카메라/마이크/소리 파일이 없을 때 FAIL 과 이유 · 확인창 [취소] · 인쇄 A4 1장 · 화면을 떠나거나 신호가 끊기면 서버가 꺼짐 · [Shut down] |
-| F13 | `system` · `system_check.py` | **부팅·이미지 스크립트(261222)** — `netwatch`(AP 전환 10경우) · `hotspot.sh` · 로봇 화면 IP(글자 폭까지) · `init` 의 USB 업데이트 5경우와 이름 짓기 · `setup_country.sh` · MCU 통신 `mcu_control.py`(파이보) · `make_voice.py`. 임시 `/etc`·`/boot`·`/media` 위에서만 돌린다 |
+| F13 | `system` · `system_check.py` | **부팅·이미지 스크립트(261222)** — `netwatch`(AP 전환 10경우) · `hotspot.sh` · 로봇 화면 IP(글자 폭까지) · `init` 의 USB 업데이트 5경우와 이름 짓기 · `setup_country.sh` · MCU 통신 `mcu_control.py`(파이보) · `make_voice.py` · **발 서보 과열 방지**(파이보 — 시계가 앞뒤로 가도 10초 뒤 0°로) · 모터 초기화가 실패해도 서비스가 뜨는지 · **이미지 점검 `image_check.py`**(깨끗하면 FAIL 0, 아홉 가지를 하나씩 망가뜨리면 그 줄만 FAIL). 임시 `/etc`·`/boot`·`/media` 위에서만 돌린다 |
 | F14 | `lib` · `lib_check.py` | **앱·블록이 부르지 않는 라이브러리 함수(261222)** — 거북이 그림 `PiboGraphics` · `rotate`·`putText` · 모터 속도/가속도 묶음 · `Device` 읽기 함수 · 설명(docstring) 예시의 인자가 실제 함수와 맞는지 |
 | F15 | `edge` · `edge_check.py`(화면 `edge_ui.js`) | **고장·이상한 상황(261222, 사용자 — '새로운 관점으로')** — 시계가 3주 앞·1시간 뒤로 감 · 저장 파일이 빈/반쪽/엉뚱한 값 · 저장 공간이 꽉 참 · 모든 HTTP 경로에 엉뚱한 값(500 0) · 없어진 블록이 든 예전 프로그램 · 못 여는 파일 뒤에도 원래 작업 그대로. 코딩 서버의 엉뚱한 요청·두 앱 동시에 켜기는 `ide` 묶음 |
 

@@ -277,6 +277,8 @@ body.pet-sleeping .kids-petstage { filter: brightness(.85); }
   background: var(--v2-surface); color: var(--v2-ink); box-shadow: 0 10px 40px var(--v2-shadow); animation: kids-pop .25s ease-out; }
 .kids-modal__box h2 { margin: 0 0 16px; }
 .kids-modal__btns { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; margin-top: 20px; }
+/* 긴 창(꾸미기 등)은 버튼 줄이 늘 보이게(261222) — 노트북 768px·영문에서 [저장]이 창 아래로 숨었다 */
+.kids-modal__box > .kids-modal__btns { position: sticky; bottom: -24px; margin: 8px -4px -24px; padding: 12px 4px 24px; background: inherit; z-index: 1; }
 
 .kids-namein { height: 52px; font-size: 20px; }
 

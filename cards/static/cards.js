@@ -141,10 +141,8 @@
     var st = S.progress.stars[ch.id] || 0;
     var b = btn('kids-ctile' + (st ? ' is-done' : ''),
       '<span class="kids-ctile__ic">' + icon(ch.icon) + '</span><span class="kids-ctile__t"></span>' +
-      '<span class="kids-ctile__foot"><span class="kids-stars">' + starsHtml(st) + '</span>' +
-      (ch.on === 'save' ? '<span class="kids-tag">' + icon('fa-floppy-disk') + '<span></span></span>' : '') + '</span>');
+      '<span class="kids-ctile__foot"><span class="kids-stars">' + starsHtml(st) + '</span></span>');
     b.querySelector('.kids-ctile__t').textContent = txt(ch);
-    if (ch.on === 'save') b.querySelector('.kids-tag span').textContent = tr('kids_tag_save');
     b.addEventListener('click', function () { openMake(ch, null); });
     return b;
   }
@@ -160,6 +158,7 @@
         '<span class="kids-chip kids-chip--soft">' + icon(con.icon) + '<span></span></span>');
       head.querySelector('b').textContent = txt(l);
       head.querySelector('.kids-chip span').textContent = txt(con);
+      if (txt(l).indexOf(txt(con)) === 0) head.querySelector('.kids-chip').remove();   // '고치기 ①  고치기' 처럼 같은 말이 두 번 나오지 않게
       sec.appendChild(head);
       var grid = el('div', 'kids-cgrid');
       chs.forEach(function (c) { grid.appendChild(chTile(c)); });

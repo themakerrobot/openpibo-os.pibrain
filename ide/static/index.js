@@ -172,6 +172,50 @@ async function prompt_popup(message, defaultValue = '') {
 
 const MAX_FILENAME_LENGTH = 50;
 const RESULT_MAX = 200 * 1024;   // 실행 출력 칸에 남기는 글자 수
+const RESULT_LIVE = 40 * 1024;   // 실행 중에 화면에 그려 두는 글자 수(끝나면 RESULT_MAX 까지 다 보인다)
+// 실행 출력 칸(261222) — 글자 칸은 글자가 많을수록 다시 그리는 데 오래 걸린다. 전엔 200KB 가 쌓인 뒤 조각이 초당 20번 올 때마다
+// 통째로 다시 그려, 느린 노트북에서 한 번에 1.6초씩 멈춰 [정지]를 누를 수 없었다(무한 반복 print). 그래서
+// ① 실행 중에는 뒤쪽만 그리고(끝나면 앞쪽도 다시 보인다) ② 그리는 데 걸린 시간의 세 배는 쉬었다 그린다(그사이 온 것은 모아서)
+const runLog = (() => {
+  let all = "", from = 0, live = false, timer = 0, readyAt = 0;   // all 가진 글 · from 화면이 시작하는 자리
+  // 뒤쪽 n 글자가 시작하는 자리. 줄 중간에서 시작하지 않게 다음 줄부터(줄바꿈이 없으면 그대로)
+  const cut = (s, n) => { const i = s.indexOf("\n", s.length - n - 1); return i < 0 || i === s.length - 1 ? s.length - n : i + 1; };
+  function paint(first) {
+    clearTimeout(timer); timer = 0;
+    const t0 = performance.now();
+    // 위로 올려 읽는 중이면 아래로 끌어내리지 않는다(261126) — 맨 아래 근처일 때만 따라간다
+    const below = result.scrollHeight - result.scrollTop, follow = first || below - result.clientHeight < 40;
+    const old = from;
+    if (!live) from = 0;
+    else if (all.length - from > RESULT_LIVE * (follow ? 1.5 : 4)) from = cut(all, RESULT_LIVE);
+    // 개발자 스타일 터미널(v2/devmode.js)은 줄마다 받은 시각이 있어 앞쪽을 빼고 넣는 것을 따로 알린다
+    if (window.PiboTerm && from > old) PiboTerm.drop(from - old);
+    if (window.PiboTerm && from < old) PiboTerm.restore(all.slice(from, old));
+    result.value = all.slice(from);
+    if (follow) result.scrollTop = result.scrollHeight;
+    else if (from !== old) result.scrollTop = result.scrollHeight - below;   // 읽던 자리 그대로
+    const now = performance.now();
+    readyAt = now + Math.max(50, (now - t0) * 3);
+  }
+  return {
+    set(s) { all = s; from = 0; live = true; result.value = ""; paint(true); },
+    add(s) {
+      all += s;
+      if (all.length > RESULT_MAX * 2) { const k = Math.min(from, cut(all, RESULT_MAX)); all = all.slice(k); from -= k; }
+      if (timer) return;
+      const wait = readyAt - performance.now();
+      if (wait <= 0) paint(); else timer = setTimeout(paint, wait);
+    },
+    end() { if (!live) return; live = false; if (all.length > RESULT_MAX) { const k = Math.min(from, cut(all, RESULT_MAX)); all = all.slice(k); from -= k; } paint(); },
+    clear() { all = ""; from = 0; clearTimeout(timer); timer = 0; result.value = ""; },
+    // 칸 높이가 바뀌는 일(오류 상자가 나옴) 뒤에도 맨 아래를 보고 있었으면 맨 아래 — 전엔 가장 중요한 마지막 줄(NameError …)이 가려졌다
+    keep(fn) {
+      const box = [result, document.getElementById("v2_dterm")].filter((e) => e && e.scrollHeight - e.scrollTop - e.clientHeight < 40);
+      fn();
+      box.forEach((e) => { e.scrollTop = e.scrollHeight; });
+    },
+  };
+})();
 // 열린 파일이 바로 그 경로이거나 그 폴더 안에 있는지(이름 바꾸기·지우기 때). 전엔 includes 라
 // 'a' 를 지우면 열려 있던 'abc.py' 까지 비웠다(261027)
 let runPreparing = false;   // 실행 준비 중(서버 'preparing') — 실행 칩이 '준비 중' 을 보인다
@@ -211,10 +255,43 @@ const codeEditor = CodeMirror.fromTextArea(
         CodeMirror.signal(codeEditor, "change");
         socket.emit("save", { codepath: $("#codepath").text(), codetext: saveCode });
       },
-      "Ctrl-/": "toggleComment"
+      "Ctrl-/": "toggleComment",
+      /* 들여쓰기(261222) — 전엔 Tab 이 탭 글자를 넣어 자동 들여쓰기(빈칸)와 섞였다. 눈에는 똑같은데 실행하면 TabError 가 났다 */
+      Tab: (cm) => {
+        if (cm.somethingSelected()) return cm.indentSelection("add");
+        const n = cm.getOption("indentUnit");
+        cm.replaceSelection(cm.getOption("indentWithTabs") ? "\t" : " ".repeat(n - (cm.getCursor().ch % n)), "end", "+input");
+      },
+      "Shift-Tab": "indentLess",
+      Backspace: (cm) => {   // 줄 앞 빈칸은 한 단계씩 지운다
+        const c = cm.getCursor(), n = cm.getOption("indentUnit"), head = cm.getLine(c.line).slice(0, c.ch);
+        if (cm.somethingSelected() || cm.getOption("indentWithTabs") || !/^ {2,}$/.test(head)) return CodeMirror.Pass;
+        cm.replaceRange("", { line: c.line, ch: c.ch - (c.ch % n || n) }, c, "+delete");
+      },
     },
   }
 );
+// 들여쓰기 폭은 연 파일을 따른다(블록에서 만든 코드는 2칸), 새 파일은 4칸. 짧은 파일은 줄을 다 그려 브라우저 찾기(Ctrl+F)가 안 보이는 줄도 찾게 한다
+function fitEditor() {
+  let unit = 4, tabs = false;
+  for (let i = 0; i < codeEditor.lineCount(); i++) {
+    const m = /^([ \t]+)[^\s#]/.exec(codeEditor.getLine(i));
+    if (!m) continue;
+    tabs = m[1][0] === "\t";
+    if (!tabs) unit = m[1].length >= 8 || m[1].length < 2 ? 4 : m[1].length;
+    break;
+  }
+  const all = codeEditor.lineCount() <= 1000 ? Infinity : 10;
+  if (codeEditor.getOption("indentWithTabs") !== tabs) codeEditor.setOption("indentWithTabs", tabs);
+  if (codeEditor.getOption("indentUnit") !== unit) codeEditor.setOption("indentUnit", unit);
+  if (codeEditor.getOption("viewportMargin") !== all) codeEditor.setOption("viewportMargin", all);
+}
+codeEditor.on("change", (cm, ch) => { if (ch && ch.origin === "setValue") fitEditor(); });   // Ctrl+S 는 ch 없이 신호만 보낸다
+codeEditor.on("beforeChange", (cm, ch) => {   // 붙여 넣은 코드의 줄 앞 탭도 빈칸으로
+  if (ch.origin !== "paste" || cm.getOption("indentWithTabs") || !ch.text.some((l) => /^ *\t/.test(l))) return;
+  ch.update(ch.from, ch.to, ch.text.map((l) => l.replace(/^[ \t]+/, (s) => s.replace(/\t/g, " ".repeat(cm.getOption("indentUnit"))))));
+});
+fitEditor();
 
 const execute = document.getElementById("execute");
 const stop = document.getElementById("stop");
@@ -356,16 +433,8 @@ socket.on("update", async (data, ack) => {
     const noAnsi = (s) => String(s).replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
     if ("record" in data) data["record"] = noAnsi(data["record"]);
     if ("record_add" in data) data["record_add"] = noAnsi(data["record_add"]);
-    // 위로 올려 읽는 중이면 아래로 끌어내리지 않는다(261126) — 맨 아래 근처일 때만 따라간다
-    const follow = "record" in data || result.scrollHeight - result.scrollTop - result.clientHeight < 40;
-    if ("record" in data) result.value = data["record"];
-    else {
-      // 뒤쪽 RESULT_MAX 글자만 둔다(서버 RECORD_MAX 와 같다, 261027). 전엔 끝없이 늘어 무한 반복 print 면 화면이 점점 느려졌다.
-      // 두 배를 넘을 때만 잘라 매번 자르지 않는다
-      const v = result.value + data["record_add"];
-      result.value = v.length > RESULT_MAX * 2 ? v.slice(-RESULT_MAX) : v;
-    }
-    if (follow) result.scrollTop = result.scrollHeight;
+    if ("record" in data) runLog.set(data["record"]);
+    else runLog.add(data["record_add"]);
     execute.classList.add("disabled");
     stop.classList.remove("disabled");
     execute.disabled = true;
@@ -381,6 +450,7 @@ socket.on("update", async (data, ack) => {
 
   if ("exit" in data) {
     runPreparing = false;
+    runLog.end();   // 남은 출력까지 다 그린 뒤에 끝 표시 — 오류 상자가 출력 전체를 읽는다
     execute.classList.remove("disabled");
     stop.classList.add("disabled");
     execute.disabled = false;
@@ -526,7 +596,7 @@ execute.addEventListener("click", async function () {
 
   let codetype = "";
   let codepath = "";
-  result.value = "";
+  runLog.clear();
 
   codeTypeBtns.forEach((el) => {
     if (el.classList.value.includes("checked")) codetype = el.name;
@@ -945,7 +1015,7 @@ $("#upload").on("change", async (e) => {
 })();
 
 $("#eraser").on("click", function () {
-  result.value = "";
+  runLog.clear();
   $("#respath").text("");
   $("#prompt").val("");
   socket.emit('reset_log');
@@ -1355,7 +1425,7 @@ function onSaveFailed() {
   let t0 = 0, timer = null, running = false;
   window.PiboRunChip = { refresh: () => { if (running) { t0 = Date.now(); tick(); } } };
   const mmss = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
-  const set = (kind, text, tip) => { chip.className = "pb-runstat pb-runstat--" + kind; chip.textContent = text; chip.title = tip || ""; chip.hidden = false; };
+  const set = (kind, text, tip) => { chip.className = "pb-runstat pb-runstat--" + kind; chip.textContent = text; chip.title = tip || ""; chip.hidden = false; execute.classList.add("has-chip"); };   // has-chip: 단축키 글자를 빼 칩 자리를 낸다
   const tick = () => runPreparing ? set("running", t("run_preparing"), t("run_preparing_tip"))
     : set("running", t("run_running") + " " + mmss(Math.floor((Date.now() - t0) / 1000)));
   function begin() {
@@ -1375,7 +1445,7 @@ function onSaveFailed() {
     const err = /Traceback \(most recent call last\)|^\w*(Error|Exception):/m.test(result.value);
     if (err) {
       result.classList.add("has-error");
-      if (window.PiboErr) PiboErr.show(result.value);   // 몇 번째 줄 · 무슨 뜻 · 어떻게 (v2/errhelp.js)
+      if (window.PiboErr) runLog.keep(() => PiboErr.show(result.value));   // 몇 번째 줄 · 무슨 뜻 · 어떻게 (v2/errhelp.js)
       set("error", t("run_error"));
       if (!chipShown()) PiboUI.toast(t("run_toast_error", sec), "error", 3500);
     } else {

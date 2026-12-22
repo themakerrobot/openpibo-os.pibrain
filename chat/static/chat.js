@@ -408,6 +408,7 @@
     // 카드로 고르는 동안은 위 [대화 모델] 칸을 숨긴다(같은 것이 두 번 보였다, 261126). 고른 뒤에 나타나 거기서 바꾼다
     $('model_bar').hidden = cards;
     $('robot_box').hidden = cards;
+    document.querySelector('main.chat').classList.toggle('is-picking', cards);   // 고르기 전에는 보낼 수 없는 입력 칸도 숨긴다(261222)
     renderCards(cards);
     renderDev();
     $('try_box').hidden = !st.model;
