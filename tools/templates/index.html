@@ -14,8 +14,8 @@
   <meta name="description" content="piBrain — 블록·파이썬 코딩 · 도구 · AI 가르치기 / Block and Python coding, tools, teach AI" />
   <link rel="shortcut icon" href="/static/icon.png?ver=261124v1" type="image/png"/>
   <link rel="stylesheet" href="/static/all.min.css"/>
-  <link rel="stylesheet" href="/static/pibo-ui.css?ver=261215v3"/>
-  <link rel="stylesheet" href="/static/index.css?ver=261221v1"/>
+  <link rel="stylesheet" href="/static/pibo-ui.css?ver=261222v1"/>
+  <link rel="stylesheet" href="/static/index.css?ver=261222v1"/>
   <title data-key="title">도구</title>
   <script>/* 화면 밝기를 첫 페인트 전에 (쿠키 pibo_theme, 기본 soft) */
     (function () { try { var m = document.cookie.match(/(?:^|;\s*)pibo_theme=(light|soft|dark)/);
@@ -97,42 +97,37 @@
 <section class="tab" id="tab-led">
   <div class="card">
     <h2 class="card-title" data-key="led_title">LED 색</h2>
+    <p class="led-hint" data-key="led_hint">색을 누르면 불이 바로 켜져요.</p>
+    <div class="presets">
+      <button class="swatch" style="--sw:#ff0000" data-rgb="255,0,0" aria-pressed="false" onclick="setPreset(255,0,0)"><i></i><span data-key="preset_red">빨강</span></button>
+      <button class="swatch" style="--sw:#ff7800" data-rgb="255,120,0" aria-pressed="false" onclick="setPreset(255,120,0)"><i></i><span data-key="preset_orange">주황</span></button>
+      <button class="swatch" style="--sw:#ffdc00" data-rgb="255,220,0" aria-pressed="false" onclick="setPreset(255,220,0)"><i></i><span data-key="preset_yellow">노랑</span></button>
+      <button class="swatch" style="--sw:#00ff00" data-rgb="0,255,0" aria-pressed="false" onclick="setPreset(0,255,0)"><i></i><span data-key="preset_green">초록</span></button>
+      <button class="swatch" style="--sw:#0000ff" data-rgb="0,0,255" aria-pressed="false" onclick="setPreset(0,0,255)"><i></i><span data-key="preset_blue">파랑</span></button>
+      <button class="swatch" style="--sw:#9600ff" data-rgb="150,0,255" aria-pressed="false" onclick="setPreset(150,0,255)"><i></i><span data-key="preset_purple">보라</span></button>
+      <button class="swatch" style="--sw:#ffffff" data-rgb="255,255,255" aria-pressed="false" onclick="setPreset(255,255,255)"><i></i><span data-key="preset_white">하양</span></button>
+      <button class="swatch swatch--off" onclick="ledOff()"><i class="fa-solid fa-power-off"></i><span data-key="led_off">끄기</span></button>
+    </div>
     <div class="led-top">
-      <div class="led-preview" id="led-preview"></div>
       <label class="led-pick">
         <input type="color" class="color-picker" id="led-picker" value="#000000" oninput="applyColorPicker(this.value)"/>
         <span data-key="color_picker">색 고르기</span>
       </label>
     </div>
     <div class="led-row">
-      <label class="r">R</label>
-      <input type="range"  id="r-range" min="0" max="255" value="0" oninput="syncLed('r',this.value)"/>
-      <input type="number" id="r-num"   min="0" max="255" value="0" oninput="syncLed('r',this.value)"/>
+      <label class="r" for="r-range">R</label>
+      <input type="range"  id="r-range" min="0" max="255" value="0" oninput="pickLed('r',this.value)"/>
+      <input type="number" id="r-num"   min="0" max="255" value="0" oninput="pickLed('r',this.value)" aria-label="R"/>
     </div>
     <div class="led-row">
-      <label class="g">G</label>
-      <input type="range"  id="g-range" min="0" max="255" value="0" oninput="syncLed('g',this.value)"/>
-      <input type="number" id="g-num"   min="0" max="255" value="0" oninput="syncLed('g',this.value)"/>
+      <label class="g" for="g-range">G</label>
+      <input type="range"  id="g-range" min="0" max="255" value="0" oninput="pickLed('g',this.value)"/>
+      <input type="number" id="g-num"   min="0" max="255" value="0" oninput="pickLed('g',this.value)" aria-label="G"/>
     </div>
     <div class="led-row">
-      <label class="b">B</label>
-      <input type="range"  id="b-range" min="0" max="255" value="0" oninput="syncLed('b',this.value)"/>
-      <input type="number" id="b-num"   min="0" max="255" value="0" oninput="syncLed('b',this.value)"/>
-    </div>
-    <div class="btn-row">
-      <button class="btn btn-primary" onclick="applyLed()"><i class="fa-solid fa-check"></i><span data-key="apply">적용</span></button>
-      <button class="btn" onclick="ledOff()"><i class="fa-solid fa-power-off"></i><span data-key="led_off">끄기</span></button>
-    </div>
-  </div>
-  <div class="card">
-    <h2 class="card-title" data-key="presets_title">빠른 색</h2>
-    <div class="presets">
-      <button class="swatch" style="--sw:#ff0000" data-rgb="255,0,0" aria-pressed="false" onclick="setPreset(255,0,0)"><i></i><span data-key="preset_red">빨강</span></button>
-      <button class="swatch" style="--sw:#00ff00" data-rgb="0,255,0" aria-pressed="false" onclick="setPreset(0,255,0)"><i></i><span data-key="preset_green">초록</span></button>
-      <button class="swatch" style="--sw:#0000ff" data-rgb="0,0,255" aria-pressed="false" onclick="setPreset(0,0,255)"><i></i><span data-key="preset_blue">파랑</span></button>
-      <button class="swatch" style="--sw:#ff8c00" data-rgb="255,140,0" aria-pressed="false" onclick="setPreset(255,140,0)"><i></i><span data-key="preset_orange">주황</span></button>
-      <button class="swatch" style="--sw:#a000c8" data-rgb="160,0,200" aria-pressed="false" onclick="setPreset(160,0,200)"><i></i><span data-key="preset_purple">보라</span></button>
-      <button class="swatch" style="--sw:#ffffff" data-rgb="255,255,255" aria-pressed="false" onclick="setPreset(255,255,255)"><i></i><span data-key="preset_white">흰색</span></button>
+      <label class="b" for="b-range">B</label>
+      <input type="range"  id="b-range" min="0" max="255" value="0" oninput="pickLed('b',this.value)"/>
+      <input type="number" id="b-num"   min="0" max="255" value="0" oninput="pickLed('b',this.value)" aria-label="B"/>
     </div>
   </div>
 </section>
@@ -204,7 +199,7 @@
       <ul class="v-faceid__list" id="face_list" hidden></ul>
       <p class="v-faceid__note" id="face_note" data-key="face_note" hidden></p>
     </div>
-    <div class="pb-result" id="vision-result" data-key="result_ph">결과가 여기에 나와요.</div>
+    <div class="pb-see" id="vision-result" role="status" hidden></div>
   </div>
 </section>
 
@@ -298,9 +293,9 @@
     </div>
   </div>
 </div>
-<script src="/static/ko2en.js?ver=261215v3"></script>
-<script src="/static/pibo-ui.js?ver=261221v1"></script>
-<script src="/static/index.js?ver=261216v1"></script>
+<script src="/static/ko2en.js?ver=261222v1"></script>
+<script src="/static/pibo-ui.js?ver=261222v1"></script>
+<script src="/static/index.js?ver=261222v1"></script>
 <script>/* 언어 select 를 지금 언어에 맞춘다(바꾸는 건 toggleLang → applyLang) */
   (function () { var sel = document.getElementById('lang_sel'); if (!sel) return;
     var sync = function () { sel.value = lang; }; sync();

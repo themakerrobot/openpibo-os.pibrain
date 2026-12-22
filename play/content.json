@@ -31,7 +31,7 @@
   },
 
   "drive": {
-    "_": "로봇 놀이 [조종하기](파이보만, 261123) — 누르면 바로 한다. move = 방향 버튼(걷기·돌기), motion = 다리·발을 쓰지 않는 동작(openpibo-models 0.4.9 motion_db 에서 M0·M1·M6·M7 이 안 움직이는 것만). 방향 버튼과 hold(자세를 잡고 그대로 둔다)는 끝나도 그대로, 나머지 동작은 끝나면 처음 자세",
+    "_": "로봇 놀이 [조종하기](파이보만, 261123) — 누르면 바로 한다. move = 방향 버튼(걷기·돌기), motion = 다리·발을 쓰지 않는 동작(openpibo-models 0.4.9 motion_db 에서 M0·M1·M6·M7 이 안 움직이는 것만). 방향 버튼과 hold(자세를 잡고 그대로 둔다)는 끝나도 그대로, 나머지 동작은 끝나면 처음 자세. eye = 두 눈 색 · face = 가슴 화면 표정(kids/screen.py, 261222). 색 종류·순서·값은 도구 [기기]·piBrain 도구 [LED]·카드 코딩·chat/tools.py COLORS 와 같다",
     "move": [
       {"id": "forward1",  "icon": "fa-arrow-up",     "ko": "앞으로",        "en": "Forward"},
       {"id": "backward1", "icon": "fa-arrow-down",   "ko": "뒤로",          "en": "Back"},
@@ -58,6 +58,21 @@
       {"id": "look_r",      "icon": "fa-arrow-right",          "ko": "오른쪽 보기", "en": "Look right",   "hold": true},
       {"id": "handup_l",    "icon": "fa-hand-point-up",        "ko": "왼손 들기",  "en": "Left hand up",  "hold": true},
       {"id": "handup_r",    "icon": "fa-hand-point-up",        "ko": "오른손 들기", "en": "Right hand up", "hold": true}
+    ],
+    "eye": [
+      {"id": "red", "rgb": [255, 0, 0], "color": "#ff0000", "ko": "빨강", "en": "Red"},
+      {"id": "orange", "rgb": [255, 120, 0], "color": "#ff7800", "ko": "주황", "en": "Orange"},
+      {"id": "yellow", "rgb": [255, 220, 0], "color": "#ffdc00", "ko": "노랑", "en": "Yellow"},
+      {"id": "green", "rgb": [0, 255, 0], "color": "#00ff00", "ko": "초록", "en": "Green"},
+      {"id": "blue", "rgb": [0, 0, 255], "color": "#0000ff", "ko": "파랑", "en": "Blue"},
+      {"id": "purple", "rgb": [150, 0, 255], "color": "#9600ff", "ko": "보라", "en": "Purple"},
+      {"id": "white", "rgb": [255, 255, 255], "color": "#ffffff", "ko": "하양", "en": "White"}
+    ],
+    "face": [
+      {"id": "smile",    "ko": "웃음", "en": "Smile"},
+      {"id": "surprise", "ko": "놀람", "en": "Wow"},
+      {"id": "sad",      "ko": "슬픔", "en": "Sad"},
+      {"id": "sleep",    "ko": "졸림", "en": "Sleepy"}
     ]
   }
 }

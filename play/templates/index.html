@@ -8,12 +8,12 @@
   <meta name="description" content="piBo — 블록·파이썬 코딩 · 도구 · AI 가르치기 / Block and Python coding, tools, teach AI" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="stylesheet" href="../static/all.min.css" type="text/css" />
-  <link rel="stylesheet" href="../static/pibo-ui.css?ver=261215v3" />
-  <link rel="stylesheet" href="../static/play.css?ver=261215v2" />
+  <link rel="stylesheet" href="../static/pibo-ui.css?ver=261222v1" />
+  <link rel="stylesheet" href="../static/play.css?ver=261222v1" />
   <link rel="shortcut icon" href="../static/icon.png?ver=261124v1" type="image/png" />
   <!-- 문구는 IDE 의 ko2en.js 를 같이 쓴다(kids_* 키, 영문판 델타를 늘리지 않으려고). IDE(80)는 늘 떠 있다 -->
   <script>(function () { var p = new URLSearchParams(location.search).get('ide') || 80;   /* ?ide= 는 시험용 */
-    document.write('<script src="http://' + location.hostname + ':' + p + '/static/ko2en.js?ver=261216v1"><\/script>');
+    document.write('<script src="http://' + location.hostname + ':' + p + '/static/ko2en.js?ver=261222v1"><\/script>');
     /* 처음 화면 그림 — 대문과 같은 파이보 캐릭터 장면(IDE 의 pibo-art.js, 261123). 못 받으면 Font Awesome 기호 */
     document.write('<script src="http://' + location.hostname + ':' + p + '/static/v2/pibo-art.js?ver=261125v1"><\/script>'); })();</script>
 </head>
@@ -71,8 +71,8 @@
       <div class="kids-bar">
         <button type="button" class="kids-back" data-go="home" data-title-key="kids_back"><i class="fa-solid fa-arrow-left"></i></button>
         <h1 class="kids-h1 kids-h1--bar" data-key="kids_drive"></h1>
+        <p class="kids-drive__safe"><i class="fa-solid fa-triangle-exclamation"></i><span data-key="kids_drive_safe"></span></p>
       </div>
-      <p class="kids-drive__safe"><i class="fa-solid fa-triangle-exclamation"></i><span data-key="kids_drive_safe"></span></p>
       <div class="kids-drive">
         <div class="kids-drive__box kids-drive__box--pad">
           <h2 class="kids-drive__h"><i class="fa-solid fa-arrows-up-down-left-right"></i><span data-key="kids_drive_move"></span></h2>
@@ -81,9 +81,16 @@
         <div class="kids-drive__box">
           <h2 class="kids-drive__h"><i class="fa-solid fa-child-reaching"></i><span data-key="kids_drive_motion"></span></h2>
           <div class="kids-dmoves" id="dmotions"></div>
+          <div class="kids-dlook">
+            <h2 class="kids-drive__h"><i class="fa-solid fa-lightbulb"></i><span data-key="kids_drive_eye"></span></h2>
+            <div class="kids-dlook__row" id="deyes"></div>
+          </div>
+          <div class="kids-dlook">
+            <h2 class="kids-drive__h"><i class="fa-solid fa-display"></i><span data-key="kids_drive_screen"></span></h2>
+            <div class="kids-dlook__row" id="dfaces"></div>
+          </div>
         </div>
       </div>
-      <p class="kids-note kids-drive__hint" data-key="kids_drive_hint"></p>
     </section>
     <!-- 픽셀 그림 (PiBrain 만) — 태블릿에서 그리면 LCD 에 그대로. 물리 버튼은 쓰지 않는다 -->
     <section class="kids-view" id="v_art" hidden>
@@ -170,8 +177,8 @@
   </div>
 
 
-  <script src="../static/pibo-ui.js?ver=261221v1"></script>
+  <script src="../static/pibo-ui.js?ver=261222v1"></script>
   <script src="../static/pet.js?ver=261125v1"></script>
-  <script src="../static/play.js?ver=261216v1"></script>
+  <script src="../static/play.js?ver=261222v1"></script>
 </body>
 </html>

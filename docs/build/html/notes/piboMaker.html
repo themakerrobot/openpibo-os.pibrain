@@ -12,7 +12,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../_static/mycss.css?v=94a09f27" />
+    <link rel="stylesheet" type="text/css" href="../_static/mycss.css?v=70a82171" />
     
     
 
@@ -441,7 +441,7 @@ API 는 왼쪽 <strong>PYTHON</strong> 을 보세요</p></li>
 </ul>
 <p><img alt="도구 LED" src="../_images/tools_led.png" /></p>
 <ul class="simple">
-<li><p><strong>LED</strong>: 색을 골라 [적용] 하면 LED 가 그 색으로 켜집니다</p></li>
+<li><p><strong>LED</strong>: 색을 누르면 LED 가 바로 그 색으로 켜집니다. [끄기]로 끕니다</p></li>
 </ul>
 <p><img alt="도구 카메라" src="../_images/tools_camera.png" /></p>
 <ul class="simple">
@@ -462,7 +462,7 @@ USB 카메라를 꽂았으면 [모니터 화면에 보기] 옆 고르는 칸에�
 <span id="ai"></span><h2>AI 가르치기 (분류기)<a class="headerlink" href="#app-classifier" title="Link to this heading">¶</a></h2>
 <p><img alt="AI 가르치기 학습" src="../_images/classifier_learn.jpg" /></p>
 <p>카메라로 예시를 모아 AI 에게 ‘이건 고양이, 이건 음식’ 처럼 가르칩니다. piBrain 카메라는 세로(3:4)라 화면도 세로로 나옵니다.</p>
-<p>카메라 위의 <strong>학습 순서</strong>(① 예시 모으기 → ② AI 가르치기 → ③ 저장하고 시험하기)와 [AI 가르치기] 버튼 줄이 지금 할 단계를 파랑 테두리로, 끝난 단계를 체크로 보여 줍니다.</p>
+<p>카메라 위에 <strong>학습 순서</strong>(1 모으기 → 2 가르치기 → 3 저장하고 시험)와 <strong>지금 할 일</strong>이 한 문장으로 나옵니다. 지금 누를 버튼 하나만 진하게 보이고, [AI 가르치기]는 두 종류 이상의 예시가 모이면 나타납니다.</p>
 <ol class="arabic simple">
 <li><p><strong>무엇으로 가르칠까요?</strong> — 이미지(사진 전체) · 손(손 모양) · 얼굴(표정) · 포즈(몸 자세) 중에서 고릅니다</p></li>
 <li><p><strong>종류</strong> 마다 이름을 적고 <strong>[꾹 눌러 모으기]</strong> 를 누르고 있는 동안 예시가 모입니다. [사진] 으로 파일을 올려도 됩니다.
@@ -507,7 +507,7 @@ USB 카메라를 꽂았으면 [모니터 화면에 보기] 옆 고르는 칸에�
 </tbody>
 </table>
 </div>
-<p>더메이커는 말을 듣고 <strong>스스로 도구를 골라 실행</strong>합니다. 실행한 도구는 대답 아래에 작게 나옵니다(예: <code class="docutils literal notranslate"><span class="pre">불빛</span> <span class="pre">·</span> <span class="pre">빨강</span></code>). 해 볼 말은 대화하는 동안에도 <strong>[해 볼 말]</strong> 칸(넓은 화면은 오른쪽 옆, 좁은 화면은 입력칸 위)에 늘 보입니다. 그 아래 <strong>[로봇이 할 수 있는 것]</strong> 을 펼치면 도구마다 고를 수 있는 값(불빛 색 · 동작), 멈춰 · “대화만 하자” 같은 말, 못 하는 것을 봅니다(처음엔 접혀 있습니다).</p>
+<p>더메이커는 말을 듣고 <strong>스스로 도구를 골라 실행</strong>합니다. 실행한 도구는 대답 아래에 작게 나옵니다(예: <code class="docutils literal notranslate"><span class="pre">불빛</span> <span class="pre">·</span> <span class="pre">빨강</span></code>). 해 볼 말은 처음엔 가운데에 크게 나오고, 대화를 시작하면 <strong>[해 볼 말]</strong> 칸(넓은 화면은 오른쪽 옆, 좁은 화면은 입력칸 위)에 늘 보입니다. 그 아래 <strong>[로봇이 할 수 있는 것]</strong> 을 펼치면 도구마다 고를 수 있는 값(불빛 색 · 동작), 멈춰 · “대화만 하자” 같은 말, 못 하는 것을 봅니다(처음엔 접혀 있습니다).</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>

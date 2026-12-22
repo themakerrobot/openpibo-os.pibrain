@@ -664,8 +664,8 @@
              en: ['[Challenges]: solve tasks by topic and collect stars. Start anywhere.', '[Make]: put cards in a row and press ▶ to run them on the robot.',
                   'Saved tricks go to [My tricks] and become cards next time.', 'Change the voice and see the record in [Settings].'] },
     play: { a: '',
-            ko: ['[키우기]에서 밥·놀기·재우기·씻기로 친구를 돌봐요.', '친구 모습은 [꾸미기]에서 바꿔요.', '[조종하기]는 넓고 평평한 바닥에서 버튼으로 움직여요.'],
-            en: ['In [Pet], care for your friend with food, play, sleep and wash.', 'Change how your friend looks in [Customize].', 'Use [Remote control] on a wide, flat floor.'],
+            ko: ['[키우기]에서 밥·놀기·재우기·씻기로 친구를 돌봐요.', '친구 모습은 [꾸미기]에서 바꿔요.', '[조종하기]에서 로봇을 움직이고 눈 색과 가슴 화면 표정을 바꿔요. 걸을 때는 넓고 평평한 바닥에서 해요.'],
+            en: ['In [Pet], care for your friend with food, play, sleep and wash.', 'Change how your friend looks in [Customize].', 'In [Remote control], move the robot and change its eye color and the face on its chest screen. Walk on a wide, flat floor.'],
             kob: ['[키우기]에서 밥·놀기·재우기·씻기로 친구를 돌봐요. 로봇 버튼 네 개로도 돼요.', '친구 모습은 [꾸미기]에서 바꿔요.',
                   '[픽셀 그림]은 칠하는 대로 로봇 화면에 나와요. [내 그림첩]에 저장해요.'],
             enb: ['In [Pet], care for your friend with food, play, sleep and wash — the four robot buttons work too.', 'Change how your friend looks in [Customize].',
@@ -934,6 +934,35 @@
   });
   window.addEventListener('pageshow', function (e) { if (e.persisted && LS.app && !LS.out) leaseStart(); });   // 뒤로-앞으로 캐시에서 돌아옴
 
+  /* ── 카메라 인식 결과 칸(261222) — 도구 두 곳. AI 가 알아본 것을 크게.
+     opt = {title, text, empty, hint}. text 가 '컵(82%) | 공(74%)' · 'Victory(0.91)' 꼴이면 이름 + 막대 + %, 아니면 글자 그대로 크게.
+     서버가 준 글자는 data-raw 에 그대로 둔다(시험·다른 코드가 읽는 값) */
+  function seeResult(box, opt) {
+    var text = opt.text || '', key = [opt.title, text, opt.empty].join('\u0001');
+    if (box._see === key) return;
+    box._see = key;
+    box.setAttribute('data-raw', text);
+    box.classList.add('pb-see');
+    box.classList.toggle('is-none', !text);
+    box.textContent = '';
+    function add(tag, cls, txt, to) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; (to || box).appendChild(e); return e; }
+    add('h4', '', opt.title);
+    if (!text) { add('p', 'pb-see__big', opt.empty); if (opt.hint) add('small', '', opt.hint); return; }
+    var rows = opt.rows === false ? null : text.split(' | ').map(function (s) {
+      var m = /^(.+)\((\d+(?:\.\d+)?)(%?)\)$/.exec(s);
+      return m ? { name: m[1], pct: Math.max(0, Math.min(100, Math.round(m[3] ? +m[2] : +m[2] * 100))) } : null;
+    });
+    if (!rows || rows.indexOf(null) >= 0) { add('p', 'pb-see__big', text); return; }
+    rows.sort(function (a, b) { return b.pct - a.pct; });
+    rows.slice(0, 4).forEach(function (r) {
+      var row = add('div', 'pb-see__row');
+      add('b', '', r.name, row);
+      add('i', '', '', add('span', '', '', row)).style.width = r.pct + '%';
+      add('em', '', r.pct + '%', row);
+    });
+    if (rows.length > 4) add('small', '', '+' + (rows.length - 4));
+  }
+
   window.PiboUI = {
     confirm: confirmBox,
     defaultVoice: defaultVoice,
@@ -942,7 +971,7 @@
     toast: toast, banner: banner, hideBanner: hideBanner, watchSocket: watchSocket,
     tabPrefix: tabPrefix, goHome: goHome, restartSelf: restartSelf, restartInPlace: restartInPlace, enterService: enterService,
     busy: busy, text: tr, lang: curLang,
-    getTheme: getTheme, setTheme: setTheme, getStyle: getStyle, setStyle: setStyle, ui: UI, countTo: countTo,
+    getTheme: getTheme, setTheme: setTheme, getStyle: getStyle, setStyle: setStyle, ui: UI, countTo: countTo, seeResult: seeResult,
     fullscreen: fsToggle, screenReset: screenReset, initSteppers: initSteppers, leaseAsk: leaseAsk, onKicked: onKicked,
     leaseOwn: function () { return LS.own; }   // 이 화면이 사용권을 쥐었나(묻는 창이 떠 있는 동안은 false)
   };

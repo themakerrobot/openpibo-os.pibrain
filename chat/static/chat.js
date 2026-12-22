@@ -51,7 +51,7 @@
   /* ── 말풍선 ───────────────────────────────────────────────────────── */
   function scrollDown() { log.scrollTop = log.scrollHeight; }
   function bubble(who, body) {
-    $('empty').hidden = true;
+    $('empty').hidden = true; placeTry();
     var row = document.createElement('div');
     row.className = 'msg msg--' + who;
     var b = document.createElement('div');
@@ -208,6 +208,13 @@
   }
 
   /* ── 해 볼 말 ─────────────────────────────────────────────────────── */
+  // 자리(261222, 사용자 승인 시안): 아직 말하지 않았으면 빈 가운데에 크게, 대화를 시작하면 옆(좁으면 입력 위)으로
+  function placeTry() {
+    var big = !!st.model && !$('empty').hidden, side = $('try_box'), main = document.querySelector('main.chat');
+    main.classList.toggle('is-start', big);
+    if (big) { if (side.parentNode !== $('empty')) $('empty').appendChild(side); }
+    else if (side.parentNode !== main) main.insertBefore(side, main.querySelector('.chat-voice'));
+  }
   // 더메이커(도구 모델)면 도구를 쓰는 말 3개 — 파이보는 눈 불빛·보기·움직이기, PiBrain 은 몸이 없어 불빛·보기·불 끄기(261119, 사용자).
   // 일반 모델은 도구가 없어 예전 예시 그대로
   function renderTry() {
@@ -309,7 +316,7 @@
   function clearLog() {
     Array.prototype.slice.call(log.querySelectorAll('.msg')).forEach(function (m) { m.remove(); });
     speakingTag = null;                                    // 말풍선과 같이 지워졌다
-    $('empty').hidden = false; showHush(false);
+    $('empty').hidden = false; placeTry(); showHush(false);
   }
   $('new_bt').addEventListener('click', function () {
     if (waiting) waiting.abort();
@@ -349,6 +356,7 @@
     renderCards(cards);
     $('try_box').hidden = !st.model;
     document.querySelector('main.chat').classList.toggle('has-side', !!st.model);
+    placeTry();
     renderTry();   // 모델에 따라 예시가 바뀐다
   }
   function renderCards(show) {

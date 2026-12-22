@@ -8,13 +8,13 @@
   <meta name="description" content="piBrain — 블록·파이썬 코딩 · 도구 · AI 가르치기 / Block and Python coding, tools, teach AI" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="stylesheet" href="../static/all.min.css" type="text/css" />
-  <link rel="stylesheet" href="../static/pibo-ui.css?ver=261215v3" />
-  <link rel="stylesheet" href="../static/index.css?ver=261221v2" />
+  <link rel="stylesheet" href="../static/pibo-ui.css?ver=261222v1" />
+  <link rel="stylesheet" href="../static/index.css?ver=261222v1" />
   <link rel="shortcut icon" href="../static/icon.png?ver=261124v1" type="image/png" />
 
   <script src="../static/socket.io.min.js"></script>
   <script src="../static/vendor/tfjs/tf.min.js"></script>
-  <script src="../static/ko2en.js?ver=261221v2"></script>
+  <script src="../static/ko2en.js?ver=261222v1"></script>
 </head>
 
 <body data-pb-help="classifier" class="pb pb-shell pb-refresh pb-v2" data-tab="learn">
@@ -67,15 +67,18 @@
     <!-- 가운데: PiBrain 카메라 / 보관함 -->
     <main class="pb-pane pb-pane--grow center">
       <section class="not-store stage-wrap">
-        <!-- 학습 단계 줄(261120 단계 · 261203 카메라 위로): 모으기 → 가르치기 → 저장·시험 + [AI 가르치기].
-             가르치기 전엔 오른쪽 칸을 접어(body.cls-pre) 카메라를 키운다 — 결과가 나오면 연다(app.js renderLearnRight) -->
+        <!-- 학습 단계 줄(261120 · 261203 카메라 위로 · 261222 지금 할 일 한 문장): 단계 이름은 작게, 할 일은 크게.
+             [AI 가르치기]는 가르칠 수 있을 때만 보인다. 가르치기 전엔 오른쪽 칸을 접어(body.cls-pre) 카메라를 키운다 — 결과가 나오면 연다(app.js renderLearnRight) -->
         <div class="cls-strip only-learn">
-          <ol class="steps" id="learn_steps" aria-label="Training steps" data-aria-key="steps_label">
-            <li data-step="collect"><span class="steps__n">1</span><div class="steps__body"><b data-key="step_collect"></b><small id="step_collect_sub"></small><div class="steps__cls" id="step_cls"></div></div></li>
-            <li data-step="train"><span class="steps__n">2</span><div class="steps__body"><b data-key="step_train"></b><small id="step_train_sub"></small></div></li>
-            <li data-step="save"><span class="steps__n">3</span><div class="steps__body"><b data-key="step_save"></b><small id="step_save_sub"></small></div></li>
-          </ol>
-          <button type="button" class="pb-btn pb-btn--accent pb-btn--big" id="train_btn"><i class="fa-solid fa-graduation-cap"></i><span data-key="train"></span></button>
+          <div class="cls-now">
+            <ol class="steps" id="learn_steps" aria-label="Training steps" data-aria-key="steps_label">
+              <li data-step="collect"><span class="steps__n">1</span><span data-key="step_collect"></span></li>
+              <li data-step="train"><span class="steps__n">2</span><span data-key="step_train"></span></li>
+              <li data-step="save"><span class="steps__n">3</span><span data-key="step_save"></span></li>
+            </ol>
+            <p class="cls-say" id="step_say" role="status"></p>
+          </div>
+          <button type="button" class="pb-btn pb-btn--accent pb-btn--big" id="train_btn" hidden><i class="fa-solid fa-graduation-cap"></i><span data-key="train"></span></button>
         </div>
         <div class="stage pb-stage" id="stage">
           <div class="stage__sizer"></div>
@@ -115,7 +118,6 @@
     <!-- 오른쪽: 학습 = 배우기·결과·저장 / 시험 = 답 -->
     <aside class="pb-pane pb-pane--fixed side" id="right_pane">
       <section class="only-learn">
-        <p class="muted" id="train_need" data-key="need_two"></p>
         <div id="train_prog" hidden>
           <progress id="train_bar" max="100" value="0"></progress>
           <p class="muted" id="train_text"></p>
@@ -176,7 +178,7 @@
   </div>
 
 
-  <script src="../static/pibo-ui.js?ver=261221v1"></script>
-  <script type="module" src="../static/app.js?ver=261221v2"></script>
+  <script src="../static/pibo-ui.js?ver=261222v1"></script>
+  <script type="module" src="../static/app.js?ver=261222v1"></script>
 </body>
 </html>

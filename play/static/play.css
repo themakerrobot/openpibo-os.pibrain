@@ -96,7 +96,7 @@ body.kids .kids-main { background-image: radial-gradient(var(--pb-grid, transpar
 }
 
 /* ── 조종하기 (로봇 놀이, 파이보만, 261123) — 왼쪽 방향 단추, 오른쪽 동작 단추. 누르면 바로 한다 ── */
-.kids-drive__safe { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 10px 14px; border-radius: 10px;
+.kids-drive__safe { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 10px;
   border-left: 4px solid var(--v2-yellow-2); background: var(--v2-yellow-t); color: var(--v2-yellow-ink); font-size: 15px; font-weight: 700; word-break: keep-all; }
 .kids-drive { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 18px; align-items: start; }
 .kids-drive__box { padding: 16px; border: 1.5px solid var(--v2-line); border-radius: 14px; background: var(--v2-surface); }
@@ -117,13 +117,29 @@ body.kids .kids-main { background-image: radial-gradient(var(--pb-grid, transpar
 .kids-dbtn--move i { font-size: 40px; }
 .kids-dbtn--home { background: var(--v2-red-t); border-color: var(--v2-red-t); }
 .kids-dbtn--home i, .kids-dbtn--home b { color: var(--v2-red-ink); }
-.kids-dmoves { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
-.kids-dmoves .kids-dbtn { min-height: 84px; }
-.kids-drive__hint { margin-top: 12px; font-size: 14px; }
+/* 오른쪽 한 칸에 동작 · 눈 · 화면(261222, 사용자) — 버튼을 조금 줄여 노트북·태블릿 모두 스크롤 없이 들어온다 */
+.kids-dmoves { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
+.kids-dmoves .kids-dbtn, .kids-dbtn--look { min-height: 66px; padding: 6px 3px; gap: 5px; }
+.kids-dmoves .kids-dbtn i { font-size: 23px; }
+.kids-dmoves .kids-dbtn b, .kids-dbtn--look b { font-size: 14px; letter-spacing: -.02em; }
+.kids-dlook { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--v2-line); }
+.kids-dlook .kids-drive__h { flex: 0 0 84px; margin: 0; white-space: nowrap; }
+.kids-dlook__row { flex: 1; min-width: 0; display: flex; gap: 8px; }
+.kids-dbtn--look { flex: 1 1 0; min-width: 0; max-width: 100px; }
+.kids-dbtn--look > i { font-size: 20px; line-height: 28px; color: var(--v2-ink-3); }
+.kids-dbtn--look.is-on > i { animation: none; }
+.kids-dsw { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
+.kids-dface { display: block; width: 44px; height: 32px; border-radius: 6px; overflow: hidden; background: #000; }
+.kids-dface img { display: block; width: 64px; height: 32px; margin-left: -10px; }
+@media (max-width: 1199px) {
+  .kids-dmoves { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .kids-dmoves .kids-dbtn b { letter-spacing: -.05em; }
+}
 .kids-dbtn[data-drive="handup_l"] i { transform: scaleX(-1); }   /* 왼손 — 손 기호를 뒤집는다 */
 @media (max-width: 900px) {
   .kids-drive { grid-template-columns: minmax(0, 1fr); }
   .kids-drive__box--pad { max-width: 420px; }
+  .kids-drive__safe { flex: 1 1 100%; }
 }
 
 /* ── 픽셀 그림 (PiBrain 만, 261123) — 왼쪽 캔버스(칠하면 LCD 에 그대로), 오른쪽 장·재생·그림첩 ── */
@@ -345,3 +361,7 @@ body.kids[data-app="play"] .kids-head { --app: var(--app-play); --app-t: var(--a
 @media (max-width: 900px) { #v_home { justify-content: flex-start; } }
 
 /* 소리 크기(261130) — 상단바 [소리] 아래로 뜨는 작은 판 */
+
+/* 터치(태블릿): 버튼은 40px 이상. 태그로만 걸어 더 큰 버튼(밥·놀기 88px, 카드 84px)을 줄이지 않는다
+   (261222 — 키트의 'body.kids button' 규칙이 88px 버튼을 40px 로 눌렀다) */
+@media (pointer: coarse) { button { min-height: 40px; min-width: 40px; } }

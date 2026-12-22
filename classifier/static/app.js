@@ -336,6 +336,7 @@ function stopCollect() {
   S.collecting = -1;
   socket.emit('camera_rate', false);
   document.querySelectorAll('.cls-hold.is-on').forEach(b => b.classList.remove('is-on'));
+  renderLearnRight();   // 다음에 모을 종류로 진한 버튼을 옮긴다
 }
 window.addEventListener('pointerup', stopCollect);
 window.addEventListener('pointercancel', stopCollect);
@@ -624,6 +625,7 @@ function renderLearnLeft() {
   const list = $('cls_list');
   list.innerHTML = S.classes.map((c, i) => classCardHtml(c, i)).join('');
   $('cls_add').disabled = S.classes.length >= MAX_CLASSES;
+  renderLearnRight();   // 진한 [꾹 눌러 모으기] 는 다시 그린 카드에 다시 단다
 }
 
 function classCardHtml(c, i) {
@@ -638,7 +640,7 @@ function classCardHtml(c, i) {
     </div>
     <div class="cls-thumbs" data-thumbs="${i}">${thumbs || `<span class="cls-empty">${esc(t('no_samples'))}</span>`}</div>
     <div class="cls-actions">
-      <button type="button" class="pb-btn pb-btn--accent cls-hold" data-i="${i}"><i class="fa-solid fa-circle-dot"></i><span>${esc(t('hold_collect'))}</span></button>
+      <button type="button" class="pb-btn pb-btn--tint cls-hold" data-i="${i}"><i class="fa-solid fa-circle-dot"></i><span>${esc(t('hold_collect'))}</span></button>
       ${photo}
       <button type="button" class="pb-btn pb-btn--sm pb-btn--ghost cls-clear" data-i="${i}" ${c.vecs.length ? '' : 'disabled'}><i class="fa-solid fa-eraser"></i><span>${esc(t('clear_samples'))}</span></button>
     </div>
@@ -661,7 +663,6 @@ function renderClassCard(i) {
 function renderSteps(usable) {
   const box = $('learn_steps');
   if (!box) return;
-  const total = S.classes.reduce((n, c) => n + c.vecs.length, 0);
   const tr = S.trained;
   const match = tr && tr.source === S.source && tr.variant === S.variant;
   const done = { collect: usable >= 2, train: !!(match && !tr.stale && !S.training), save: !!(match && tr.saved && !tr.stale) };
@@ -670,15 +671,24 @@ function renderSteps(usable) {
     const k = li.dataset.step;
     li.dataset.state = done[k] ? 'done' : k === now ? 'now' : 'todo';
   });
-  $('step_collect_sub').textContent = usable >= 2 ? t('step_collect_sub', usable, total) : t('need_two');
-  $('step_cls').innerHTML = S.classes.map(c =>
-    `<span class="steps__chip${c.vecs.length ? ' is-on' : ''}">${c.vecs.length ? '<i class="fa-solid fa-check"></i>' : ''}${esc(c.name)} <em>${c.vecs.length}</em></span>`).join('');
-  $('step_train_sub').textContent = S.training ? t('step_training')
-    : match && tr.stale ? t('step_train_stale')
-    : done.train ? t('step_train_done', Math.round(tr.accuracy * 100))
-    : usable >= 2 ? t('step_train_ready') : t('step_train_wait');
-  $('step_save_sub').textContent = done.save ? t('step_save_done', tr.savedName)
-    : done.train ? t('step_save_ready') : t('step_save_wait');
+  // 할 일 한 문장 + 진한 버튼 하나(261222, 사용자 승인 시안): 모을 땐 비어 있는 종류의 [꾹 눌러 모으기], 다 모으면 [AI 가르치기], 가르친 뒤엔 [저장]
+  const next = done.collect || S.training ? -1 : S.classes.findIndex(c => !c.vecs.length);
+  document.querySelectorAll('.cls-hold').forEach(b => {
+    const hot = +b.dataset.i === (S.collecting >= 0 && !done.collect ? S.collecting : next);
+    b.classList.toggle('pb-btn--accent', hot); b.classList.toggle('pb-btn--tint', !hot);
+  });
+  const few = Math.min(...S.classes.filter(c => c.vecs.length).map(c => c.vecs.length)) < 10;
+  $('step_say').textContent = S.training ? t('say_training')
+    : done.save ? t('say_saved', tr.savedName)
+    : done.train ? t('say_save', Math.round(tr.accuracy * 100))
+    : match && tr.stale && done.collect ? t('say_stale')
+    : done.collect ? t(few ? 'say_ready_few' : 'say_ready')
+    : next < 0 && S.collecting < 0 ? t('say_add')
+    : t('say_collect', (S.classes[S.collecting >= 0 ? S.collecting : next] || S.classes[0]).name);
+  const tb = $('train_btn');
+  tb.hidden = !done.collect && !S.training;
+  tb.classList.toggle('pb-btn--accent', !done.train); tb.classList.toggle('pb-btn--tint', done.train);
+  $('save_btn').classList.toggle('pb-btn--accent', done.train && !done.save); $('save_btn').classList.toggle('pb-btn--tint', !(done.train && !done.save));
 }
 
 function renderLearnRight() {
@@ -686,7 +696,6 @@ function renderLearnRight() {
   const tb = $('train_btn');
   tb.disabled = S.training || usable < 2;
   renderSteps(usable);
-  $('train_need').hidden = usable >= 2 || !!$('learn_steps');   // 단계 1 이 같은 말을 한다
   $('train_prog').hidden = !S.training;
   if (window.PiboUI) PiboUI.busy(tb, S.training);
 

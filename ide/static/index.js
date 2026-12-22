@@ -254,7 +254,8 @@ $("#fontsize").on("change", function () {
   document.getElementById("result").style.fontSize = `${$("#fontsize").val()}px`;
 });
 
-socket.on("update", async (data) => {
+socket.on("update", async (data, ack) => {
+  if (typeof ack === "function") ack();   // 그림을 받았다 — 서버가 그다음 그림(가장 최근 한 장)을 보낸다(261221)
   if ("code" in data) {
     const oldpath = $("#codepath").text();
     $("#codepath").text(data["filepath"]);

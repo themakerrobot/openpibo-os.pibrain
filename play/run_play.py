@@ -276,14 +276,16 @@ def pet_loop():
 # ── 조종하기 (파이보만) ────────────────────────────────────────────────────
 drive = {'running': False, 'id': None, 'seq': 0, 'error': ''}   # 버튼 하나가 도는 중
 drive_lock = threading.Lock()
+look = {'eye': None, 'face': None}      # 조종하기에서 켠 눈 색 · 가슴 화면 표정(없으면 None)
+look_lock = threading.Lock()
 
 
 def drive_items():
   """방향 버튼(move)·동작 버튼(motion). 모터가 없는 제품(PiBrain)은 빈 목록 — 화면이 [조종하기] 를 숨긴다"""
   d = CONTENT.get('drive', {})
   if DEVICE != 'pibo':
-    return {'move': [], 'motion': []}
-  return {'move': d.get('move', []), 'motion': d.get('motion', [])}
+    return {'move': [], 'motion': [], 'eye': [], 'face': []}
+  return {k: d.get(k, []) for k in ('move', 'motion', 'eye', 'face')}
 
 
 def drive_find(did):
@@ -497,7 +499,62 @@ async def api_drive(body: dict = Body(...)):
 
 @app.get('/api/drive')
 async def api_drive_state():
-  return {k: drive[k] for k in ('running', 'id', 'error')}
+  return dict({k: drive[k] for k in ('running', 'id', 'error')}, **look)
+
+
+def look_set(what, item):
+  """눈 색(eye) · 가슴 화면 표정(face) 한 번. item 이 None 이면 끄기·지우기. 동작과 따로라 하던 동작을 끊지 않는다"""
+  with look_lock:
+    if what == 'eye':
+      robot.colour(item['rgb'] if item else (0, 0, 0))
+    else:
+      robot.screen(item['id'] if item else 'clear')
+    look[what] = item['id'] if item else None
+
+
+@app.post('/api/drive/look')
+async def api_drive_look(body: dict = Body(...)):
+  """[조종하기] 눈·화면 버튼 — {what: eye|face, id}. id 'off' = 끄기·지우기"""
+  what, lid = body.get('what'), body.get('id')
+  if what not in ('eye', 'face') or not drive_items()[what]:
+    return bad('bad look')
+  item = next((x for x in drive_items()[what] if x['id'] == lid), None)
+  if lid != 'off' and item is None:
+    return bad('bad look')
+  pet_state['mode'] = False
+  try:
+    await asyncio.to_thread(look_set, what, item)
+  except Exception as exc:  # noqa: BLE001 — 부팅 서비스가 아직 안 떴거나 화면을 못 여는 때. 화면엔 짧은 알림
+    print(f'[play] {what} 오류: {exc!r}', flush=True)
+    return bad('look failed', 500)
+  return {'ok': True}
+
+
+@app.post('/api/drive/leave')
+async def api_drive_leave():
+  """조종하기에서 나갈 때 — 켜 둔 눈을 끄고, 표정을 띄웠으면 로봇 화면을 IP 로"""
+  eye, face = look['eye'], look['face']
+  look.update(eye=None, face=None)
+  try:
+    if eye:
+      await asyncio.to_thread(robot.colour, (0, 0, 0))
+  except Exception as exc:  # noqa: BLE001
+    print(f'[play] 눈 끄기 오류: {exc!r}', flush=True)
+  if face:
+    await asyncio.to_thread(robot.show_network)
+  return {'ok': True}
+
+
+@app.get('/api/drive/face.png')
+async def api_drive_face(id: str = ''):
+  """표정 버튼 그림 — 가슴 화면(OLED 128x64)에 그리는 것과 같은 그림(kids/screen.py)"""
+  import io
+  import screen
+  if not any(x['id'] == id for x in drive_items()['face']):
+    return bad('no image', 404)
+  buf = io.BytesIO()
+  screen.draw(id, 128, 64, False).convert('L').save(buf, 'PNG')
+  return Response(buf.getvalue(), media_type='image/png', headers={'Cache-Control': 'max-age=86400'})
 
 
 # 픽셀 그림
@@ -748,6 +805,11 @@ def main():
     uvicorn.run(app, host='0.0.0.0', port=args.port, access_log=False)
   finally:
     robot.stop()            # 나갈 때(Ctrl+C·SIGTERM) 소리를 끊고 화면을 IP 로
+    if look['eye']:
+      try:
+        robot.colour((0, 0, 0))   # 조종하기에서 켜 둔 눈
+      except Exception:  # noqa: BLE001
+        pass
     robot.show_network()
 
 

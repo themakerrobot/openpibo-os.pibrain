@@ -382,7 +382,7 @@
 
   /* ── 조종하기 (파이보만, 261123) ─────────────────────────────
      누르면 바로 한다. 하던 동작이 있으면 서버가 끊고 새것을 한다. 가운데 [멈춤] = 멈추고 처음 자세 */
-  var DRV = { timer: null };
+  var DRV = { timer: null, eye: null, face: null };
   function driveButton(it, cls) {
     var b = btn(cls, icon(it.icon) + '<b></b>');
     b.setAttribute('data-drive', it.id);
@@ -409,6 +409,38 @@
       pad.appendChild(driveButton(m[id], 'kids-dbtn kids-dbtn--move'));
     });
     C.drive.motion.forEach(function (x) { mv.appendChild(driveButton(x, 'kids-dbtn kids-dbtn--motion')); });
+    renderLook('eye', C.drive.eye || [], 'fa-power-off', 'kids_drive_off');
+    renderLook('face', C.drive.face || [], 'fa-eraser', 'kids_drive_clear');
+    markLook('eye', DRV.eye); markLook('face', DRV.face);
+  }
+  // 눈 색·가슴 화면 표정(261222) — 동작과 따로라 하던 동작을 끊지 않는다. 누르면 바로 켜지고 [끄기]·[지우기] 로 끈다
+  function renderLook(what, list, offIcon, offKey) {
+    var box = $(what === 'eye' ? 'deyes' : 'dfaces');
+    box.innerHTML = '';
+    list.concat([{ id: 'off' }]).forEach(function (it) {
+      var off = it.id === 'off';
+      var b = btn('kids-dbtn kids-dbtn--look', (off ? icon(offIcon)
+        : what === 'eye' ? '<span class="kids-dsw" style="background:' + it.color + '"></span>'
+        : '<span class="kids-dface"><img alt="" src="/api/drive/face.png?id=' + it.id + '"></span>') + '<b></b>');
+      b.setAttribute('data-look', what + ':' + it.id);
+      b.querySelector('b').textContent = off ? tr(offKey) : txt(it);
+      b.addEventListener('click', function () { setLook(what, it.id); });
+      box.appendChild(b);
+    });
+  }
+  function markLook(what, id) {
+    each('[data-look^="' + what + ':"]', function (b) {
+      var on = !!id && id !== 'off' && b.getAttribute('data-look') === what + ':' + id;
+      b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    DRV[what] = id === 'off' ? null : id;
+  }
+  function setLook(what, id) {
+    var was = DRV[what];
+    markLook(what, id);
+    post('/api/drive/look', { what: what, id: id }).then(function (r) {
+      if (!r.ok && DRV[what] === (id === 'off' ? null : id)) { markLook(what, was); toast(tr('kids_drive_look_err'), 'error'); }
+    }).catch(function () { markLook(what, was); toast(tr('kids_err_conn'), 'error'); });
   }
   function markDrive(id) {
     each('[data-drive]', function (b) { b.classList.toggle('is-on', !!id && b.getAttribute('data-drive') === id); });
@@ -429,10 +461,12 @@
       if (r.error) toast(tr('kids_drive_err'), 'error');
     }).catch(function () { DRV.timer = setTimeout(drivePoll, 1000); });
   }
-  function enterDrive() { renderDrive(); }
+  function enterDrive() { renderDrive(); }   // 눈·화면은 늘 꺼진 채로 시작한다(나갈 때 끄므로)
   function leaveDrive() {
     clearTimeout(DRV.timer);
     if (document.querySelector('[data-drive].is-on')) post('/api/drive', { id: 'home' }).catch(function () {});
+    if (DRV.eye || DRV.face) post('/api/drive/leave', {}).catch(function () {});
+    DRV.eye = DRV.face = null;
     markDrive(null);
   }
 

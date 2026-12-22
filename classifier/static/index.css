@@ -26,7 +26,7 @@ body {
 }
 *, *::before, *::after { box-sizing: border-box; }
 h2, h3, p { margin: 0; }
-code { font-family: var(--pb-mono); font-size: 13px; }
+code { font-family: var(--pb-mono); font-size: 14px; }
 .muted { color: var(--pb-text-dim); font-size: var(--pb-fs-s); line-height: 1.4; }
 
 /* ── 헤더의 탭 ─────────────────────────────────────────────── */
@@ -145,7 +145,7 @@ body[data-tab="store"] .pb-resizer { display: none !important; }
   display: flex; flex-direction: column; align-items: center; gap: 3px;
 }
 .crop-box canvas { width: 96px; height: 96px; border-radius: 4px; display: block; }
-.crop-box figcaption { color: #fff; font-size: 12px; }
+.crop-box figcaption { color: #fff; font-size: 13px; }
 .stage-bar {
   width: min(100%, calc((100vh - 150px) * 4 / 3));
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -163,7 +163,7 @@ body[data-tab="store"] .pb-resizer { display: none !important; }
 .acc span { color: var(--pb-text-dim); font-weight: 700; }
 
 .confusion { overflow-x: auto; }
-.confusion table { border-collapse: collapse; font-size: 12px; }
+.confusion table { border-collapse: collapse; font-size: 13px; }
 .confusion th, .confusion td { border: 1px solid var(--pb-border); padding: 4px 6px; text-align: center; }
 .confusion th { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; background: var(--pb-bg); }
 .confusion td { min-width: 30px; background: var(--pb-bg); }
@@ -199,7 +199,7 @@ body[data-tab="store"] .pb-resizer { display: none !important; }
 }
 .model-pick i { grid-row: 1 / 3; font-size: 16px; color: var(--pb-text-dim); text-align: center; }
 .model-pick__name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.model-pick__meta { font-size: 12px; color: var(--pb-text-dim); }
+.model-pick__meta { font-size: 13px; color: var(--pb-text-dim); }
 .model-pick[aria-selected="true"] { background: var(--v2-tint); border-color: var(--v2-accent); }
 #thr { width: 100%; }
 #test_live { display: flex; flex-direction: column; gap: 12px; }
@@ -227,9 +227,9 @@ body[data-tab="store"] .pb-resizer { display: none !important; }
 .store-card header i { color: var(--pb-text-dim); }
 .store-card h3 { flex: 1 1 auto; min-width: 0; font-size: var(--pb-fs-l); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .store-acc { font-weight: 700; background: var(--v2-sunken); border-radius: 999px; padding: 3px 9px; font-size: var(--pb-fs-s); }
-.store-meta { font-size: 12px; color: var(--pb-text-dim); }
+.store-meta { font-size: 13px; color: var(--pb-text-dim); }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.chip { background: var(--pb-surface-2); border-radius: 999px; padding: 3px 9px; font-size: 12px; }
+.chip { background: var(--pb-surface-2); border-radius: 999px; padding: 3px 9px; font-size: 13px; }
 .store-card { position: relative; }
 .store-card.is-new { box-shadow: 0 0 0 2px var(--v2-accent), var(--pb-shadow); }   /* 방금 가져온 모델(261221) */
 .store-empty .empty-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: var(--sp-1); }
@@ -263,21 +263,25 @@ body.pb-v2 .store-menu > .is-danger:hover { background: var(--v2-red-t) !importa
 .dlg-box { width: min(440px, 100%); }
 .dlg-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; line-height: 1.5; }
 
-/* ── 학습 단계 줄(261203) — 카메라 위 한 줄: ① ② ③ + [AI 가르치기]. 가르치기 전엔 오른쪽 칸을 접는다(app.js 가 body.cls-pre)
-   근거(컨테이너 측정): 태블릿 가로 1024 에서 카메라 466×350 → 714×536. 가르친 뒤 정확도·헷갈린 표·저장이 나오면 오른쪽 칸이 다시 열린다 */
-.cls-strip { align-self: stretch; display: flex; align-items: stretch; gap: 8px; }
-.cls-strip .steps { flex: 1 1 auto; flex-direction: row; margin: 0; gap: 6px; min-width: 0; }
-.cls-strip .steps > li { flex: 1 1 0; min-width: 0; padding: 8px 10px; }
-.cls-strip .steps > li[data-state="now"] { flex-grow: 1.7; }
-.cls-strip .steps__cls { display: none; }   /* 종류별 장수는 왼쪽 종류 칸에 있다 */
-.cls-strip .steps__body > small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cls-strip #train_btn { flex: none; width: auto; height: auto; min-height: 44px; margin: 0; padding: 0 18px; font-size: 15px; }
-body:not(.cls-pre) .cls-strip .steps__body > small { display: none; }   /* 오른쪽 칸이 열리면 제목만 */
-body:not(.cls-pre) .cls-strip .steps > li { padding: 6px 8px; }
+/* ── 학습 단계 줄 — 카메라 위: 단계 이름(작게) + 지금 할 일 한 문장(크게) + 할 수 있을 때만 [AI 가르치기](261222). 가르치기 전엔 오른쪽 칸을 접는다(app.js 가 body.cls-pre)
+   근거(컨테이너 측정, 261203): 태블릿 가로 1024 에서 카메라 466×350 → 714×536. 가르친 뒤 정확도·헷갈린 표·저장이 나오면 오른쪽 칸이 다시 열린다 */
+.cls-strip { align-self: stretch; display: flex; align-items: center; gap: 16px; min-height: 56px; }
+.cls-now { flex: 1 1 auto; min-width: 0; }
+.steps { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0 0 2px; padding: 0; font-size: 14px; line-height: 1.4; color: var(--v2-ink-3); }
+.steps > li { display: inline-flex; align-items: center; gap: 5px; }
+.steps > li[data-state="now"] { color: var(--v2-accent-ink, var(--v2-accent)); font-weight: 700; }
+.steps > li[data-state="done"] { color: var(--v2-ok-ink, #157a4b); }
+.steps > li[data-state="done"] > .steps__n { font-size: 0; }
+.steps > li[data-state="done"] > .steps__n::before { content: "\f00c"; font: 900 12px "Font Awesome 6 Free"; }
+.cls-say { margin: 0; font-size: 21px; line-height: 1.35; font-weight: 700; color: var(--v2-ink); word-break: keep-all; }
+.cls-strip #train_btn { flex: none; width: auto; height: 50px; margin: 0; padding: 0 24px; font-size: 17px; }
+.cls-strip #train_btn[hidden] { display: none; }
+.cls-hold.pb-btn--accent { height: 50px; font-size: 16px; }
+body:not(.cls-pre) .cls-say { font-size: 18px; }   /* 오른쪽 칸이 열려 좁을 때 */
 body[data-tab="learn"].cls-pre #right_pane, body[data-tab="learn"].cls-pre .pb-resizer[data-target="right_pane"] { display: none; }
-@media (max-width: 899px) {   /* 세로로 쌓이는 좁은 화면: 단계는 제목만, 버튼은 아래 한 줄 */
+@media (max-width: 899px) {
   .cls-strip { flex-wrap: wrap; }
-  .cls-strip .steps__body > small { display: none; }
+  .cls-say { font-size: 18px; }
   .cls-strip #train_btn { flex: 1 1 100%; }
 }
 /* 카메라 칸 높이 몫에서 단계 줄(약 70px)을 뺀다 */
@@ -302,41 +306,9 @@ body[data-tab="learn"] .stage { width: min(100%, calc((100vh - 226px) * var(--ar
 
 /* 카메라 고르기(261120) — 카메라 끄기 옆 */
 .cam-sel { flex: 0 1 auto; min-width: 0; max-width: 220px; height: 32px; padding: 0 8px; border: 1px solid var(--v2-line-2, #c4cad6); border-radius: 8px;
-  background: var(--v2-raise, #fff); color: var(--v2-ink, #1a1e29); font: inherit; font-size: 13px; text-overflow: ellipsis; }
+  background: var(--v2-raise, #fff); color: var(--v2-ink, #1a1e29); font: inherit; font-size: 14px; text-overflow: ellipsis; }
 .cam-sel:disabled { opacity: .6; }
 
-/* 학습 단계(261120) — 오른쪽 칸 위. 지금 할 단계만 파랑 테두리, 끝난 단계는 파랑 체크, 나머지는 흐리게.
-   꽉 찬 파랑은 [AI 가르치기] 하나라 단계 칸은 옅은 색만 쓴다 */
-.steps { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.steps > li {
-  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
-  border: 1px solid var(--v2-line); border-radius: var(--r-card, 12px); background: var(--v2-raise);
-}
-.steps__n {
-  flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 12.5px; font-weight: 700; background: var(--v2-sunken); color: var(--v2-ink-3);
-}
-.steps__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.steps__body > b { font-size: 14px; font-weight: 700; color: var(--v2-ink-2); }
-.steps__body > small { font-size: 12.5px; line-height: 1.4; color: var(--v2-ink-3); word-break: keep-all; }
-.steps > li[data-state="now"] { border-color: var(--v2-accent); box-shadow: 0 0 0 3px var(--v2-ring); }
-.steps > li[data-state="now"] .steps__n { background: var(--v2-accent); color: var(--v2-on-accent, #fff); }
-.steps > li[data-state="now"] .steps__body > b { color: var(--v2-ink); }
-.steps > li[data-state="now"] .steps__body > small { color: var(--v2-ink-2); }
-.steps > li[data-state="done"] .steps__n { background: var(--v2-tint); color: var(--v2-tint-ink); font-size: 0; }
-.steps > li[data-state="done"] .steps__n::before { content: "\f00c"; font: var(--fa-font-solid, 900 12px "Font Awesome 6 Free"); font-size: 12px; }
-.steps > li[data-state="todo"] { background: var(--v2-sunken); border-color: transparent; }
-.steps__cls { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.steps__cls:empty { display: none; }
-.steps__chip {
-  display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 1px 8px; border-radius: 999px;
-  background: var(--v2-sunken); color: var(--v2-ink-3); font-size: 12px; font-weight: 700;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.steps__chip > em { font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; opacity: .85; }
-.steps__chip > i { font-size: 10px; }
-.steps__chip.is-on { background: var(--v2-tint); color: var(--v2-tint-ink); }
-.steps > li:not([data-state="now"]) .steps__cls { display: none; }   /* 다 모으면 종류 칩은 접는다(오른쪽 칸 높이) */
 
 /* [점 표시](261130) — 켜면 옅은 파랑, 끄면 보통 단추 + 아이콘 흐리게 */
 #marks_toggle[aria-pressed="true"] { background: var(--v2-accent-t); color: var(--v2-accent-ink); border-color: var(--v2-accent); }
@@ -346,7 +318,7 @@ body[data-tab="learn"] .stage { width: min(100%, calc((100vh - 226px) * var(--ar
 /* 학습 곡선 · 헷갈린 표 비율 — 개발자 스타일만(261214, app.js drawCurve) */
 .curve { --curve-loss: #2563eb; --curve-acc: #1a7f37; margin: 10px 0 6px; padding: 8px 8px 6px; border: 1px solid var(--v2-line); border-radius: var(--r-ctl, 4px); background: var(--v2-sunken); color: var(--v2-ink-2); }
 html[data-theme="dark"] .curve { --curve-loss: #3794ff; --curve-acc: #89d185; }
-.curve__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 4px; }
+.curve__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 4px; }
 .curve__head b { color: var(--v2-ink); }
 .curve__k { display: inline-block; width: 12px; height: 0; margin: 0 4px 0 8px; vertical-align: middle; border-top: 2px solid; }
 .curve__k--loss { border-color: var(--curve-loss); }
@@ -357,3 +329,4 @@ html[data-theme="dark"] .curve { --curve-loss: #3794ff; --curve-acc: #89d185; }
 .confusion td .pct { display: none; }
 html[data-style="dev"] .confusion td .pct { display: inline; margin-left: 4px; font-size: 10.5px; font-weight: 400; opacity: .7; }
 html[data-style="dev"] .confusion td, html[data-style="dev"] .confusion th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+@media (max-width: 1100px) { .cls-tabs { margin-left: 4px; } .cls-tabs > button { padding: 0 8px; gap: 5px; } }   /* 영문 태블릿(1024)에서 언어 칸이 잘렸다(261222) */

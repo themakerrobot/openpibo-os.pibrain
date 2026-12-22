@@ -9,7 +9,7 @@ const T = {
   theme_soft:        { ko: "부드럽게",              en: "Soft" },
   theme_dark:        { ko: "어둡게",               en: "Dark" },
   led_title:         { ko: "LED 색", en: "LED color" },
-  presets_title:     { ko: "빠른 색", en: "Quick colors" },
+  led_hint:          { ko: "색을 누르면 불이 바로 켜져요.", en: "Tap a color and the light turns on right away." },
   camera_title:      { ko: "카메라",               en: "Camera" },
 
   /* ── Navigation ─────────────────────────────────────────── */
@@ -28,14 +28,14 @@ const T = {
 
   /* ── LED tab ─────────────────────────────────────────────── */
   color_picker:      { ko: "색 고르기", en: "Pick a color" },
-  apply:             { ko: "적용",               en: "Apply" },
   led_off:           { ko: "끄기",               en: "Off" },
   preset_red:        { ko: "빨강",                 en: "Red" },
   preset_green:      { ko: "초록",                 en: "Green" },
   preset_blue:       { ko: "파랑",                 en: "Blue" },
   preset_orange:     { ko: "주황",                 en: "Orange" },
+  preset_yellow:     { ko: "노랑",                 en: "Yellow" },
   preset_purple:     { ko: "보라",                 en: "Purple" },
-  preset_white:      { ko: "흰색",                 en: "White" },
+  preset_white:      { ko: "하양",                 en: "White" },
 
   /* ── Camera / Vision tab ─────────────────────────────────── */
   cam_off_msg:       { ko: "카메라를 켜면 piBrain 화면에 나와요.", en: "Turn on the camera to see it on the piBrain screen." },
@@ -67,8 +67,11 @@ const T = {
 
   marker_len_label:  { ko: "마커 길이", en: "Marker length" },
   apply_sm:          { ko: "적용",                 en: "Apply" },
-  result_ph:         { ko: "결과가 여기에 나와요.", en: "Results appear here." },
-  no_result:         { ko: "찾은 것이 없어요.", en: "Nothing found." },
+  v_result_of: { ko: (n) => `${n} 결과`, en: (n) => `${n} — result` },   // 261222 인식 결과 칸(pibo-ui.js seeResult)
+  v_result_none: { ko: "아직 찾지 못했어요", en: "Nothing found yet" },
+  v_result_hint_obj: { ko: "물건을 카메라 앞에 놓아 보세요.", en: "Put an object in front of the camera." },
+  v_result_hint_me: { ko: "카메라 앞에 서서 모습을 보여 주세요.", en: "Stand in front of the camera." },
+  v_result_hint_code: { ko: "코드가 카메라에 다 보이게 들어 주세요.", en: "Hold the code so the camera can see all of it." },
 
   /* ── TTS tab ─────────────────────────────────────────────── */
   voice_select:      { ko: "목소리", en: "Voice" },
