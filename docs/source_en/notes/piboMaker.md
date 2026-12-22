@@ -3,12 +3,7 @@
 piBrain Maker is the piBrain development environment you open in a web browser. When your tablet or laptop is on the same WiFi
 as piBrain, type **piBrain's IP address** (shown on the piBrain screen at startup) into the address bar. There is nothing to install.
 
-The address opens the **home screen**. Tap a big picture button to enter an app, and use [Home] (house button) in an app's top bar to come back.
-Row 1 **Make** (Coding · Tools · Teach AI · Chat), row 2 **Play & learn** (Card coding · Robot play), row 3 **Settings and help** (Settings · Help).
-The app that is running now gets a red 'Running' stamp and the one you used last gets a yellow tag; on the right are the robot status and [Continue] (recent files, AI you taught).
-[Settings] has screen brightness, **screen style** (Standard · Developer — Standard is for elementary and middle school; Developer is a gray-and-blue developer-tool look for high school and up, where Coding opens in Python. Applied to every device using this robot), **default volume** (Tools, Chat, Card coding and Robot play always speak at this volume — it is not changed inside the apps. Coding uses the volume in your code. [Test] plays a sound), **default voice** (Robot play always speaks in this voice. Chat, Tools and Card coding start with it and keep your choice if you change it there; Coding uses the voice chosen in the block), WiFi settings (pick and join a WiFi right there), reset robot screen, H/W check, **robot info** (version, install date, storage and model versions — [Copy] it when you contact support), factory reset (deletes your files, models and Card coding/Robot play records and sets the WiFi and volume (80) back to the default), power off and the source code and license. The bottom of the home screen shows the product, version, Help and license.
-The robot status (battery, temperature, memory, WiFi, serial, uptime) is on the home screen too. Every app has the same top bar — the app name on the left, and (app actions) · **[How to]** · [Home] · [Full screen] · [Brightness] · language on the right. [How to] shows a few lines on what you can do on that screen and a link to the matching part of this help.
-**One robot is used from one screen at a time.** If it is already open on another tablet or window, a 'In use somewhere else' box appears before you enter an app. [Take over here] closes the other screen (it moves to a 'closed' page; a running program keeps running), and [Cancel] leaves things as they are. Refreshing or moving between apps in the same browser does not ask. When Coding is closed this way, unsaved code is kept in that browser, and opening Coding again asks whether to restore it (press [Save] afterwards to write it to the file). If the other tab was closed or the tablet has been asleep for 90 seconds, you go straight in.
+The address opens the **home screen**. Tap a big picture button to enter an app.
 
 | Screen | What it does | Where to open it |
 |---|---|---|
@@ -20,10 +15,54 @@ The robot status (battery, temperature, memory, WiFi, serial, uptime) is on the 
 | **Robot play** | **Pet** (look after your robot friend) and **Pixel art** (color squares on the tablet and they appear on the LCD; animations, drawing replay and a sketchbook) | Home screen [Robot play] |
 | **Help** | This document | Home screen [Help] |
 
+- The app that is running now is marked 'Running', and the one you used last is marked 'Last time'
+- On the right you see the **robot status** (temperature, memory, WiFi, serial), and **[Continue]** opens recent files and AI you taught
+- The bottom shows the product, version, Help and license
+
 ```{note}
 Everything runs **inside piBrain** (voices, chat and the classifier included). Only the blocks in the
 [Collect] category (Wikipedia, weather, news) need the internet, and that category is only in the Korean edition.
 ```
+
+## The top bar
+
+Every app has the same top bar. The app name and [Apps] (move to another app) are on the left, and these buttons are on the right.
+
+| Button | What it does |
+|---|---|
+| **[How to]** | Shows a few lines on what you can do on that screen and a link to the matching part of this help |
+| **[Home]** | Goes back to the home screen |
+| **[Full screen]** | Fills the whole screen. Press it again to go back |
+| **[Brightness]** | Switches between light, soft and dark |
+| **Language** | Switches between Korean and English in every app |
+
+## Settings
+
+Set up the robot from [Settings] on the home screen. Brightness applies only to the tablet or laptop you are using; everything else is saved on the robot.
+
+| Item | What it does |
+|---|---|
+| **Brightness** | Light · Soft · Dark |
+| **Screen style** | **Standard** (elementary and middle school) or **Developer** (high school and up — a gray-and-blue developer-tool look where Coding opens in Python) |
+| **Default volume** | Tools, Chat, Card coding and Robot play speak at this volume. [Test] plays a sound. Coding uses the volume in your code |
+| **Default voice** | Robot play always speaks in this voice. Chat, Tools and Card coding start with it, and you can change it in the app. Coding uses the voice chosen in the block |
+| **WiFi settings** | Pick the WiFi the robot joins |
+| **Reset robot screen** | Puts the IP information back on the robot's screen |
+| **Robot info** | Version, install date, storage and model versions. [Copy] it when you contact support |
+| **H/W check** | Checks that the parts work |
+| **Factory reset** | Deletes your files, models, and Card coding/Robot play records, and sets the WiFi, screen style, volume (80) and voice back to the default |
+| **Power off** | Turns the robot off |
+| **Source code and license** | Opens the public source code |
+
+## One screen per robot
+
+One robot is used from one screen at a time. If it is open on another tablet or window, an 'In use somewhere else' box appears.
+
+- **[Take over here]** — the other screen moves to a 'closed' page. A running program keeps running
+- **[Cancel]** — nothing changes
+- Refreshing or moving between apps in the same browser does not ask
+- If the other tab was closed or the tablet has been asleep for 90 seconds, you go straight in
+- When Coding is closed this way, unsaved code is kept in that browser. Opening Coding again asks whether to restore it; press [Save] afterwards to write it to the file
 
 (app-ide)=
 ## Coding (IDE)
@@ -35,7 +74,9 @@ Everything runs **inside piBrain** (voices, chat and the classifier included). O
   Tapping the file name in the editor bar opens it again. The icons on each file download, rename, **copy or move** and delete it.
   To copy or move, choose a folder (code · myimage · myaudio · mymodel · usb) and tap [Copy] or [Move]. It works between a USB drive and the robot too.
   If the name is already taken, the copy gets a new name like `name_1`
-- **Start screen**: before you open a file, the workspace shows **[New file] · [Open an example] · [Open my file]**. [Open an example] shows the examples as **cards** (title, what you learn, level ★, time, what you need); tap a card to open it as **a new file in the code folder** — as blocks in Blocks, as Python code (`.py`) in Python (the file is created when you save, and the original example stays the same). After a file is open, use [⋯] → [Open an example] at the top ([Show folder] opens the examples folder in the drawer).
+- **Start screen**: before you open a file, the workspace shows **[New file] · [Open an example] · [Open my file]**.
+  - [Open an example] shows the examples as **cards** (title, what you learn, level ★, time, what you need); tap a card to open it as **a new file in the code folder** — as blocks in Blocks, as Python code (`.py`) in Python (the file is created when you save, and the original example stays the same)
+  - After a file is open, use [⋯] → [Open an example] at the top ([Show folder] opens the examples folder in the drawer).
   Once a file is open, the editor bar shows the folder and name, like `code › hand.json` (hover to see the full path)
 - **Run panel on the right**: **[Run] [Stop]** with the run status, screen output (pictures sent with the `Show image … on the monitor` block), program output and sending input to the program.
   The button at the right end of the editor bar hides or shows it. When hidden, a slim bar with **[Run] · [Stop] · [Output]** stays on the right ([Output] or running a program opens the panel again).
@@ -57,7 +98,15 @@ Everything runs **inside piBrain** (voices, chat and the classifier included). O
 ## Tools
 
 Try piBrain's features one at a time, without code. Pick [Buttons], [LED], [Camera], [Speech] or [Screen] in the tabs at the top right.
-The piBrain picture on the left follows along: a pressed button lights up, the white square (LED) takes the LED color, and the screen shows the text you send. A [Show on monitor] photo from [Camera] appears on the picture's screen, a speech bubble appears over the picture while [Speech] is talking, and unsent text on the [Screen] tab shows as a preview (only what this page sent appears in the picture).
+The piBrain picture on the left follows along (only what this page sent appears in it).
+
+| What you do | In the picture |
+|---|---|
+| Press a button | That button lights up |
+| Change the LED color | The white square (LED) takes that color |
+| Send text to the screen | The screen shows the text (a preview before you send it) |
+| [Show on monitor] in [Camera] | The screen shows the photo |
+| Talk with [Speech] | A speech bubble appears over the picture |
 
 - **Buttons**: shows live whether each of the 4 buttons is pressed
 
@@ -118,7 +167,10 @@ Chat in text with the language model (LLM) that runs inside piBrain. Choose a mo
 | TheMaker EN | The English version of TheMaker. If the model file is not on the robot, it shows "(not installed)" and can't be chosen |
 | TheMaker Feelings | Tell it about your day — it notices the feeling (happy, proud, sad, angry, worried, bored, tired, neutral) and reacts with fitting words and lights. Korean and English (it answers in the language you use) |
 
-TheMaker listens and **chooses a tool by itself**. The tool it ran appears in small text under the answer (for example `Light red`). Things to try are shown large in the middle at first, and move to the **[Try saying]** box once you start chatting (to the right on wide screens, above the input on narrow ones). Open **[What the robot can do]** below it to see the values each tool can use (light colors, motions), phrases like "stop" and "just talk", and what it cannot do (it starts folded).
+TheMaker listens and **chooses a tool by itself**. The tool it ran appears in small text under the answer (for example `Light red`).
+
+- **Things to try** are shown large in the middle at first, and move to the **[Try saying]** box once you start chatting (to the right on wide screens, above the input on narrow ones).
+- Open **[What the robot can do]** to see the values each tool can use (light colors, motions), phrases like "stop" and "just talk", and what it cannot do (it starts folded).
 
 | Tool | Try saying | What it does |
 |---|---|---|
@@ -129,7 +181,11 @@ TheMaker listens and **chooses a tool by itself**. The tool it ran appears in sm
 - Say "Let's just talk" to stop using tools, and "You can move now" to use them again.
 - Turn on [Speak out loud] and piBrain speaks the answer (it starts with the default voice from [Settings] on the home screen and you can change it here; the volume is the default volume in [Settings]).
 
-**TheMaker Feelings** only lets the AI pick the feeling; the reply comes from prepared lines (it doesn't remember earlier messages). The feeling and light it chose appear in small text under the answer (for example `Feeling proud`). If someone was hit, hurt or bullied, it says to **tell a teacher or parent** instead and turns the light white. You can also pick it in the `Choose chat model` block; then `Say … to AI` returns only **one emotion name**, without the prepared lines or light (기쁨 happy, 뿌듯함 proud, 슬픔 sad, 화남 angry, 걱정 worried, 심심함 bored, 피곤함 tired, 보통 neutral, 도움필요 needs help — the names stay in Korean). It does not tell the child to talk to an adult, so add a reaction for 도움필요 that tells an adult.
+**TheMaker Feelings** only lets the AI pick the feeling; the reply comes from prepared lines (it doesn't remember earlier messages). The feeling and light it chose appear in small text under the answer (for example `Feeling proud`).
+If someone was hit, hurt or bullied, it says to **tell a teacher or parent** instead and turns the light white.
+
+You can also pick it in the `Choose chat model` block. Then `Say … to AI` returns only **one emotion name**, without the prepared lines or light (기쁨 happy, 뿌듯함 proud, 슬픔 sad, 화남 angry, 걱정 worried, 심심함 bored, 피곤함 tired, 보통 neutral, 도움필요 needs help — the names stay in Korean).
+It does not tell the child to talk to an adult, so add a reaction for 도움필요 that tells an adult.
 
 Programs can use it too, with the `Choose chat model`, `Start LLM server` and `Say … to AI` blocks in [Speech].
 Blocks chat in text only and do not run tools.

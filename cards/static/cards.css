@@ -164,6 +164,7 @@ body.kids .kids-main { background-image: radial-gradient(var(--pb-grid, transpar
 .kcard__ic { font-size: 30px; line-height: 1; display: flex; align-items: center; justify-content: center; height: 34px; }
 .kcard__t { font-size: 15px; font-weight: 700; line-height: 1.08; max-width: 100%; padding: 0 4px; overflow: hidden; word-break: keep-all;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }   /* 긴 이름(왼쪽으로 돌기)은 두 줄로 — 한 줄 말줄임은 '왼쪽으로 돌…' 로 잘렸다(261124) */
+.kcard__t.is-long { font-size: 12.5px; -webkit-line-clamp: 3; }   /* 두 줄에도 안 들어가는 이름 — cards.js fitNames(261222) */
 .k-motion { background: var(--k-motion); }
 .k-say    { background: var(--k-say); }
 .k-sound  { background: var(--k-sound); }
@@ -389,6 +390,18 @@ body.kids[data-app="play"] .kids-head { --app: var(--app-play); --app-t: var(--a
   #v_make .kids-actions__row .kids-round__t { font-size: 13px; white-space: nowrap; }
   #v_make .kids-palbox { grid-column: 1 / -1; grid-row: 3; min-height: 0; display: flex; flex-direction: column; margin-top: 14px; }
   #v_make .kids-palette { flex: 1 1 0; min-height: 0; overflow-y: auto; align-content: flex-start; }
+  /* 자리가 남으면 카드를 크게(261222, cards.js fitPalette) — 색·소리처럼 적은 분류에서 아래 절반이 비었다 */
+  #v_make .kids-palette.is-lg { --k-card: 112px; --k-gap: 12px; }
+  #v_make .kids-palette.is-md { --k-card: 98px; }
+  .kids-palette.is-md .kcard__ic { font-size: 35px; height: 40px; }
+  .kids-palette.is-md .kcard__dot { width: 40px; height: 40px; }
+  .kids-palette.is-md .kcard__t { font-size: 16.5px; }
+  .kids-palette.is-lg .kcard { border-radius: 22px; gap: 7px; }
+  .kids-palette.is-lg .kcard__ic { font-size: 40px; height: 46px; }
+  .kids-palette.is-lg .kcard__dot { width: 46px; height: 46px; }
+  .kids-palette.is-lg .kcard__t { font-size: 18px; }
+  .kids-palette.is-lg .kcard.is-free .kcard__t { font-size: 15px; }
+  .kids-palette.is-lg .kcard__t.is-long { font-size: 15.5px; }
 }
 
 /* 터치(태블릿): 버튼은 40px 이상. 태그로만 걸어 더 큰 버튼(밥·놀기 88px, 카드 84px)을 줄이지 않는다

@@ -34,7 +34,7 @@ PY=<파이썬> bash design/audit/func/run_all.sh ../openpibo-os.pibrain cards pl
 | S6 | 키트 사본 | `design/sync.sh --check` 가 두 리포 모두 ok(`pibo-ui.css/js`·글꼴) |
 | S7 | 유출 | 세션 링크·`Claude-Session`·개인 메일·키·토큰 0, 261102 뒤 커밋 메시지에 세션 링크 0, 업체·제품 이름 0(목록이 있을 때) |
 | S8 | 영문판 | `origin/main`↔`origin/global` 차이 = 16개(CLAUDE.md 표), 모드 차이 0, global `ko2en.js` 3종 1행 `const blang = 'en';`, main 은 아님, global 이 main 을 다 받음 |
-| S9 | 도움말 | 원본(`docs/source*`·`openpibo/`·블록 문구)이 마지막 빌드 뒤에 안 바뀜, `update_po.py --check` 빈 번역 0 |
+| S9 | 도움말 | 원본(`docs/source*`·`openpibo/`·블록 문구)이 마지막 빌드 뒤에 안 바뀜, `update_po.py --check` 빈 번역 0, 사용법 글(`piboMaker.md`) 한 줄 420자까지(261222 — 긴 설명은 목록·표로) |
 | S10 | CLAUDE.md 규칙 | 빠른 색 한 벌(빨강·주황·노랑·초록·파랑·보라·하양 — 도구 LED·조종하기 눈) = `chat/tools.py` `COLORS` · `circul.us` 서버 주소 0 · 옛 `llama-server.service` 0 · 옛 `TemplateResponse(이름, …)` 0 · `enable=off` fetch 는 모두 `keepalive` · `sio.on('connection')` 0 · `run_ide.py` 문자열에 한글 0(키를 보낸다) · 앱 화면에 소리 크기 막대·`/api/volume` 0(소리 크기는 대문 [설정] 하나 — 261215) · 브라우저 기본 `confirm()` 0(확인창은 키트 `PiboUI.confirm` — 261215) · `ko2en.js` 3종이 언어 쿠키 `pibo_lang` 을 읽음(261215) · 도움말 `html_baseurl` = 그 리포의 GitHub Pages 주소 · `openpibo/speech.py` 의 감정 모델 시스템 글·감정 9가지 = `chat/model.py`(학습 글, 261221 — 블록 [대화 모델 고르기] 더메이커 감정) |
 | S12 | API 설명 | `openpibo/*.py`(modules 제외) 함수 설명의 `:param 이름` 이 실제 인자에 있음(261120 — 손으로 찾던 것을 자동으로) |
 | S11 | 작업본 | (정보) 커밋 안 한 변경 목록 |
@@ -82,9 +82,9 @@ PY=<파이썬> bash design/audit/func/run_all.sh ../openpibo-os.pibrain cards pl
 |---|---|---|
 | F1 | `blocks` · `blocks_check.py` | 전체·쉬움 툴박스 모든 블록(한/영, 드롭다운 선택지마다) + 예제(국내·영문) → 파이썬 만들기·컴파일·가짜 `openpibo` 로 실행(실제 인자 검사·motion_db) · **F-BLK-…-EMO**: [대화 모델 고르기 (더메이커 감정)] + [AI에게 말하기] 를 진짜 `Dialog` 로(서버 요청만 가짜 — 학습 글·json_schema 감정 9가지·잘린 답·목록 밖·영어·빈 말·서버 꺼짐, 261221) |
 | F2 | `ide` · `ide_check.py` | 실제 `run_ide.py`: 파일 서랍(추가·이름·지우기·올리기·내려받기·복사·옮기기·경로 밖 막기)·열기·저장·실행·입력·정지·사용권·설정 API·공장 초기화가 지우는 것 |
-| F3 | `ui` · `ui_check.py` | 대문(카드 8개·설정 줄마다·WiFi 창) · 코딩 화면(서랍·블록/파이썬·쉬움/전체·단축키·오류 상자·예제 갤러리) 브라우저로 |
+| F3 | `ui` · `ui_check.py` | 대문(카드 8개·설정 줄마다·설정 창은 1366·1024 에서 내리지 않고 [전원 끄기]까지·WiFi 창) · 코딩 화면(파일 없을 때 카드 뒤 블록 숨김·서랍·블록/파이썬·쉬움/전체·단축키·오류 상자·예제 갤러리) 브라우저로 |
 | F4 | `boot` · `boot_check.py` | `booting.py` WiFi 저장 검사(SSID·비밀번호·EAP·셸 문자)·AP 모드 저장·스캔 해석·도움말 언어 |
-| F5 | `cards` · `cards_check.py` | 카드 코딩 모든 카드(두 제품·교차)·반복·만약·센서·재주(한도·순환)·도전 20개 정답/오답·[블록으로 보기] → IDE 파이썬 → 가짜 실행·잘못된 입력 400·화면 14단계 |
+| F5 | `cards` · `cards_check.py` | 카드 코딩 모든 카드(두 제품·교차)·반복·만약·센서·재주(한도·순환)·도전 20개 정답/오답·[블록으로 보기] → IDE 파이썬 → 가짜 실행·잘못된 입력 400·화면 14단계(탭마다 카드 이름 안 잘림·자리가 남으면 크게, 261222) |
 | F6 | `play` · `play_check.py` | 로봇 놀이 키우기 규칙(오라클 대조)·돌보기·입력·혼잣말·조종 동작 전부·픽셀 그림(LCD 픽셀까지)·그림첩·화면 버튼 전부 |
 | F7 | `tools` · `tools_check.py` | 두 도구 서버의 모든 기능(모터·표·내 동작·가져오기/내보내기·카메라 기능 15개·얼굴·USB 카메라·말하기·녹음·받아쓰기·LED·LCD·버튼, 파이보 [기기] 칸 센서·눈 LED·가슴 화면 — 부팅 서비스는 `FakeMCU`) + 화면 |
 | F8 | `chat` · `chat_check.py` | 대화 모델 넷 × 해 볼 말·도구 호출·멈춰·안전·맞장구·감정·서버 꺼짐·[정지]·[새 대화]·말하기 |
