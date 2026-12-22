@@ -286,7 +286,7 @@ function fitEditor() {
   if (codeEditor.getOption("indentUnit") !== unit) codeEditor.setOption("indentUnit", unit);
   if (codeEditor.getOption("viewportMargin") !== all) codeEditor.setOption("viewportMargin", all);
 }
-codeEditor.on("change", (cm, ch) => { if (ch.origin === "setValue") fitEditor(); });
+codeEditor.on("change", (cm, ch) => { if (ch && ch.origin === "setValue") fitEditor(); });   // Ctrl+S 는 ch 없이 신호만 보낸다
 codeEditor.on("beforeChange", (cm, ch) => {   // 붙여 넣은 코드의 줄 앞 탭도 빈칸으로
   if (ch.origin !== "paste" || cm.getOption("indentWithTabs") || !ch.text.some((l) => /^ *\t/.test(l))) return;
   ch.update(ch.from, ch.to, ch.text.map((l) => l.replace(/^[ \t]+/, (s) => s.replace(/\t/g, " ".repeat(cm.getOption("indentUnit"))))));
