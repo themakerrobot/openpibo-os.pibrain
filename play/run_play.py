@@ -204,8 +204,8 @@ def pet_act(what, source='screen'):
     after = pet.to_dict()
     pet_save()
     pet_state['face'] = pet.face()     # 잠금 안에서 — 밖이면 pet_loop 가 '얼굴 바뀜' 을 따로 알려 반응 앞에서 한 번 더 그렸다(261216)
-  pet_state['last_talk'] = time.time()
-  speak_async((PET_REACT.get(r), r, pet.face(), REACT_POSE.get(r)), pet_state['lang'])
+    pet_state['last_talk'] = time.time()
+    speak_async((PET_REACT.get(r), r, pet_state['face'], REACT_POSE.get(r)), pet_state['lang'])   # 이것도 잠금 안에서 — 밖이면 pet_loop 의 '얼굴 바뀜' 이 반응을 덮어 말이 빠졌다(261222)
   return {'reaction': r, 'before': before, 'after': after, 'source': source}
 
 
@@ -237,22 +237,23 @@ def pet_loop():
         h.append([int(now), pet.hunger, pet.mood, pet.sleepy])
         del h[:-HISTORY_MAX]
         last_hist = now
-      if pet_state['mode'] and not busy():
-        f = pet.face()
-        if ev == 'wake':
-          speak_async(('happy', 'wake', f), pet_state['lang'])
-        elif f != pet_state['face']:
-          speak_async((None, None, f), pet_state['lang'])
-        need = pet.need()
-        if need and now - pet_state['last_need'] >= NEED_GAP:
-          pet_state['last_need'] = pet_state['last_talk'] = now
-          pet_talk(need, f)
-        elif not need and not pet.sleeping and now - pet_state['last_talk'] >= IDLE_GAP:
-          pet_state['last_talk'] = now
-          key = IDLE_LINES[pet_state['idle_n'] % len(IDLE_LINES)]
-          pet_state['idle_n'] += 1
-          pet_talk(key, f)
-        pet_state['face'] = f
+      with pet_lock:                                     # 얼굴을 읽고 알리는 사이에 돌보기가 끼어들지 않게(261222)
+        if pet_state['mode'] and not busy() and _react['next'] is None:   # 기다리는 돌보기 반응이 있으면 그것부터(다음 점검에 다시 본다)
+          f = pet.face()
+          if ev == 'wake':
+            speak_async(('happy', 'wake', f), pet_state['lang'])
+          elif f != pet_state['face']:
+            speak_async((None, None, f), pet_state['lang'])
+          need = pet.need()
+          if need and now - pet_state['last_need'] >= NEED_GAP:
+            pet_state['last_need'] = pet_state['last_talk'] = now
+            pet_talk(need, f)
+          elif not need and not pet.sleeping and now - pet_state['last_talk'] >= IDLE_GAP:
+            pet_state['last_talk'] = now
+            key = IDLE_LINES[pet_state['idle_n'] % len(IDLE_LINES)]
+            pet_state['idle_n'] += 1
+            pet_talk(key, f)
+          pet_state['face'] = f
       # 화면이 있는 제품(PiBrain LCD)은 [키우기] 화면일 때만 점수가 바뀌면 다시 그린다(261116 — 전엔 조건이 빠져
       # 앱에 들어가기만 해도 LCD 가 키우기 얼굴로 바뀌었다). 말하는 중(lock)이면 다음 점검에
       if robot.has_screen and pet_state['mode'] and not busy() and screen_key() != pet_state['screen'] and _react['next'] is None and robot.lock.acquire(blocking=False):
