@@ -44,6 +44,7 @@
   function show(view) {
     // 만들기·내 재주에서 처음으로 돌아오면 로봇 화면은 IP 로(261116 — 그림·글자·사진 카드가 남아 있지 않게)
     if (view === 'home' && (S.view === 'make' || S.view === 'tricks' || S.view === 'challenges')) post('/api/screen/home').catch(function () {});
+    keepDraft();
     S.view = view;
     VIEWS.forEach(function (v) { $('v_' + v).hidden = v !== view; });
     $('start_bt').hidden = view === 'home';   // 처음 화면에서는 숨김 — 로봇 놀이와 같게(261215)
@@ -182,11 +183,23 @@
     if (tricks) S.tricks.forEach(function (tk) { out.push(tk.id); });
     return { cards: out, tricks: tricks };
   }
+  /* 만들던 카드는 [뒤로]·[카드 처음]으로 나갔다 와도 그대로 둔다(261222) — 전엔 묻지도 않고 비웠다([처음 화면]만 물었다).
+     마음껏 만들기 하나 + 고치던 재주마다 하나. 도전은 열 때마다 처음 카드부터(문제라서) */
+  var drafts = {};
+  function draftKey() { return S.editing || 'free'; }
+  function changed() { return S.view === 'make' && !S.ch && S.program.length > 0 && JSON.stringify(S.program) !== S.saved; }
+  function keepDraft() {
+    if (S.view !== 'make' || S.ch) return;
+    if (changed()) drafts[draftKey()] = S.program; else delete drafts[draftKey()];
+  }
   function openMake(ch, editId) {
+    keepDraft();
+    S.view = '';                            // 위에서 챙겼다 — show('make') 가 새 카드 줄을 다시 챙기지 않게
     S.ch = ch; S.editing = editId || null;
     var tk = editId ? trickById(editId) : null;
     S.program = tk ? JSON.parse(JSON.stringify(tk.program)) : (ch && ch.start ? ch.start.map(function (c) { return { c: c }; }) : []);
     S.saved = tk ? JSON.stringify(tk.program) : '[]';   // 저장된 모습 — 그대로면 떠날 때 묻지 않는다(261216)
+    if (!ch && drafts[draftKey()]) { S.program = drafts[draftKey()]; delete drafts[draftKey()]; }
     S.cursor = -1;
     S.tab = null;
     renderTask();
@@ -431,9 +444,13 @@
   $('stop_bt').addEventListener('click', function () { post('/api/stop').catch(function () {}); });
   $('clear_bt').addEventListener('click', function () {
     if (S.running || !S.program.length) return;
-    S.program = []; S.cursor = -1;
-    if (S.editing) { S.editing = null; renderTask(); renderPalette(); }
-    renderRow();
+    // 두 장부터는 묻는다(261222) — 표·픽셀 그림·블록을 모두 지울 때와 같게
+    (count() > 1 ? PiboUI.confirm(tr('kids_clear_q'), { danger: 'clear' }) : Promise.resolve(true)).then(function (ok) {
+      if (!ok || S.running) return;
+      S.program = []; S.cursor = -1;
+      if (S.editing) { S.editing = null; renderTask(); renderPalette(); }
+      renderRow();
+    });
   });
   $('export_bt').addEventListener('click', function () {
     if (S.running || !S.program.length) { toast(tr('kids_row_empty')); return; }
@@ -595,7 +612,7 @@
     post('/api/tricks/delete', { id: TK.id }).then(function (r) {
       if (r._status === 409) { toast(tr('kids_trick_in_use', (r.users || []).join(', ')), 'error'); return; }
       if (!r.ok) { toast(tr('kids_err'), 'error'); return; }
-      S.tricks = r.tricks;
+      S.tricks = r.tricks; delete drafts[TK.id];
       $('dlg_trick').hidden = true;
       renderTricks();
     });
@@ -629,7 +646,7 @@
   }
   // [만들기]에서 늘어놓은 카드는 저장(재주로 저장)하지 않으면 사라진다 — 떠나기 전에 묻는다(261126). 물을 때는 실제로 떠날 때(pagehide) 끈다
   var askedLeave = false;
-  function makeUnsaved() { return S.view === 'make' && !S.ch && S.program.length > 0 && JSON.stringify(S.program) !== S.saved; }
+  function makeUnsaved() { return changed() || Object.keys(drafts).length > 0; }
   PiboUI.setLeaveGuard(makeUnsaved);   // [처음 화면]·[앱] 메뉴는 키트 창으로 묻는다(261215)
   window.addEventListener('beforeunload', function (e) {
     askedLeave = !PiboUI.leaveOk() && makeUnsaved();
@@ -681,7 +698,7 @@
     post('/api/reset', { what: 'all' }).then(function (r) {
       if (!r.ok) { toast(tr(r.error === 'busy' ? 'kids_busy' : 'kids_err'), 'error'); return; }
       toast(tr('kids_saved'), 'ok');
-      refreshState().then(function () { $('dlg_teacher').hidden = true; show('home'); });
+      refreshState().then(function () { $('dlg_teacher').hidden = true; S.program = []; drafts = {}; show('home'); });
     });
   });
 

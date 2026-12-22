@@ -1,5 +1,6 @@
 /* 예제 갤러리 (261126, 사용자) — IDE [예제 열기]를 파일 목록 대신 카드로.
-   카드마다 제목 · 배우는 것 · 난이도(★) · 시간 · 필요한 것. 누르면 그 예제를 블록으로 연다.
+   카드마다 제목 · 배우는 것 · 난이도(★) · 시간 · 필요한 것. 누르면 그 예제를 지금 모드(블록 | 파이썬)로 연다 —
+   파이썬이면 블록 예제를 코드로 바꿔 .py 새 파일로(261222, 사용자 — 고른 모드를 멋대로 바꾸지 않는다).
    파이보·PiBrain 같은 파일(제품은 <html data-product>). 기기의 /home/pi/examples 에 실제로 있는 파일만 보인다
    (서버 GET /examples_list). 목록에 없는 이름은 파일 이름으로 된 기본 카드.
    문구는 이 파일 안 ko/en(levels.js 와 같은 방식) — 영문판 델타가 늘지 않게.
@@ -193,19 +194,34 @@
   }
   function close() { if (modal) modal.hidden = true; }
 
-  function blockMode() {
-    var blk = document.querySelector('div[name=codetype] button[name=block]');
-    if (blk && !blk.classList.contains('checked')) blk.click();
+  function modeBt(m) { return document.querySelector('div[name=codetype] button[name=' + m + ']'); }
+  function isBlock() { var b = modeBt('block'); return !!(b && b.classList.contains('checked')); }
+  function setMode(m) { var b = modeBt(m); if (b && !b.classList.contains('checked')) b.click(); }
+
+  // 블록 예제 → 파이썬 코드. 화면에 없는 작업판에서 만들어 지금 작업판·코드는 건드리지 않는다. [파이썬 코드] 단추와 같은 생성기.
+  // 읽지 못하는 블록이 있으면 null(그때만 블록으로 연다)
+  function toPython(text) {
+    var ws = null;
+    try {
+      ws = new Blockly.Workspace();
+      Blockly.serialization.workspaces.load(JSON.parse(text), ws);
+      return Blockly.Python.workspaceToCode(ws).trim() + '\n';
+    } catch (e) {
+      console.warn('example → python', e);
+      return null;
+    } finally {
+      if (ws) ws.dispose();
+    }
   }
 
   // 예전 동작: 블록 모드 + 서랍에 예제 폴더
   function showFolder() {
-    blockMode();
+    setMode('block');
     if (typeof socket !== 'undefined') socket.emit('load_directory', DIR);
     if (window.PiboIDE && window.PiboIDE.setSide) window.PiboIDE.setSide(true);
   }
 
-  // 파일 서랍에서 고른 것과 같은 순서: 고친 게 있으면 저장할지 묻고 → 블록 모드 → load
+  // 파일 서랍에서 고른 것과 같은 순서: 고친 게 있으면 저장할지 묻고 → 연다. 고른 모드(블록 | 파이썬)는 그대로
   function openEx(file) {
     if (!file || typeof socket === 'undefined') return;
     var path = DIR + '/' + file;
@@ -215,14 +231,21 @@
       ? Promise.resolve(confirm_popup(translations['confirm_save_file'][lang](cur))) : Promise.resolve(false);
     ask.then(function (save) {
       if (save) {
-        var code = (typeof workspace !== 'undefined' && document.querySelector('div[name=codetype] button[name=block].checked'))
+        var code = (typeof workspace !== 'undefined' && isBlock())
           ? JSON.stringify(Blockly.serialization.workspaces.save(workspace)) : codeEditor.getValue();
         socket.emit('save', { codepath: cur, codetext: code });
       }
-      if (/\.json$/i.test(file)) blockMode();
       // 원본(/home/pi/examples)을 바로 열면 학생이 고쳐 저장할 때 예제가 바뀌었다(261126).
       // 서버가 내용만 읽어 code 폴더의 새 이름(같은 이름이 있으면 이름_1)으로 연다 — 저장해야 파일이 생긴다
-      socket.emit('load_example', file);
+      if (!/\.json$/i.test(file)) { setMode('python'); socket.emit('load_example', file); return; }   // .py 예제는 블록으로 못 연다
+      if (isBlock()) { socket.emit('load_example', file); return; }
+      fetch('/example_src?name=' + encodeURIComponent(file), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; })
+        .then(function (src) {
+          var py = src ? toPython(src) : null;
+          if (py === null) { setMode('block'); socket.emit('load_example', file); }
+          else socket.emit('load_example', { name: file, code: py });
+        });
     });
   }
   if (typeof socket !== 'undefined') socket.on('update', function (d) {

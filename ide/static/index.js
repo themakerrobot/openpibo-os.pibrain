@@ -274,7 +274,7 @@ socket.on("update", async (data, ack) => {
               findBlocks({ block: jdata })
             }
           }
-          saveBlock = data["code"];
+          saveBlock = JSON.stringify(Blockly.serialization.workspaces.save(workspace));   // 파일 글자가 아니라 연 모양과 견준다 — 예전 판으로 저장한 파일은 열기만 해도 '고침' 표시(●)가 켜졌다(261222)
           update_block();
         }
         catch (e) {
@@ -431,7 +431,7 @@ socket.on("init", (d) => {
           findBlocks({ block: jdata })
         }
       }
-      saveBlock = d["codetext"];
+      saveBlock = JSON.stringify(Blockly.serialization.workspaces.save(workspace));   // 파일 글자가 아니라 연 모양과 견준다 — 예전 판으로 저장한 파일은 열기만 해도 '고침' 표시(●)가 켜졌다(261222)
       update_block();
       $("#codepath").text(d["codepath"]);
     }
@@ -674,6 +674,8 @@ socket.on("update_file_manager", (d) => {
                         socket.emit("save", { codepath: $("#codepath").text(), codetext: codeEditor.getValue() });
                     }
                   }
+                  // 파이썬 파일은 블록으로 못 연다 — 파이썬으로 바꿔서 연다(261222, 전엔 '블록을 불러오지 못했어요' 만 떴다. Ctrl+P·대문과 같게)
+                  if (codetype == "block" && ext.toLowerCase() == "py") document.querySelector("div[name=codetype] button[name=python]").click();
                   socket.emit("load", filepath);
                 }
               }
