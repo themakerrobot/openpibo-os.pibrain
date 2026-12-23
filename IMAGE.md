@@ -339,7 +339,7 @@ sudo find /home/pi/examples/ -mindepth 1 -delete; sudo cp -r /home/pi/openpibo-o
 sudo rm -rf /home/pi/.openpibo-os.old /home/pi/.openpibo-os.new      # 업데이트하다 남은 작업본(261222)
 sudo rm -rf /home/pi/.npm /home/pi/openpibo-files/.git               # 용량
 sudo rm -f  /home/pi/bench_*.json /home/pi/venv_backup_*.txt /home/pi/_update   # 실측 결과·패키지 백업 목록·지난 USB 업데이트 스크립트(261222)
-sudo rm -f  /home/pi/.*_history /root/.*_history; unset HISTFILE      # 명령 기록(unset 은 끌 때 다시 적히지 않게)
+unset HISTFILE; sudo bash -c 'rm -f /home/pi/.*_history /root/.*_history'      # 명령 기록(unset 은 끌 때 다시 적히지 않게). /root 의 * 는 root 셸에서만 풀린다(261223 — 전엔 /root/.python_history 가 남았다)
 sudo rm -f  /tmp/pibrain_capture.jpg                                 # 검수 흔적
 sudo find /home/pi/.kids -mindepth 1 -maxdepth 1 ! -name voice -exec rm -rf {} + 2>/dev/null   # 로봇 놀이 기록·재주·사진(미리 만든 목소리 voice/ 는 남긴다)
 sudo rm -f  /home/pi/.pibo_style                                     # 화면 스타일 → 학습지(기본)
