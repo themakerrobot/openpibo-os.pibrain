@@ -1070,6 +1070,14 @@ piBrain LCD 부팅 그림 `system/pibrain320.jpg`(piBrain 리포)를 AI 생성 �
 `examples/dev_*.py` 넷 — `dev_speed`(AI 속도·메모리 재기) · `dev_inspect`(내가 가르친 AI `parts` 로 양품·불량 판정 + CSV) · `dev_voice`(STT → LLM → TTS, 구간마다 시간) · `dev_api`(FastAPI 서버 8000 — 켤 때마다 바뀌는 열쇠 `?key=`).
 - 규칙·확인은 파이보 리포 CLAUDE.md 같은 제목. piBrain 은 `dev_api.py` 의 불빛이 `DeviceByPiBrain().led_on`, 음성 비서는 마이크가 있는 신버전 보드에서만
 
+## 개발자 대문 · [기본 | 개발자] (261223, 사용자 — '개발자 모드하면 성인 느낌이 확 나게', 시안 승인)
+
+- **대문 위쪽 줄에 [기본 | 개발자]**(`#home_mode`) — 전엔 [설정] 안에만 있어 있는 줄 몰랐다. 들어올 때마다 고르는 화면은 두지 않는다(로봇에 저장 `/ui_style`, 다음에도 그대로). [설정] 의 화면 스타일과 같은 값(`home.js` `saveStyle`·`syncStyle`)
+- **개발자 대문은 아이용 대문과 따로**(`home.html` `.dh`, `renderDevApps`·`renderDevSide`): 앱 목록 표(하는 일 · 포트 · 켜짐) · 파이썬 예제 넷 · 시스템 · 최근 파일 · 내 모델 · 아래 상태 줄. 둘 중 하나만 보인다(`home.css`). 캐릭터·번호 묶음·[시작하기] 카드는 넣지 않는다. 카드 코딩·로봇 놀이는 목록 아래쪽에 남긴다
+  - 예제는 기기의 예제 폴더에 있는 것만(없으면 칸째 숨김), 누르면 `/ide?example=<파일>`(전체 보기 `all`) — `examples.js` `fromHome` 이 처음 init 뒤에 연다
+- **개발자 스타일의 글은 짧게**(명사형): AI 가르치기는 `ko2en.js` 에 `<키>_dev` 가 있으면 그것(`textOf`), 대화는 큰 인사말 대신 '입력 예'(`chat_empty_dev`). 기본 스타일의 해요체는 그대로. 버튼 이름은 두 스타일이 같다
+- 파이보 도구 [동작] 모터 칸은 각진 칸 + `M0`~`M9`(`motion3d.css` 끝)
+
 ## 전수 조사에서 더한 것 (261222, 사용자 — '새로운 관점으로')
 
 자세한 건 파이보 리포 CLAUDE.md 같은 제목 절. 시험은 `AUDIT.md` F12~F15(도구는 파이보 리포). 두 제품 같은 코드로 고친 것:

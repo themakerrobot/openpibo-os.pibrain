@@ -277,6 +277,24 @@
     open();
   });
 
+  // 개발자 대문의 [파이썬 예제](261223)는 /ide?example=<파일> 로 온다(전체 보기는 ?example=all). 처음 init(지난번 파일)이 끝난 뒤에
+  // 갤러리에서 누른 것과 같이 연다 — ide.js 11) ?open= 과 같은 순서(init 을 놓치면 2.5초 뒤)
+  (function fromHome() {
+    var f = null;
+    try { f = new URLSearchParams(location.search).get('example'); } catch (e) { f = null; }
+    if (!f || typeof socket === 'undefined' || !/^(all|[\w-]+\.(py|json))$/.test(f)) return;
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* 무시 */ }
+    var done = false;
+    function go() {
+      if (done) return;
+      done = true;
+      setMode('python');
+      if (f === 'all') open(); else openEx(f);
+    }
+    var fallback = setTimeout(go, 2500);
+    socket.on('init', function () { if (!done) { clearTimeout(fallback); setTimeout(go, 400); } });
+  })();
+
   window.PiboExamples = { open: open, close: close, table: EX };
   // 언어를 바꾸면 열린 갤러리를 다시 그린다
   document.addEventListener('change', function (e) {

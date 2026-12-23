@@ -43,7 +43,7 @@ Set up the robot from [Settings] on the home screen. Brightness applies only to 
 | Item | What it does |
 |---|---|
 | **Brightness** | Light · Soft · Dark |
-| **Screen style** | **Standard** (elementary and middle school) or **Developer** (high school and up — a gray-and-blue developer-tool look; Coding opens in Python, and Chat and Speech show the same thing in code) |
+| **Screen style** | **Standard** (elementary and middle school) or **Developer** (high school and up — a gray-and-blue developer-tool look; Coding opens in Python, and Chat and Speech show the same thing in code). You can also switch with **[Standard \| Developer]** at the top of the home screen |
 | **Default volume** | Tools, Chat, Card coding and Robot play speak at this volume. [Test] plays a sound. Coding uses the volume in your code |
 | **Default voice** | Robot play always speaks in this voice. Chat, Tools and Card coding start with it, and you can change it in the app. Coding uses the voice chosen in the block |
 | **WiFi settings** | Pick the WiFi the robot joins |

@@ -691,7 +691,7 @@ function renderSteps(usable) {
     : match && tr.stale && done.collect ? t('say_stale')
     : done.collect ? t(few ? 'say_ready_few' : 'say_ready')
     : next < 0 && S.collecting < 0 ? t('say_add')
-    : t('say_collect', (S.classes[S.collecting >= 0 ? S.collecting : next] || S.classes[0]).name);
+    : ((c) => t('say_collect', c.name, c.vecs.length))(S.classes[S.collecting >= 0 ? S.collecting : next] || S.classes[0]);
   const tb = $('train_btn');
   tb.hidden = !done.collect && !S.training;
   tb.classList.toggle('pb-btn--accent', !done.train); tb.classList.toggle('pb-btn--tint', done.train);
