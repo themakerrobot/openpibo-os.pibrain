@@ -72,6 +72,17 @@ const T = {
   v_result_hint_obj: { ko: "물건을 카메라 앞에 놓아 보세요.", en: "Put an object in front of the camera." },
   v_result_hint_me: { ko: "카메라 앞에 서서 모습을 보여 주세요.", en: "Stand in front of the camera." },
   v_result_hint_code: { ko: "코드가 카메라에 다 보이게 들어 주세요.", en: "Hold the code so the camera can see all of it." },
+  // 얼굴 방향 3×3 칸(261223) — 라이브러리 값(위 T·가운데 C·아래 B + 왼쪽 L·가운데 C·오른쪽 R), 카메라 그림 기준
+  look_CC: { ko: "정면을 봐요", en: "Looking straight ahead" },
+  look_TC: { ko: "위쪽을 봐요", en: "Looking up" },
+  look_BC: { ko: "아래쪽을 봐요", en: "Looking down" },
+  look_CL: { ko: "왼쪽을 봐요", en: "Looking left" },
+  look_CR: { ko: "오른쪽을 봐요", en: "Looking right" },
+  look_TL: { ko: "왼쪽 위를 봐요", en: "Looking up left" },
+  look_TR: { ko: "오른쪽 위를 봐요", en: "Looking up right" },
+  look_BL: { ko: "왼쪽 아래를 봐요", en: "Looking down left" },
+  look_BR: { ko: "오른쪽 아래를 봐요", en: "Looking down right" },
+  look_far: { ko: (n) => `카메라에서 ${n}cm`, en: (n) => `${n} cm from the camera` },
 
   /* ── TTS tab ─────────────────────────────────────────────── */
   voice_select:      { ko: "목소리", en: "Voice" },
