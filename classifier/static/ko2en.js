@@ -146,11 +146,25 @@ const translations = {
   say_stale:        { ko: "예시가 바뀌었어요. 다시 가르쳐 주세요.", en: "The examples changed. Teach it again." },
   say_save:         { ko: (p) => `정확도 ${p}%! 이름을 정해 저장해 보세요.`, en: (p) => `${p}% accuracy! Name it and save.` },
   say_saved:        { ko: (n) => `‘${n}’ 저장했어요. [시험]에서 확인해 보세요.`, en: (n) => `Saved “${n}”. Try it in [Test].` },
+  // 개발자 스타일의 짧은 글(261223, 사용자) — t() 와 setLanguage 가 '<키>_dev' 가 있으면 그것을 쓴다
+  what_to_learn_dev: { ko: "입력", en: "Input" },
+  no_samples_dev:   { ko: "예시 없음", en: "No examples" },
+  say_collect_dev:  { ko: (n, c) => `${n} · 예시 ${c}장 · 카메라에 보이게 두고 [꾹 눌러 모으기]`, en: (n, c) => `${n} · ${c} examples · Show it to the camera and use [Hold to collect]` },
+  say_add_dev:      { ko: "종류 2개 이상 필요 · [종류 추가]", en: "At least 2 classes needed · [Add class]" },
+  say_ready_few_dev:{ ko: "학습 가능 · 종류마다 예시 10장 이상 권장", en: "Ready to train · 10 or more examples per class recommended" },
+  say_ready_dev:    { ko: "예시 준비됨 · [AI 가르치기]로 학습 시작", en: "Examples ready · Start training with [Teach AI]" },
+  say_training_dev: { ko: "학습 중…", en: "Training…" },
+  say_stale_dev:    { ko: "예시가 바뀜 · 다시 학습 필요", en: "Examples changed · Train again" },
+  say_save_dev:     { ko: (p) => `정확도 ${p}% · 이름을 넣고 [저장]`, en: (p) => `Accuracy ${p}% · Enter a name and [Save]` },
+  say_saved_dev:    { ko: (n) => `${n} 저장됨 · [시험]에서 확인`, en: (n) => `${n} saved · Check it in [Test]` },
   curve_title:      { ko: "학습 곡선", en: "Training curve" },
 };
 
+// 개발자 스타일이면 '<키>_dev' 가 있을 때 그 짧은 글을 쓴다(261223)
+const textOf = (key) => (document.documentElement.getAttribute('data-style') === 'dev' && translations[key + '_dev']) || translations[key] || {};
+
 const t = (key, ...args) => {
-  const v = (translations[key] || {})[lang];
+  const v = textOf(key)[lang];
   if (v === undefined) return key;
   return typeof v === 'function' ? v(...args) : v;
 };
@@ -160,7 +174,7 @@ const setLanguage = (langCode) => {
   document.documentElement.lang = langCode;
   document.querySelectorAll('[data-key]').forEach(el => {
     const key = el.getAttribute('data-key');
-    const v = (translations[key] || {})[langCode];
+    const v = textOf(key)[langCode];
     if (typeof v !== 'string') return;
     if (el.tagName === 'INPUT') el.placeholder = v;
     else el.textContent = v;

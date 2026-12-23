@@ -403,7 +403,7 @@
     $('model_file').textContent = cur && cur.file ? cur.file + (cur.mb ? ' · ' + cur.mb + 'MB' : '') : '';
     // 고르기 전에는 빈 화면에 모델 카드(261120). 목록을 못 받았으면 예전처럼 '위에서 골라 주세요' 한 줄
     var cards = !st.model && modelList.length > 0;
-    $('empty_txt').textContent = tr(st.model ? 'chat_empty' : cards ? 'chat_pick_title' : 'chat_pick_model');
+    $('empty_txt').textContent = tr(st.model ? (DEV ? 'chat_empty_dev' : 'chat_empty') : cards ? (DEV ? 'chat_pick_title_dev' : 'chat_pick_title') : 'chat_pick_model');
     $('empty').classList.toggle('is-pick', cards);
     // 카드로 고르는 동안은 위 [대화 모델] 칸을 숨긴다(같은 것이 두 번 보였다, 261126). 고른 뒤에 나타나 거기서 바꾼다
     $('model_bar').hidden = cards;

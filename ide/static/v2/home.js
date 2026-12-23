@@ -26,12 +26,12 @@
 
   // 앱 — 묶음 세 개. svc 가 있으면 대기 페이지로(서비스를 켜고 기다린다), go 는 로봇 놀이 안의 화면
   var APPS = [
-    { id: 'code',  sec: 'make', name: 'home_code', desc: 'home_code_d', icon: 'fa-code' },
-    { id: 'tools', sec: 'make', name: 'nav_tools', desc: PIBRAIN ? 'home_tools_d_pb' : 'home_tools_d', svc: 'tools', icon: 'fa-screwdriver-wrench' },
-    { id: 'classifier', sec: 'make', name: 'home_cls',  desc: 'home_cls_d', svc: 'classifier', icon: 'fa-graduation-cap' },
-    { id: 'llm',   sec: 'make', name: 'nav_llm',   desc: 'home_llm_d', svc: 'llm', icon: 'fa-comments' },
-    { id: 'cards', sec: 'play', name: 'home_cards', desc: 'home_cards_d', svc: 'cards', icon: 'fa-shapes' },
-    { id: 'play',  sec: 'play', name: 'home_play',  desc: PIBRAIN ? 'home_play_d_pb' : 'home_play_d', svc: 'play', icon: 'fa-gamepad' },
+    { id: 'code',  sec: 'make', name: 'home_code', desc: 'home_code_d', dev: 'home_dev_code', port: ':80/ide', icon: 'fa-code' },
+    { id: 'tools', sec: 'make', name: 'nav_tools', desc: PIBRAIN ? 'home_tools_d_pb' : 'home_tools_d', dev: PIBRAIN ? 'home_dev_tools_pb' : 'home_dev_tools', port: ':50000', svc: 'tools', icon: 'fa-screwdriver-wrench' },
+    { id: 'classifier', sec: 'make', name: 'home_cls',  desc: 'home_cls_d', dev: 'home_dev_cls', port: ':50010', svc: 'classifier', icon: 'fa-graduation-cap' },
+    { id: 'llm',   sec: 'make', name: 'nav_llm',   desc: 'home_llm_d', dev: 'home_dev_llm', port: ':50030', svc: 'llm', icon: 'fa-comments' },
+    { id: 'cards', sec: 'play', name: 'home_cards', desc: 'home_cards_d', dev: 'home_dev_cards', port: ':50060', svc: 'cards', icon: 'fa-shapes' },
+    { id: 'play',  sec: 'play', name: 'home_play',  desc: PIBRAIN ? 'home_play_d_pb' : 'home_play_d', port: ':50070', svc: 'play', icon: 'fa-gamepad' },
     { id: 'settings', sec: 'admin', name: 'v2_settings', desc: 'home_settings_d', icon: 'fa-gear' },
     { id: 'guide', sec: 'admin', name: 'nav_guide', desc: 'home_guide_d', icon: 'fa-circle-question' }
   ];
@@ -40,6 +40,7 @@
 
   var info = null, offline = false;
 
+  function isDev() { return document.documentElement.getAttribute('data-style') === 'dev'; }
   function curLang() { try { return lang; } catch (e) { return 'ko'; } }
 
   function applyText() {
@@ -47,10 +48,32 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-key]'), function (el) { el.textContent = t(el.getAttribute('data-key')); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-title-key]'), function (el) { el.title = t(el.getAttribute('data-title-key')); });
     var sel = $('language'); if (sel) sel.value = curLang();
-    // 개발자 스타일이면 제목도 개발 도구처럼(261126) — '안녕! 무엇을 해 볼까요?' 대신 'piBo 개발 환경'
-    var hl = document.querySelector('.sheet__title h1 [data-key]');
-    if (hl && window.PiboUI && PiboUI.getStyle && PiboUI.getStyle() === 'dev') hl.textContent = t('home_hello_dev', PRODUCT);
+    $('dh_title').textContent = t('home_hello_dev', PRODUCT);
+    $('home_mode').setAttribute('aria-label', t('home_set_style'));
+    syncStyle();
   }
+
+  // 화면 스타일 [기본 | 개발자] — 위쪽 줄과 [설정] 이 같은 값. 로봇에 저장(POST /ui_style)하므로 이 로봇에 붙는 모든 기기에 같이
+  function syncStyle() {
+    var cur = isDev() ? 'dev' : 'paper';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mode-pick], [data-style-pick]'), function (x) {
+      x.setAttribute('aria-checked', String((x.getAttribute('data-mode-pick') || x.getAttribute('data-style-pick')) === cur));
+    });
+  }
+  function saveStyle(s, say) {
+    if ((s === 'dev') === isDev()) return;
+    fetch(location.origin + '/ui_style', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ style: s }) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function () {
+        if (window.PiboUI) PiboUI.setStyle(s);
+        render();
+        if (say && window.PiboUI) PiboUI.toast(t('home_style_note'), 'info', 3500);
+      })
+      .catch(function () { if (window.PiboUI) PiboUI.toast(t('home_style_fail'), 'error', 3000); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mode-pick]'), function (b) {
+    b.addEventListener('click', function () { saveStyle(b.getAttribute('data-mode-pick'), true); });
+  });
 
   function urlFor(a) {
     if (a.id === 'code') return location.origin + '/ide';
@@ -63,18 +86,18 @@
     enter(a, btn);
   }
   // 로봇 하나에 화면 하나(261129) — 다른 곳이 쓰고 있으면 '끊고 여기서 쓸까요?' 를 먼저 묻는다(키트 leaseAsk). 도움말은 묻지 않는다
-  function enter(a, btn) {
-    if (a.id !== 'guide' && window.PiboUI && PiboUI.leaseAsk) { PiboUI.leaseAsk(a.svc || a.id, function () { enterNow(a, btn); }); return; }
-    enterNow(a, btn);
+  function enter(a, btn, url) {
+    if (a.id !== 'guide' && window.PiboUI && PiboUI.leaseAsk) { PiboUI.leaseAsk(a.svc || a.id, function () { enterNow(a, btn, url); }); return; }
+    enterNow(a, btn, url);
   }
-  function enterNow(a, btn) {
+  function enterNow(a, btn, url) {
     store.set(LAST, a.id);
     var body = document.body;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (btn) { btn.setAttribute('data-go', ''); body.setAttribute('data-going', ''); }
     setTimeout(function () {
       if (a.svc && window.PiboUI && PiboUI.enterService) PiboUI.enterService(a.svc, a.go);
-      else location.href = urlFor(a);
+      else location.href = url || urlFor(a);
     }, reduce ? 0 : 170);
   }
 
@@ -86,12 +109,14 @@
     var ring = runApp || store.get(LAST) || '';
     // 10초마다 상태를 받을 때 바뀐 게 없으면 그대로 둔다(261126) — 전엔 매번 카드 8장을 새로 만들어
     // 등장 움직임이 다시 돌고(깜빡임) 키보드 포커스가 풀렸다
-    var key = [typeof lang !== 'undefined' ? lang : '', ring, runApp].join('|');
+    var key = [typeof lang !== 'undefined' ? lang : '', ring, runApp, isDev(), offline].join('|');
     if (key === renderApps.key) return;
     renderApps.key = key;
+    ['make', 'play', 'admin'].forEach(function (sec) { $('apps_' + sec).innerHTML = ''; });
+    $('dh_apps').innerHTML = $('dh_btns').innerHTML = '';
+    if (isDev()) { renderDevApps(runApp); return; }
     ['make', 'play', 'admin'].forEach(function (sec) {
       var box = $('apps_' + sec);
-      box.innerHTML = '';
       APPS.filter(function (a) { return a.sec === sec; }).forEach(function (a, i) {
         var b = document.createElement('button');
         b.type = 'button';
@@ -113,6 +138,70 @@
         box.appendChild(b);
       });
     });
+  }
+
+  /* ── 개발자 스타일의 대문(261223, 사용자 승인 시안) — 앱 목록 표 · 파이썬 예제 · 시스템 · 최근 파일 · 내 모델 · 아래 상태 줄 ── */
+  function renderDevApps(runApp) {
+    APPS.forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('data-app', a.id);
+      if (a.sec === 'admin') {   // 설정 · 도움말은 제목 줄 오른쪽 버튼
+        b.className = 'dh__btn';
+        b.innerHTML = '<i class="fa-solid ' + a.icon + '"></i><span>' + esc(t(a.id === 'guide' ? 'home_dev_guide' : a.name)) + '</span>';
+      } else {
+        var on = !offline && (a.id === 'code' || a.id === runApp);   // 코딩은 이 화면을 주는 서버라 연결돼 있으면 늘 켜져 있다
+        b.className = 'dh-app';
+        b.innerHTML = '<i class="fa-solid ' + a.icon + '" aria-hidden="true"></i><b>' + esc(t(a.name)) + '</b><span class="dh-app__d">' + esc(t(a.dev || a.desc)) + '</span>' +
+          '<span class="dh-app__p">' + a.port + '</span><span class="dh-app__s"' + (on ? ' data-on' : '') + '>' + esc(t(on ? 'home_running' : 'home_dev_off')) + '</span>' +
+          '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
+      }
+      b.addEventListener('click', function () { go(a, b); });
+      $(a.sec === 'admin' ? 'dh_btns' : 'dh_apps').appendChild(b);
+    });
+  }
+  // 파이썬 예제 — 기기의 예제 폴더에 있는 것만(예제는 공장 초기화 때 복사된다). 하나도 없으면 칸째로 숨긴다
+  var DEV_EX = [['dev_speed.py', 'home_ex_speed', 'home_ex_speed_d'], ['dev_inspect.py', 'home_ex_inspect', 'home_ex_inspect_d'],
+    ['dev_voice.py', 'home_ex_voice', 'STT · LLM · TTS'], ['dev_api.py', 'home_ex_api', 'FastAPI · REST']];
+  var exFiles = null;
+  function openExample(f, b) { enter(APPS[0], b, location.origin + '/ide?example=' + f); }
+  function renderDevExamples() {
+    if (!isDev()) return;
+    if (!exFiles) {
+      exFiles = [];
+      fetch(location.origin + '/examples_list', { cache: 'no-store' }).then(function (r) { return r.json(); })
+        .then(function (j) { exFiles = (j && j.files) || []; renderDevExamples(); }).catch(function () { exFiles = null; });
+      return;
+    }
+    var box = $('dh_ex_list'), list = DEV_EX.filter(function (e) { return exFiles.indexOf(e[0]) >= 0; });
+    $('dh_ex').hidden = !list.length;
+    box.innerHTML = '';
+    list.forEach(function (e) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'dh-ex'; b.setAttribute('data-example', e[0]);
+      b.innerHTML = '<b>' + esc(t(e[1])) + '</b><code>' + e[0] + '</code><small>' + esc(/^home_/.test(e[2]) ? t(e[2]) : e[2]) + '</small>';
+      b.addEventListener('click', function () { openExample(e[0], b); });
+      box.appendChild(b);
+    });
+  }
+  $('dh_ex_all').addEventListener('click', function () { openExample('all'); });
+  function renderDevSide(s, ip) {
+    var bar = function (v) { return '<u><i style="width:' + Math.max(0, Math.min(100, parseInt(v, 10) || 0)) + '%"></i></u>'; };
+    var up = Math.floor(Number(s.uptime) || 0), rows = [['version', esc(s.version || '—')]];
+    if (s.serial) rows.push(['serial', esc(s.serial)]);
+    rows.push(['uptime', esc(up ? t('v2_uptime', Math.floor(up / 3600), Math.floor(up % 3600 / 60)) : '—')]);
+    if (s.temp) rows.push(['cpu', esc(s.temp)]);
+    if (s.mem != null) rows.push(['memory', bar(s.mem) + esc(s.mem + '%')]);
+    if (!PIBRAIN && s.battery != null && s.battery !== '') rows.push(['battery', bar(s.battery) + '<span>' + esc(s.battery + (s.dc ? ' · ' + t('home_dc') : '')) + '</span>']);
+    rows.push(['wifi', esc(s.ssid || '—')]);
+    if (s.wifi_ip) rows.push(['ip', esc(s.wifi_ip)]);
+    if (s.wired_ip) rows.push(['ethernet', esc(s.wired_ip)]);
+    $('dh_sys').innerHTML = rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('');
+    $('dh_host').textContent = $('dh_bar_host').textContent = 'pi@' + ip;
+    $('dh_conn').textContent = t(offline ? 'v2_disconnected' : 'v2_connected');
+    if (offline) $('dh_conn').setAttribute('data-off', ''); else $('dh_conn').removeAttribute('data-off');
+    $('dh_bar_ver').textContent = s.version || '';
+    $('dh_bar_cpu').textContent = s.temp ? 'CPU ' + s.temp : '';
+    $('dh_bar_mem').textContent = s.mem != null ? 'MEM ' + s.mem + '%' : '';
   }
 
   // 켜진 시간 도장 — 기기는 오프라인이라 날짜·시계를 못 믿는다(261123, 사용자). 날짜 대신 uptime(IDE 아래 상태 줄과 같은 글)
@@ -145,6 +234,7 @@
     if (offline) sub.setAttribute('data-off', ''); else sub.removeAttribute('data-off');
     sub.innerHTML = esc(PRODUCT) + ' · ' + esc(ip) + ' · <span class="home-dot"></span>' + esc(t(offline ? 'v2_disconnected' : 'v2_connected'));
 
+    renderDevSide(s, ip);
     $('st_ver').textContent = s.version || '';
     renderFoot(s);
     $('home_date').innerHTML = uptimeText(s.uptime);
@@ -168,6 +258,10 @@
     if (lkey === list.getAttribute('data-sig')) return;
     list.setAttribute('data-sig', lkey);
     list.innerHTML = '';
+    var dl = $('dh_recent'), dm = $('dh_models');
+    dl.innerHTML = dm.innerHTML = '';
+    $('dh_models_box').hidden = !models.length;
+    if (!recent.length) dl.innerHTML = '<div class="home-empty">' + esc(t('home_none')) + '</div>';
     if (!recent.length && !models.length) { list.innerHTML = '<div class="home-empty">' + esc(t('home_none')) + '</div>'; return; }
     recent.forEach(function (f) {
       var rel = String(f.path).replace(/^\/home\/pi\//, '');
@@ -178,11 +272,13 @@
       b.type = 'button'; b.className = 'home-li'; b.title = f.path;
       b.innerHTML = '<i class="' + (py ? 'fa-brands fa-python' : 'fa-solid fa-puzzle-piece') + '"></i><span>' +
         (dir ? '<small>' + esc(dir.replace(/\//g, ' › ')) + ' › </small>' : '') + esc(name) + '</span><em>' + esc(ago(f.mtime)) + '</em>';
-      b.addEventListener('click', function () {
+      function openFile() {
         store.set(LAST, 'code');
         location.href = location.origin + '/ide?open=' + encodeURIComponent(f.path);
-      });
+      }
+      b.addEventListener('click', openFile);
       list.appendChild(b);
+      dl.appendChild(devLine(rel, ago(f.mtime), openFile, f.path));
     });
     models.forEach(function (m) {
       var b = document.createElement('button');
@@ -191,7 +287,16 @@
       b.innerHTML = '<i class="fa-solid fa-graduation-cap"></i><span>' + esc(m.name) + '</span><em>' + esc(src) + ' · ' + esc(t('home_classes', m.classes)) + '</em>';
       b.addEventListener('click', function () { enter(APPS[2], null); });
       list.appendChild(b);
+      dm.appendChild(devLine('mymodel/' + m.name, src + ' · ' + t('home_classes', m.classes), function () { enter(APPS[2], null); }));
     });
+  }
+
+  function devLine(name, note, fn, title) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'dh-li'; b.title = title || name;
+    b.innerHTML = '<code>' + esc(name) + '</code><em>' + esc(note) + '</em>';
+    b.addEventListener('click', fn);
+    return b;
   }
 
   /* ── 창(설정 · 확인) ─────────────────────────────────────────────── */
@@ -261,15 +366,7 @@
     });
     Array.prototype.forEach.call(box.querySelectorAll('[data-style-pick]'), function (b) {
       b.addEventListener('click', function () {
-        var s = b.getAttribute('data-style-pick');
-        fetch(location.origin + '/ui_style', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ style: s }) })
-          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-          .then(function () {
-            if (window.PiboUI) PiboUI.setStyle(s);
-            Array.prototype.forEach.call(box.querySelectorAll('[data-style-pick]'), function (x) { x.setAttribute('aria-checked', String(x === b)); });
-            applyText();
-          })
-          .catch(function () { if (window.PiboUI) PiboUI.toast(t('home_style_fail'), 'error', 3000); });
+        saveStyle(b.getAttribute('data-style-pick'));
       });
     });
     (function () {
@@ -483,7 +580,7 @@
     scan();
   }
 
-  function render() { applyText(); renderApps(); renderSide(); }
+  function render() { applyText(); renderApps(); renderDevExamples(); renderSide(); }
 
   var timer = 0;
   function poll() {

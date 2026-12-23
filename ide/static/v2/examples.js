@@ -4,10 +4,12 @@
    파이보·PiBrain 같은 파일(제품은 <html data-product>). 기기의 /home/pi/examples 에 실제로 있는 파일만 보인다
    (서버 GET /examples_list). 목록에 없는 이름은 파일 이름으로 된 기본 카드.
    문구는 이 파일 안 ko/en(levels.js 와 같은 방식) — 영문판 델타가 늘지 않게.
+   dev: 1 은 성인·고등용 파이썬 예제(examples/dev_*.py, 261223) — 개발자 스타일 + 파이썬 모드에서만 맨 앞에 보인다(.py 는 블록으로 못 연다)
    예제를 더하거나 바꾸면 아래 EX 표도 고칠 것 */
 (function () {
   'use strict';
   var BRAIN = /brain/i.test(document.documentElement.getAttribute('data-product') || '');
+  var DEV = document.documentElement.getAttribute('data-style') === 'dev';
   var DIR = '/home/pi/examples';
 
   function L() { return (typeof lang !== 'undefined' && lang === 'en') ? 'en' : 'ko'; }
@@ -41,10 +43,25 @@
     touch: { ic: 'fa-hand-pointer', ko: '머리 터치·움직임 센서', en: 'Touch / motion sensor' },
     button: { ic: 'fa-circle-dot', ko: '버튼', en: 'Buttons' },
     screen: { ic: 'fa-display', ko: '로봇 화면', en: 'Robot screen' },
+    mic: { ic: 'fa-microphone', ko: '마이크', en: 'Microphone' },
+    model: { ic: 'fa-graduation-cap', ko: '내가 가르친 AI', en: 'Your own AI model' },
+    pc: { ic: 'fa-laptop', ko: 'PC나 태블릿', en: 'PC or tablet' },
   };
 
   // 예제 표 — 파일 이름(확장자 뺌) → 카드. lv 1~3, min 분(수업에서 열어 보고 한 번 고쳐 보는 데 드는 대략의 시간)
   var EX = {
+    dev_speed: { ic: 'fa-gauge-high', col: 'code', lv: 1, min: 20, need: ['camera'], dev: 1,
+      ko: { t: 'AI 속도 재기', d: 'AI 네 가지가 사진 한 장에 걸리는 시간과 메모리를 재요.', l: ['성능 측정', '중앙값', '메모리'] },
+      en: { t: 'Measure AI speed', d: 'Measure the time per photo and the memory of four AIs.', l: ['Benchmark', 'Median', 'Memory'] } },
+    dev_inspect: { ic: 'fa-clipboard-check', col: 'cls', lv: 2, min: 40, need: ['camera', 'model'], dev: 1,
+      ko: { t: '양품·불량 판정', d: '내가 가르친 AI로 판정하고 결과를 CSV로 남겨요.', l: ['분류 모델', '기준값', 'CSV'] },
+      en: { t: 'Good or bad part', d: 'Judge parts with your own AI and save the results as CSV.', l: ['Classifier', 'Threshold', 'CSV'] } },
+    dev_voice: { ic: 'fa-microphone-lines', col: 'chat', lv: 3, min: 60, need: ['mic', 'speaker'], dev: 1,
+      ko: { t: '음성 비서', d: '듣기·대화·말하기를 잇고 어디가 느린지 재요.', l: ['STT', 'LLM', 'TTS'] },
+      en: { t: 'Voice assistant', d: 'Connect listening, chat and speech, and find the slow part.', l: ['STT', 'LLM', 'TTS'] } },
+    dev_api: { ic: 'fa-server', col: 'tools', lv: 3, min: 60, need: ['camera', 'speaker', 'pc'], dev: 1,
+      ko: { t: '로봇 API 서버', d: '다른 컴퓨터에서 말하기·보기·불빛을 시켜요.', l: ['FastAPI', 'REST', '열쇠'] },
+      en: { t: 'Robot API server', d: 'Let another computer make the robot speak, look and light up.', l: ['FastAPI', 'REST', 'API key'] } },
     basic: { ic: 'fa-play', col: 'code', lv: 1, min: 5, need: [],
       ko: { t: '처음 프로그램', d: '글자를 출력하고, 조건에 따라 다른 말을 해요.', l: ['출력', '만약'] },
       en: { t: 'First program', d: 'Print text and choose what to say with a condition.', l: ['Print', 'If'] } },
@@ -86,7 +103,7 @@
       ko: { t: '날씨와 뉴스', d: '인터넷에서 날씨·뉴스를 받아 읽어 줘요.', l: ['함수', '정보 모으기'] },
       en: { t: 'Weather and news', d: 'Get the weather and news from the internet and read them.', l: ['Functions', 'Collect'] } },
   };
-  var ORDER = ['basic', 'gugudan', 'speech_tts', 'motion', 'vision_bitmap', 'device', 'vision_face2', 'vision_hand',
+  var ORDER = ['dev_speed', 'dev_inspect', 'dev_voice', 'dev_api', 'basic', 'gugudan', 'speech_tts', 'motion', 'vision_bitmap', 'device', 'vision_face2', 'vision_hand',
     'vision_marker', 'vision_face1', 'vision_object', 'collect'];
   var COLOR = { code: 'code', chat: 'chat', tools: 'tools', play: 'play', kids: 'kids', cls: 'cls', help: 'help' };
 
@@ -166,6 +183,7 @@
     if (files === null) { grid.innerHTML = '<p class="v2-ex__msg">' + esc(ui('loading')) + '</p>'; return; }
     var list = files.filter(function (f) {
       var e = EX[f.replace(/\.[^.]+$/, '')];
+      if (e && e.dev && (!DEV || isBlock())) return false;
       return !e || !e.only || e.only === (BRAIN ? 'pibrain' : 'pibo');
     });
     list.sort(function (a, b) {
@@ -258,6 +276,24 @@
     var m = document.getElementById('more_menu'); if (m) m.removeAttribute('open');
     open();
   });
+
+  // 개발자 대문의 [파이썬 예제](261223)는 /ide?example=<파일> 로 온다(전체 보기는 ?example=all). 처음 init(지난번 파일)이 끝난 뒤에
+  // 갤러리에서 누른 것과 같이 연다 — ide.js 11) ?open= 과 같은 순서(init 을 놓치면 2.5초 뒤)
+  (function fromHome() {
+    var f = null;
+    try { f = new URLSearchParams(location.search).get('example'); } catch (e) { f = null; }
+    if (!f || typeof socket === 'undefined' || !/^(all|[\w-]+\.(py|json))$/.test(f)) return;
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* 무시 */ }
+    var done = false;
+    function go() {
+      if (done) return;
+      done = true;
+      setMode('python');
+      if (f === 'all') open(); else openEx(f);
+    }
+    var fallback = setTimeout(go, 2500);
+    socket.on('init', function () { if (!done) { clearTimeout(fallback); setTimeout(go, 400); } });
+  })();
 
   window.PiboExamples = { open: open, close: close, table: EX };
   // 언어를 바꾸면 열린 갤러리를 다시 그린다

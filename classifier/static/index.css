@@ -328,3 +328,6 @@ html[data-theme="dark"] .curve { --curve-loss: #3794ff; --curve-acc: #89d185; }
 html[data-style="dev"] .confusion td .pct { display: inline; margin-left: 4px; font-size: 10.5px; font-weight: 400; opacity: .95; }
 html[data-style="dev"] .confusion td, html[data-style="dev"] .confusion th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 @media (max-width: 1100px) { .cls-tabs { margin-left: 4px; } .cls-tabs > button { padding: 0 8px; gap: 5px; } }   /* 영문 태블릿(1024)에서 언어 칸이 잘렸다(261222) */
+
+/* 개발자 스타일(261223, 사용자 승인 시안) — 할 일 문장도 본문 크기로 */
+html[data-style="dev"] #step_say { font-size: 15px !important; font-weight: 400 !important; }

@@ -423,7 +423,7 @@ head -n1 ide/static/ko2en.js tools/static/ko2en.js classifier/static/ko2en.js
                                                                # 경로가 /home/pi/openpibo-os/openpibo/ 여야 한다
 ls -l system/hotspot.sh system/conwifi.sh system/setup_country.sh \
       system/setup_openpibo_src.sh system/booting.py system/init test/test
-ls /home/pi/examples/                                          # main 11개 / global 10개 (collect.json 없음)
+ls /home/pi/examples/                                          # main 11개 / global 10개 (collect.json 없음(+ dev_*.py 4개))
 
 echo "===== 서비스 ====="
 systemctl is-active ide booting                                # active active

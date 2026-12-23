@@ -274,20 +274,60 @@ html[data-theme="dark"] .home { --hl: rgba(214, 170, 60, .38); --grid: transpare
 @media (max-width: 1100px) { .home-foot { margin-top: -12px; padding: 0 24px 24px; } }
 @media (max-width: 600px) { .home-foot { padding: 0 12px 20px; gap: 4px 12px; } }
 
-/* 개발자 스타일(261126) — 활동지 장식 끄기(철 구멍·여백선·형광펜·도장 기울기·메모지·캐릭터 그림). 제목 문구는 home.js 가 바꾼다 */
-html[data-style="dev"] .home { --grid: transparent; --hl: transparent; --pen: var(--v2-accent); --pen-t: var(--v2-accent-t); --pen-t2: var(--v2-line); --pen-ink: var(--v2-accent-ink); }
-html[data-style="dev"] .act--play, html[data-style="dev"] .act--admin { --pen: var(--v2-accent); --pen-t: var(--v2-accent-t); --pen-t2: var(--v2-line); --pen-ink: var(--v2-accent-ink); }
-html[data-style="dev"] .sheet { border-radius: 6px; padding: 20px 24px 24px; box-shadow: none !important; }
-html[data-style="dev"] .home-app__art { display: none !important; }
-html[data-style="dev"] .sheet__head { padding-bottom: 14px; }
-html[data-style="dev"] .sheet__title h1, html[data-style="dev"] .act__h b, html[data-style="dev"] .act__no, html[data-style="dev"] .sheet__date b { font-family: var(--font-ui); }
-html[data-style="dev"] .sheet__title h1 { font-size: 22px; }
-html[data-style="dev"] .sheet__date { border-radius: 4px; border-color: var(--v2-line); }
-html[data-style="dev"] .act__no { width: 22px; height: 22px; border-radius: 4px; font-size: 13px; }
-html[data-style="dev"] .act__h b { font-size: 15px; }
-html[data-style="dev"] .home-app { border-radius: 6px !important; box-shadow: none !important; }
-html[data-style="dev"] .home-app__nic { font-size: 18px; color: var(--v2-accent) !important; }
-html[data-style="dev"] .home-run { border-radius: 3px; }
-html[data-style="dev"] .memo { border-radius: 6px; box-shadow: none; }
-html[data-style="dev"] .home-side > * { border-radius: 6px; box-shadow: none; }
-html[data-style="dev"] .home-app__ic, html[data-style="dev"] .act__grid--list .home-app__ic { border-radius: 6px; box-shadow: none; }
+/* [기본 | 개발자](261223, 사용자) — 위쪽 줄 맨 왼쪽 */
+.home-mode { flex: none; display: inline-flex; margin-right: 8px; border: 1px solid var(--v2-line-2); border-radius: 8px; overflow: hidden; }
+.home-mode button { height: 30px; padding: 0 12px; border: 0; background: none; color: var(--v2-frame-ink); font-size: 14px; cursor: pointer; white-space: nowrap; }
+.home-mode button[aria-checked="true"] { background: var(--v2-dark); color: var(--v2-on-dark); font-weight: 700; cursor: default; }
+.home-mode button:focus { outline: 2px solid var(--v2-focus); outline-offset: -2px; }
+html[data-style="dev"] .home-mode { border-radius: 3px; } html[data-style="dev"] .home-mode button { height: 26px; }
+@media (pointer: coarse) { .home-mode button, html[data-style="dev"] .home-mode button { height: 38px; } }
+.pb-header .home-mode button::after { display: none; }   /* 이미 38px 라 키트의 넓은 누르는 칸이 필요 없다(옆 버튼과 겹침) */
+@media (max-width: 480px) { .home-mode { margin-right: 2px; } .home-mode button { padding: 0 8px; } #dh_bar_ver { display: none; } }
+
+/* ══ 개발자 스타일의 대문 (261223, 사용자 승인 시안) — 활동지 대신 앱 목록 표 · 파이썬 예제 · 시스템 · 아래 상태 줄. 캐릭터·카드 없음 ══ */
+.dh, .dh-bar { display: none; }
+html[data-style="dev"] .home-wrap, html[data-style="dev"] .home-foot { display: none; }
+html[data-style="dev"] .dh-bar { display: flex; }
+html[data-style="dev"] .dh { --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "D2Coding", monospace;
+  display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 0 32px; align-items: start; max-width: 1480px; margin: 0 auto; padding: 16px 24px 28px; font-size: 14px; color: var(--v2-ink); }
+.dh button { color: inherit; font-size: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
+.dh button:focus { outline: 2px solid var(--v2-focus); outline-offset: -2px; }
+.dh code, .dh dl { font-family: var(--mono); font-size: 13px; }
+.dh section + section { margin-top: 22px; }
+.dh h2 { display: flex; justify-content: space-between; align-items: center; margin: 0; min-height: 30px; font-size: 13px; font-weight: 700; color: var(--v2-ink-3); }
+.dh h2 button { font-weight: 400; color: var(--v2-accent-ink); min-height: 30px; }
+.dh h2 button:hover { text-decoration: underline; }
+.dh__top { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--v2-line); }
+.dh__top h1 { margin: 0; font-size: 20px; font-weight: 700; }
+.dh__host { font: 13px var(--mono); color: var(--v2-ink-3); }
+.dh__conn, .dh-app__s[data-on] { color: var(--v2-green-ink) !important; font-size: 13px; }
+.dh__conn::before, .dh-app__s[data-on]::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: currentColor; }
+.dh__conn[data-off] { color: var(--v2-red-ink) !important; }
+.dh__btns { margin-left: auto; display: flex; gap: 10px; }
+.dh .dh__btn { height: 32px; padding: 0 14px; border: 1px solid var(--v2-line-2); border-radius: 3px; white-space: nowrap; }
+.dh__btn i { margin-right: 8px; color: var(--v2-ink-3); }
+.dh .dh__btn:hover { background: var(--v2-hover); }
+.dh__apps { border-top: 1px solid var(--v2-line); }
+.dh .dh-app { display: grid; grid-template-columns: 24px 132px minmax(0, 1fr) 76px 104px 12px; align-items: center; gap: 0 12px; width: 100%; min-height: 52px; padding: 6px 12px; border-bottom: 1px solid var(--v2-line); }
+.dh .dh-app:hover, .dh .dh-app[data-go] { background: var(--v2-accent-t); }
+.dh-app > i:first-child { color: var(--v2-accent); font-size: 16px; } .dh-app > i:last-child { font-size: 12px; color: var(--v2-ink-3); }
+.dh-app b { font-size: 15px; } .dh-app__d { color: var(--v2-ink-2); line-height: 1.4; }
+.dh-app__p { font: 13px var(--mono); color: var(--v2-ink-3); } .dh-app__s { font-size: 13px; color: var(--v2-ink-3); white-space: nowrap; }
+.dh__ex { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.dh .dh-ex { display: flex; flex-direction: column; gap: 5px; padding: 12px 14px 13px; border: 1px solid var(--v2-line-2); border-radius: 3px; }
+.dh .dh-ex:hover, .dh .dh-ex[data-go] { border-color: var(--v2-accent); background: var(--v2-accent-t); }
+.dh-ex code { color: var(--v2-accent-ink); } .dh-ex small { font-size: 13px; color: var(--v2-ink-3); }
+.dh dl { margin: 0; padding: 6px 0; border-top: 1px solid var(--v2-line); border-bottom: 1px solid var(--v2-line); display: grid; grid-template-columns: 88px minmax(0, 1fr); line-height: 27px; }
+.dh dt { color: var(--v2-ink-3); } .dh dd { margin: 0; display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.dh dd u { flex: 0 1 110px; height: 4px; background: var(--v2-meter); } .dh dd > span { flex: none; white-space: nowrap; } .dh dd u i { display: block; height: 4px; background: var(--v2-accent); }
+.dh__list { border-top: 1px solid var(--v2-line); }
+.dh .dh-li { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 34px; padding: 0 2px; border-bottom: 1px solid var(--v2-line); }
+.dh .dh-li:hover { background: var(--v2-hover); }
+.dh-li code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dh-li em { flex: none; font-style: normal; font-size: 13px; color: var(--v2-ink-3); }
+@media (pointer: coarse) { .dh .dh-li { min-height: 42px; } .dh .dh__btn { height: 40px; } .dh h2 button { min-height: 40px; } }
+@media (max-width: 1199px) { html[data-style="dev"] .dh { grid-template-columns: minmax(0, 1fr) 300px; gap: 0 24px; } .dh__ex { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dh .dh-app { grid-template-columns: 24px 112px minmax(0, 1fr) 62px 86px 12px; gap: 0 10px; } }
+@media (max-width: 900px) { html[data-style="dev"] .dh { grid-template-columns: minmax(0, 1fr); } .dh__side { margin-top: 22px; } }
+@media (max-width: 600px) { html[data-style="dev"] .dh { padding: 14px 14px 24px; } .dh__btns { margin-left: 0; }
+  .dh .dh-app { grid-template-columns: 24px minmax(0, 1fr) auto 12px; } .dh-app__p { display: none; } .dh-app b { grid-column: 2; } .dh-app__d { grid-column: 2; grid-row: 2; font-size: 13px; }
+  .dh-app__s { grid-column: 3; grid-row: 1 / 3; } .dh-app > i:last-child { grid-column: 4; grid-row: 1 / 3; } .dh-app > i:first-child { grid-row: 1 / 3; } }
