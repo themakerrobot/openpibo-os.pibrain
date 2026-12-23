@@ -243,16 +243,8 @@
   function openEx(file) {
     if (!file || typeof socket === 'undefined') return;
     var path = DIR + '/' + file;
-    var dirty = !!(document.getElementById('codecheck') || {}).innerHTML;
-    var cur = (document.getElementById('codepath') || {}).textContent || '';
-    var ask = (dirty && cur && typeof confirm_popup === 'function')
-      ? Promise.resolve(confirm_popup(translations['confirm_save_file'][lang](cur))) : Promise.resolve(false);
-    ask.then(function (save) {
-      if (save) {
-        var code = (typeof workspace !== 'undefined' && isBlock())
-          ? JSON.stringify(Blockly.serialization.workspaces.save(workspace)) : codeEditor.getValue();
-        socket.emit('save', { codepath: cur, codetext: code });
-      }
+    Promise.resolve(typeof askSaveOpen === 'function' ? askSaveOpen() : true).then(function (ok) {
+      if (ok === false) return;   // 쓰던 것을 새 파일로 저장하려다 [취소]
       // 원본(/home/pi/examples)을 바로 열면 학생이 고쳐 저장할 때 예제가 바뀌었다(261126).
       // 서버가 내용만 읽어 code 폴더의 새 이름(같은 이름이 있으면 이름_1)으로 연다 — 저장해야 파일이 생긴다
       if (!/\.json$/i.test(file)) { setMode('python'); socket.emit('load_example', file); return; }   // .py 예제는 블록으로 못 연다

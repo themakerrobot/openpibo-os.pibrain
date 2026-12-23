@@ -118,7 +118,7 @@
       socket.emit('load', path);
     };
     // 열린 파일에 저장 안 한 게 있으면 먼저 묻는다(index.js — 서랍에서 열 때와 같다)
-    if (typeof askSaveOpen === 'function') Promise.resolve(askSaveOpen()).then(go, go); else go();
+    if (typeof askSaveOpen === 'function') Promise.resolve(askSaveOpen()).then(function (ok) { if (ok !== false) go(); }, go); else go();
   }
   function openFind() {
     if (typeof socket === 'undefined') return;
@@ -151,14 +151,13 @@
   window.PiboFind = { open: openFind };
 
   /* ── 개발자 스타일 시작 화면 · 아래 상태 줄 (261222, 사용자 승인 시안) ─────────────────
-     파일을 안 열었을 때: pi@<IP>:~/code$ · START(새 파일·찾기·예제·내 파일) · RECENT(최근 파일) · 예시 코드.
+     파일을 안 열었을 때: pi@<IP>:~/code$ · START(새 파일·찾기·예제·내 파일) · RECENT(최근 파일). 예시 코드 상자는 산만해서 뺐다(261223, 사용자).
      누르는 처리는 ide.js 3-1 의 [data-start] 를 같이 쓴다. 상태 줄은 키트 devBar — 온도·메모리는 30초마다 */
   if (DEV && window.PiboUI) (function () {
     var host = $id('v2_start'), info = null;
     var W = { ko: { start: '시작', recent: '최근 파일', find: '파일 찾기', none: '아직 저장한 파일이 없어요.', py: '파이썬', block: '블록', line: '줄', col: '칸' },
               en: { start: 'Start', recent: 'Recent', find: 'Find a file', none: 'No saved files yet.', py: 'Python', block: 'Blocks', line: 'Ln', col: 'Col' } };
     var w = function (k) { return W[(typeof lang !== 'undefined' && W[lang]) ? lang : 'ko'][k]; };
-    var CODE = "from openpibo.vision_camera import Camera\nfrom openpibo.vision_detect import Detect\n\ncamera, detect = Camera(), Detect()\nimg = camera.read()\nprint(detect.detect_object(img))";
     var box = document.createElement('div'); box.className = 'v2-dstart'; box.id = 'v2_dstart';
     if (host) host.appendChild(box);
     function ago(ts) {
@@ -173,8 +172,7 @@
         '<div class="v2-dstart__cols"><section><h2>' + w('start') + '</h2>' +
         row('new', 'fa-file-circle-plus', t(isBlock() ? 'v2_start_new' : 'v2_start_new_py')) + row('find', 'fa-magnifying-glass', w('find'), MOD + 'P') +
         row('example', 'fa-lightbulb', t('v2_start_ex')) + row('open', 'fa-folder-open', t('v2_start_open')) +
-        '</section><section><h2>' + w('recent') + '</h2><div class="v2-dstart__rec"></div></section></div>' +
-        '<div class="v2-dstart__code"><pre class="pb-code">' + CODE.split('\n').map(function (l, i) { return '<b>' + (i + 1) + '</b>' + PiboUI.pyHtml(l); }).join('\n') + '</pre></div>';
+        '</section><section><h2>' + w('recent') + '</h2><div class="v2-dstart__rec"></div></section></div>';
       var rb = box.querySelector('.v2-dstart__rec');
       rec.forEach(function (f) {
         var b = document.createElement('button'); b.type = 'button';

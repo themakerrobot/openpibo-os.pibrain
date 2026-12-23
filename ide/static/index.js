@@ -71,6 +71,8 @@ async function confirm_popup(message, opts = {}) {
     msgElement.textContent = message;
     const okText = okButton.querySelector('[data-key]') || okButton;
     okText.textContent = opts.okLabel || t('confirm');
+    const noText = cancelButton.querySelector('[data-key]') || cancelButton, noWas = noText.textContent;
+    if (opts.cancelLabel) noText.textContent = opts.cancelLabel;
     okButton.classList.toggle('is-danger', !!opts.danger);
     popupElement.style.display = 'flex'; // 팝업 표시
     (opts.danger ? cancelButton : okButton).focus();
@@ -92,6 +94,7 @@ async function confirm_popup(message, opts = {}) {
       okButton.removeEventListener('click', okHandler);
       cancelButton.removeEventListener('click', cancelHandler);
       okText.textContent = t('confirm');
+      noText.textContent = noWas;
       okButton.classList.remove('is-danger');
       hidePopups();
     };
@@ -225,13 +228,59 @@ function isPathOrInside(path, target) {
 // 열린 파일에 저장 안 한 것이 있으면 저장할지 묻는다(261126). 새 파일을 만들거나, 열린 파일의 이름을 바꾸거나 옮기기 전에 —
 // 전엔 파이썬 모드의 새 파일만 물었고, 이름 바꾸기·옮기기는 고친 것을 묻지 않고 편집기를 비웠다
 async function askSaveOpen() {
+  // 다른 파일을 열기 전에 저장 안 한 것을 묻는다. 돌려준 값이 false 면 열지 않는다(새 이름을 적다가 [취소]).
+  // 파일 없이 쓰던 것도 묻는다(261223 — 전엔 묻지 않고 덮어썼거나 이름 없는 "" 를 저장한다고 했다)
   const p = $("#codepath").text();
-  if (!p) return;
-  const block = [...codeTypeBtns].some((el) => el.classList.contains("checked") && el.name == "block");
-  const now = block ? JSON.stringify(Blockly.serialization.workspaces.save(workspace)) : codeEditor.getValue();
-  if (now == (block ? saveBlock : saveCode)) return;
-  if (await confirm_popup(translations['confirm_save_file'][lang](p)))
-    socket.emit("save", { codepath: p, codetext: now });
+  if (!openDirty()) return true;
+  const btn = { okLabel: t("save"), cancelLabel: t("ok_no_save") };   // 여기서 [취소]는 '버리고 연다'는 뜻이라 단추에 그대로 적는다(261223)
+  if (!p) return (await confirm_popup(t("confirm_save_new"), btn)) ? await saveAsNew() : true;
+  if (await confirm_popup(translations['confirm_save_file'][lang](p), btn))
+    socket.emit("save", { codepath: p, codetext: editorText() });
+  return true;
+}
+const isBlockMode = () => [...codeTypeBtns].some((el) => el.classList.contains("checked") && el.name == "block");
+const editorText = () => isBlockMode() ? JSON.stringify(Blockly.serialization.workspaces.save(workspace)) : codeEditor.getValue();
+function openDirty() {
+  const now = editorText();
+  if (isBlockMode()) return now != saveBlock;
+  return now != saveCode && !(!$("#codepath").text() && !now.trim());
+}
+// 새 파일 이름 묻기 — 서랍 [새 파일]과 파일 없이 쓴 것을 저장할 때 같이 쓴다. 못 쓰는 이름이면 null
+async function askFileName() {
+  let name = await prompt_popup(translations['check_newfile_name'][lang]);
+  if (name == null) return null;
+  name = name.trim();
+  if (name == "") { await alert_popup(translations['check_newfile_name'][lang]); return null; }
+  if (name.length > MAX_FILENAME_LENGTH) { await alert_popup(translations['name_size_limit'][lang](MAX_FILENAME_LENGTH)); return null; }
+  if (badName(name)) { await alert_popup(t("err_bad_name")); return null; }
+  // 확장자가 없으면 지금 모드에 맞춰 붙인다(261126) — 블록 .json · 파이썬 .py. 처음 화면의 [이어서 하기]·예제 목록이 확장자로 고른다
+  if (!/\.[A-Za-z0-9]+$/.test(name)) name += isBlockMode() ? ".json" : ".py";
+  return name;
+}
+// 파일 없이 쓴 것을 새 파일로 저장한다(261223). 같은 이름이 있으면 서버가 이름_1 로 — 남의 파일을 덮어쓰지 않는다
+async function saveAsNew(given) {
+  let name = given || await askFileName();
+  if (!name) return false;
+  const block = isBlockMode(), snap = editorText();
+  name = name.replace(block ? /\.py$/i : /\.json$/i, block ? ".json" : ".py");
+  let dir = CURRENT_DIR && CURRENT_DIR.length ? CURRENT_DIR.join("/") : "";
+  if (!dir || dir.replace(/\/+$/, "") == "/home/pi/examples") dir = "/home/pi/code";   // 예제 폴더에는 넣지 않는다
+  const r = await new Promise((done) => { const tm = setTimeout(() => done(null), 8000); socket.emit("save_new", { codepath: dir + "/" + name, codetext: snap }, (x) => { clearTimeout(tm); done(x); }); });
+  if (!r || !r.path) { if (!r) await alert_popup(t("err_save", "timeout")); return false; }   // 다른 이유는 서버가 알렸다
+  if (block) saveBlock = snap; else saveCode = snap;
+  $("#codepath").text(r.path);
+  if (block) update_block(); else CodeMirror.signal(codeEditor, "change");
+  PiboUI.toast(t("saved"), "ok");
+  return true;
+}
+// 열린 파일이 없을 때 [저장]·[실행]·Ctrl+S — 쓴 것이 있으면 이름을 물어 저장하고, 없으면 예전처럼 안내만
+let naming = null;   // 편집기의 Ctrl+S 는 편집기와 문서가 둘 다 받는다 — 이름은 한 번만 묻는다
+async function needFile() {
+  if ($("#codepath").text() != "") return true;
+  if (naming) return naming;
+  if (openDirty()) { naming = saveAsNew().finally(() => { naming = null; }); return naming; }
+  await alert_popup(translations['nofile'][lang]);
+  return false;
 }
 const MAX_FILE_NUMBER = 10;
 // 파일·폴더 이름 하나로 쓸 수 없는 것(261126 — 서버 bad_name 과 같은 규칙): 경로 구분 / \ , 숨김(. 으로 시작)
@@ -247,10 +296,7 @@ const codeEditor = CodeMirror.fromTextArea(
     theme: "cobalt",
     extraKeys: {
       "Ctrl-S": async (instance) => {
-        if ($("#codepath").text() == "") {
-          await alert_popup(translations['nofile'][lang]);
-          return;
-        }
+        if ($("#codepath").text() == "") { await needFile(); return; }
         saveCode = codeEditor.getValue();
         CodeMirror.signal(codeEditor, "change");
         socket.emit("save", { codepath: $("#codepath").text(), codetext: saveCode });
@@ -588,11 +634,8 @@ codeEditor.on("change", function () {
 });
 
 execute.addEventListener("click", async function () {
+  if (!(await needFile())) return;
   let filepath = $("#codepath").text();
-  if (filepath == "") {
-    await alert_popup(translations['nofile'][lang]);
-    return;
-  }
 
   let codetype = "";
   let codepath = "";
@@ -755,18 +798,7 @@ socket.on("update_file_manager", (d) => {
                   codeTypeBtns.forEach((el) => {
                     if (el.classList.value.includes("checked")) codetype = el.name;
                   });
-                  if (codetype == "block") {
-                    if (saveBlock != JSON.stringify(Blockly.serialization.workspaces.save(workspace))) {
-                      if (await confirm_popup(translations['confirm_save_file'][lang]($("#codepath").text())))
-                        socket.emit("save", { codepath: $("#codepath").text(), codetext: JSON.stringify(Blockly.serialization.workspaces.save(workspace)) });
-                    }
-                  }
-                  else {
-                    if (saveCode != codeEditor.getValue()) {
-                      if (await confirm_popup(translations['confirm_save_file'][lang]($("#codepath").text())))
-                        socket.emit("save", { codepath: $("#codepath").text(), codetext: codeEditor.getValue() });
-                    }
-                  }
+                  if ((await askSaveOpen()) === false) return;
                   // 파이썬 파일은 블록으로 못 연다 — 파이썬으로 바꿔서 연다(261222, 전엔 '블록을 불러오지 못했어요' 만 떴다. Ctrl+P·대문과 같게)
                   if (codetype == "block" && ext.toLowerCase() == "py") document.querySelector("div[name=codetype] button[name=python]").click();
                   socket.emit("load", filepath);
@@ -909,24 +941,11 @@ $("#log").on("click", function () {
 });
 
 $("#add_file").on("click", async function () {
-  let name = await prompt_popup(translations['check_newfile_name'][lang]);
-  if (name != null) {
-    if (name == "") {
-      await alert_popup(translations['check_newfile_name'][lang]);
-      return;
-    }
-
-    name = name.trim()//.replace(/ /g, "_");
-    if (name.length > MAX_FILENAME_LENGTH) {
-      await alert_popup(translations['name_size_limit'][lang](MAX_FILENAME_LENGTH));
-      return;
-    }
-    if (badName(name)) { await alert_popup(t("err_bad_name")); return; }
-    // 확장자가 없으면 지금 모드에 맞춰 붙인다(261126) — 블록 .json · 파이썬 .py. 처음 화면의 [이어서 하기]·예제 목록이 확장자로 고른다
-    if (!/\.[A-Za-z0-9]+$/.test(name)) name += [...codeTypeBtns].some((el) => el.classList.contains("checked") && el.name == "block") ? ".json" : ".py";
-    await askSaveOpen();
-    socket.emit('add_file', CURRENT_DIR.join("/") + "/" + name);
-  }
+  const name = await askFileName();
+  if (!name) return;
+  if (!$("#codepath").text() && openDirty()) { await saveAsNew(name); return; }   // 파일 없이 쓰던 것은 그 이름으로 저장
+  await askSaveOpen();
+  socket.emit('add_file', CURRENT_DIR.join("/") + "/" + name);
 });
 
 // 업로드 공통 로직 (버튼 선택 / 드래그앤드롭 공용)
@@ -1036,12 +1055,7 @@ $("#theme_check").on("change", function () {
 });
 
 $("#save").on("click", async function () {
-  let filepath = $("#codepath").text();
-
-  if (filepath == "") {
-    await alert_popup(translations['nofile'][lang]);
-    return;
-  }
+  if ($("#codepath").text() == "") { await needFile(); return; }
   let codetype = "";
   codeTypeBtns.forEach((el) => {
     if (el.classList.value.includes("checked")) codetype = el.name;
@@ -1232,12 +1246,7 @@ workspace.addChangeListener((event) => {
 $(document).keydown(async (evt) => {
   if ((evt.which == '115' || evt.which == '83') && (evt.ctrlKey || evt.metaKey)) {
     evt.preventDefault();
-    let filepath = $("#codepath").text();
-
-    if (filepath == "") {
-      await alert_popup(translations['nofile'][lang]);
-      return;
-    }
+    if ($("#codepath").text() == "") { await needFile(); return; }
     let codetype = "";
     codeTypeBtns.forEach((el) => {
       if (el.classList.value.includes("checked")) codetype = el.name;

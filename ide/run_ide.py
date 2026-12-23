@@ -1459,6 +1459,37 @@ async def handle_save(sid, d):
   except Exception as err:
     await app.sio.emit('update', {'dialog': save_err(err, 'err_save'), 'detail': str(err)}, to=sid)
 
+@app.sio.on('save_new')
+async def handle_save_new(sid, d):
+  """파일 없이 쓴 것을 새 파일로 저장한다(261223). 같은 이름이 있으면 이름_1 — 덮어쓰지 않는다. {'path'} 를 돌려준다(실패는 알림)"""
+  global codeText, codePath
+  path = d.get('codepath') if isinstance(d, dict) else None
+  text = d.get('codetext') if isinstance(d, dict) else None
+  why = None
+  if not isinstance(path, str) or not isinstance(text, str) or user_path(path) is None or bad_name(os.path.basename(path)):
+    why = 'err_invalid_path'
+  elif is_protect(path) or is_protect(os.path.dirname(path)):
+    why = 'err_save_protected'
+  elif usb_missing(path):
+    why = 'err_copy_no_usb'
+  if why:
+    await app.sio.emit('update', {'dialog': why}, to=sid)
+    return {'path': ''}
+  folder = os.path.dirname(path)
+  try:
+    async with save_lock:
+      os.makedirs(folder, exist_ok=True)
+      path = os.path.join(folder, _free_name(folder, os.path.basename(path)))
+      await run_blocking(write_user_file, path, text)
+      codeText, codePath = text, path
+    shutil.chown(folder, user='pi', group='pi')
+    if folder == PATH.rstrip('/'):
+      await app.sio.emit('update_file_manager', {'data': read_directory(PATH), 'path': PATH}, to=sid)
+    return {'path': path}
+  except Exception as err:
+    await app.sio.emit('update', {'dialog': save_err(err, 'err_save'), 'detail': str(err)}, to=sid)
+    return {'path': ''}
+
 async def execute(EXEC, codepath):
   # 실행 로그 프로토콜
   #   {'record': 전체}      — 시작할 때(그리고 실행 중에 붙은 화면에) 한 번. 터미널을 갈아끼운다
