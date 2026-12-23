@@ -79,7 +79,7 @@ One robot is used from one screen at a time. If it is open on another tablet or 
   - [Open an example] shows the examples as **cards** (title, what you learn, level ★, time, what you need); tap a card to open it as **a new file in the code folder** — as blocks in Blocks, as Python code (`.py`) in Python (the file is created when you save, and the original example stays the same)
   - With the **Developer** screen style, Python also shows these examples first: `Measure AI speed` · `Good or bad part` (CSV record) · `Voice assistant` · `Robot API server`
   - After a file is open, use [⋯] → [Open an example] at the top ([Show folder] opens the examples folder in the drawer).
-  Once a file is open, the editor bar shows the folder and name, like `code › hand.json` (hover to see the full path)
+  - Once a file is open, the editor bar shows the folder and name, like `code › hand.json` (hover to see the full path)
 - **Run panel on the right**: **[Run] [Stop]** with the run status, screen output (pictures sent with the `Show image … on the monitor` block), program output and sending input to the program.
   The button at the right end of the editor bar hides or shows it. When hidden, a slim bar with **[Run] · [Stop] · [Output]** stays on the right ([Output] or running a program opens the panel again).
   On narrow screens such as tablets (under 1280px) it starts hidden to give the blocks more room
@@ -93,7 +93,7 @@ One robot is used from one screen at a time. If it is open on another tablet or 
 
 - **Python**: the `openpibo` package gives you every piBrain feature. `print` goes to [Output] on the right and `input` reads from the input box below it.
   See **Python** on the left for the API
-- **Shortcuts**: Ctrl+S saves · Ctrl+Enter runs (⌘ on a Mac). If you close or reload the tab without saving, the browser asks once
+- **Shortcuts**: Ctrl+S saves · Ctrl+Enter runs · Ctrl+. stops · Ctrl+P finds a file (⌘ on a Mac). If you close or reload the tab without saving, the browser asks once
 - Programs run inside piBrain. Press [Stop] to stop one
 
 (app-tools)=
