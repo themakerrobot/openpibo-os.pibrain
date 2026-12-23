@@ -319,7 +319,7 @@ html[data-style="dev"] .dh { --mono: ui-monospace, SFMono-Regular, Menlo, Consol
 .dh-ex code { color: var(--v2-accent-ink); } .dh-ex small { font-size: 13px; color: var(--v2-ink-3); }
 .dh dl { margin: 0; padding: 6px 0; border-top: 1px solid var(--v2-line); border-bottom: 1px solid var(--v2-line); display: grid; grid-template-columns: 88px minmax(0, 1fr); line-height: 27px; }
 .dh dt { color: var(--v2-ink-3); } .dh dd { margin: 0; display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
-.dh dd u { flex: 0 1 110px; height: 4px; background: var(--v2-meter); } .dh dd u i { display: block; height: 4px; background: var(--v2-accent); }
+.dh dd u { flex: 0 1 110px; height: 4px; background: var(--v2-meter); } .dh dd > span { flex: none; white-space: nowrap; } .dh dd u i { display: block; height: 4px; background: var(--v2-accent); }
 .dh__list { border-top: 1px solid var(--v2-line); }
 .dh .dh-li { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 34px; padding: 0 2px; border-bottom: 1px solid var(--v2-line); }
 .dh .dh-li:hover { background: var(--v2-hover); }

@@ -109,7 +109,7 @@
     var ring = runApp || store.get(LAST) || '';
     // 10초마다 상태를 받을 때 바뀐 게 없으면 그대로 둔다(261126) — 전엔 매번 카드 8장을 새로 만들어
     // 등장 움직임이 다시 돌고(깜빡임) 키보드 포커스가 풀렸다
-    var key = [typeof lang !== 'undefined' ? lang : '', ring, runApp, isDev()].join('|');
+    var key = [typeof lang !== 'undefined' ? lang : '', ring, runApp, isDev(), offline].join('|');
     if (key === renderApps.key) return;
     renderApps.key = key;
     ['make', 'play', 'admin'].forEach(function (sec) { $('apps_' + sec).innerHTML = ''; });
@@ -149,7 +149,7 @@
         b.className = 'dh__btn';
         b.innerHTML = '<i class="fa-solid ' + a.icon + '"></i><span>' + esc(t(a.id === 'guide' ? 'home_dev_guide' : a.name)) + '</span>';
       } else {
-        var on = a.id === 'code' || a.id === runApp;   // 코딩은 이 화면을 주는 서버라 늘 켜져 있다
+        var on = !offline && (a.id === 'code' || a.id === runApp);   // 코딩은 이 화면을 주는 서버라 연결돼 있으면 늘 켜져 있다
         b.className = 'dh-app';
         b.innerHTML = '<i class="fa-solid ' + a.icon + '" aria-hidden="true"></i><b>' + esc(t(a.name)) + '</b><span class="dh-app__d">' + esc(t(a.dev || a.desc)) + '</span>' +
           '<span class="dh-app__p">' + a.port + '</span><span class="dh-app__s"' + (on ? ' data-on' : '') + '>' + esc(t(on ? 'home_running' : 'home_dev_off')) + '</span>' +
@@ -191,7 +191,7 @@
     rows.push(['uptime', esc(up ? t('v2_uptime', Math.floor(up / 3600), Math.floor(up % 3600 / 60)) : '—')]);
     if (s.temp) rows.push(['cpu', esc(s.temp)]);
     if (s.mem != null) rows.push(['memory', bar(s.mem) + esc(s.mem + '%')]);
-    if (!PIBRAIN && s.battery != null && s.battery !== '') rows.push(['battery', bar(s.battery) + esc(s.battery + (s.dc ? ' · ' + t('home_dc') : ''))]);
+    if (!PIBRAIN && s.battery != null && s.battery !== '') rows.push(['battery', bar(s.battery) + '<span>' + esc(s.battery + (s.dc ? ' · ' + t('home_dc') : '')) + '</span>']);
     rows.push(['wifi', esc(s.ssid || '—')]);
     if (s.wifi_ip) rows.push(['ip', esc(s.wifi_ip)]);
     if (s.wired_ip) rows.push(['ethernet', esc(s.wired_ip)]);
