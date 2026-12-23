@@ -38,6 +38,7 @@ PY=<파이썬> bash design/audit/func/run_all.sh ../openpibo-os.pibrain cards pl
 | S10 | CLAUDE.md 규칙 | 빠른 색 한 벌(빨강·주황·노랑·초록·파랑·보라·하양 — 도구 LED·조종하기 눈) = `chat/tools.py` `COLORS` · `circul.us` 서버 주소 0 · 옛 `llama-server.service` 0 · 옛 `TemplateResponse(이름, …)` 0 · `enable=off` fetch 는 모두 `keepalive` · `sio.on('connection')` 0 · `run_ide.py` 문자열에 한글 0(키를 보낸다) · 앱 화면에 소리 크기 막대·`/api/volume` 0(소리 크기는 대문 [설정] 하나 — 261215) · 브라우저 기본 `confirm()` 0(확인창은 키트 `PiboUI.confirm` — 261215) · `ko2en.js` 3종이 언어 쿠키 `pibo_lang` 을 읽음(261215) · 도움말 `html_baseurl` = 그 리포의 GitHub Pages 주소 · `openpibo/speech.py` 의 감정 모델 시스템 글·감정 9가지 = `chat/model.py`(학습 글, 261221 — 블록 [대화 모델 고르기] 더메이커 감정) |
 | S12 | API 설명 | `openpibo/*.py`(modules 제외) 함수 설명의 `:param 이름` 이 실제 인자에 있음(261120 — 손으로 찾던 것을 자동으로) |
 | S13 | 구형 브라우저 | 화면 JS(HTML 안 스크립트 포함)가 ES2020 문법으로 읽히고 그 뒤 함수(`.at(` · `structuredClone` 등)·뒤보기 정규식이 없음, CSS 에 `:has` · `aspect-ratio` · `inset` · `color-mix` 등 0 (261222 — CLAUDE.md '구형 브라우저 기준', `oldjs.js`) |
+| S14 | 가짜 값 = 실제 값 | 기능 시험의 가짜 장치·가짜 AI 가 실제와 같은 모양으로 답함 — AI 결과 열쇠는 `openpibo/vision_*.py`, 배터리는 `76%`(261223 — 가짜가 `76` 으로 답해 도구 [기기] 배터리가 늘 비어 있는 걸 못 잡았다). 새 가짜를 만들면 실제 소스·기기 출력에서 모양을 옮길 것 |
 | S11 | 작업본 | (정보) 커밋 안 한 변경 목록 |
 
 ## B — 화면 검사 (`browser_check.js`, 자동, 미리보기)
