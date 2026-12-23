@@ -948,6 +948,19 @@
     function add(tag, cls, txt, to) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; (to || box).appendChild(e); return e; }
     add('strong', '', opt.title);
     if (!text) { add('p', 'pb-see__big', opt.empty); if (opt.hint) add('small', '', opt.hint); return; }
+    // 얼굴 방향·거리(261223): '42cm/TR' → 3×3 칸에서 보는 쪽만 켠다. 방향은 카메라 그림 기준(그림을 뒤집지 않는다), 0cm 는 못 잰 것
+    var looks = opt.look && text.split(' | ').map(function (s) { return /^(\d+)cm\/([TCB])([LCR])$/.exec(s); });
+    if (looks && looks.indexOf(null) < 0) {
+      var wrap = add('div', 'pb-look');
+      looks.forEach(function (m) {
+        var one = add('div', 'pb-look__one', '', wrap), map = add('div', 'pb-look__map', '', one), say = add('div', 'pb-look__say', '', one);
+        map.setAttribute('aria-hidden', 'true');
+        'TCB'.split('').forEach(function (r) { 'LCR'.split('').forEach(function (c) { add('i', r === m[2] && c === m[3] ? 'is-on' : '', '', map); }); });
+        add('b', '', opt.look(m[2] + m[3]), say);
+        if (+m[1]) add('span', '', opt.far(m[1]), say);
+      });
+      return;
+    }
     var rows = opt.rows === false ? null : text.split(' | ').map(function (s) {
       var m = /^(.+)\((\d+(?:\.\d+)?)(%?)\)$/.exec(s);
       return m ? { name: m[1], pct: Math.max(0, Math.min(100, Math.round(m[3] ? +m[2] : +m[2] * 100))) } : null;

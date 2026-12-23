@@ -1471,6 +1471,14 @@ body.pb-v2 .v-marker .label { font-size: 14px !important; }
 .pb-see__row > em { font: var(--fw-b) 17px/1 var(--font-ui); font-variant-numeric: tabular-nums; text-align: right; color: var(--v2-ink-2); }
 .pb-see__big { margin: 0; font: var(--fw-b) 21px/1.4 var(--font-ui); color: var(--v2-ink); overflow-wrap: anywhere; word-break: keep-all; }
 .pb-see > small { font-size: 14px; color: var(--v2-ink-2); }
+/* 얼굴 방향 3×3 칸(261223) */
+.pb-look { display: flex; flex-wrap: wrap; gap: 12px 26px; }
+.pb-look__one { display: flex; align-items: center; gap: 13px; }
+.pb-look__map { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 56px; height: 56px; padding: 3px; border-radius: 7px; background: var(--v2-raise); }
+.pb-look__map i { border-radius: 3px; background: var(--v2-sunken); }
+.pb-look__map i.is-on { background: var(--v2-accent); }
+.pb-look__say b { display: block; font: var(--fw-b) 18px/1.35 var(--font-ui); color: var(--v2-ink); word-break: keep-all; }
+.pb-look__say span { font-size: 14px; color: var(--v2-ink-2); }
 .pb-see.is-none { background: var(--v2-sunken); }
 .pb-see.is-none > strong { color: var(--v2-ink-3); }
 

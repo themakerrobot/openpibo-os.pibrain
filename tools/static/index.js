@@ -353,6 +353,7 @@ function setVisionResult(text) {
   visionText = text || '';
   el.hidden = NO_RESULT.includes(v) || !camOn;
   PiboUI.seeResult(el, { title: t('v_result_of', b ? b.textContent.trim() : ''), text: visionText, rows: ['object', 'hand'].includes(v),
+    look: v === 'face_landmark' ? (k) => t('look_' + k) : null, far: (n) => t('look_far', n),
     empty: t('v_result_none'), hint: t(v === 'object' ? 'v_result_hint_obj' : v === 'qr' || v === 'marker' ? 'v_result_hint_code' : 'v_result_hint_me') });
   if (first && !el.hidden && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });   // 결과가 처음 나오면 칸이 커진다(태블릿)
 }

@@ -508,8 +508,8 @@ If the name is already taken, the copy gets a new name like <code class="docutil
 <li><p>You can also start writing without opening a file. [Save] or [Run] asks for a name and saves it as a new file.</p></li>
 <li><p>[Open an example] shows the examples as <strong>cards</strong> (title, what you learn, level ★, time, what you need); tap a card to open it as <strong>a new file in the code folder</strong> — as blocks in Blocks, as Python code (<code class="docutils literal notranslate"><span class="pre">.py</span></code>) in Python (the file is created when you save, and the original example stays the same)</p></li>
 <li><p>With the <strong>Developer</strong> screen style, Python also shows these examples first: <code class="docutils literal notranslate"><span class="pre">Measure</span> <span class="pre">AI</span> <span class="pre">speed</span></code> · <code class="docutils literal notranslate"><span class="pre">Good</span> <span class="pre">or</span> <span class="pre">bad</span> <span class="pre">part</span></code> (CSV record) · <code class="docutils literal notranslate"><span class="pre">Voice</span> <span class="pre">assistant</span></code> · <code class="docutils literal notranslate"><span class="pre">Robot</span> <span class="pre">API</span> <span class="pre">server</span></code></p></li>
-<li><p>After a file is open, use [⋯] → [Open an example] at the top ([Show folder] opens the examples folder in the drawer).
-Once a file is open, the editor bar shows the folder and name, like <code class="docutils literal notranslate"><span class="pre">code</span> <span class="pre">›</span> <span class="pre">hand.json</span></code> (hover to see the full path)</p></li>
+<li><p>After a file is open, use [⋯] → [Open an example] at the top ([Show folder] opens the examples folder in the drawer).</p></li>
+<li><p>Once a file is open, the editor bar shows the folder and name, like <code class="docutils literal notranslate"><span class="pre">code</span> <span class="pre">›</span> <span class="pre">hand.json</span></code> (hover to see the full path)</p></li>
 </ul>
 </li>
 <li><p><strong>Run panel on the right</strong>: <strong>[Run] [Stop]</strong> with the run status, screen output (pictures sent with the <code class="docutils literal notranslate"><span class="pre">Show</span> <span class="pre">image</span> <span class="pre">…</span> <span class="pre">on</span> <span class="pre">the</span> <span class="pre">monitor</span></code> block), program output and sending input to the program.
@@ -525,7 +525,7 @@ Choose [Easy] in <strong>[Easy | All]</strong> on the editor bar to see only beg
 <ul class="simple">
 <li><p><strong>Python</strong>: the <code class="docutils literal notranslate"><span class="pre">openpibo</span></code> package gives you every piBrain feature. <code class="docutils literal notranslate"><span class="pre">print</span></code> goes to [Output] on the right and <code class="docutils literal notranslate"><span class="pre">input</span></code> reads from the input box below it.
 See <strong>Python</strong> on the left for the API</p></li>
-<li><p><strong>Shortcuts</strong>: Ctrl+S saves · Ctrl+Enter runs (⌘ on a Mac). If you close or reload the tab without saving, the browser asks once</p></li>
+<li><p><strong>Shortcuts</strong>: Ctrl+S saves · Ctrl+Enter runs · Ctrl+. stops · Ctrl+P finds a file (⌘ on a Mac). If you close or reload the tab without saving, the browser asks once</p></li>
 <li><p>Programs run inside piBrain. Press [Stop] to stop one</p></li>
 </ul>
 </section>
@@ -570,6 +570,7 @@ The piBrain picture on the left follows along (only what this page sent appears 
 <ul class="simple">
 <li><p><strong>Camera</strong>: press [Camera on] to show the camera view on the <strong>piBrain screen</strong>. Tap a vision feature to apply it to the piBrain screen right away
 (<strong>Vision</strong>: grayscale, edges, soften, cartoon, sketch, sharpen — change the picture by fixed rules / <strong>Recognition</strong>: QR code, face analysis, face direction / distance, objects, hand gestures, pose, markers, Face ID — AI finds what is in the picture; the same as the [Vision] and [Recognition] block categories); the result appears as text at the bottom right.
+For face direction, one of nine squares lights up to show where the face is looking (as seen in the camera picture).
 <strong>Face ID</strong> recognizes faces you have named and [Registered] (programs can use them too, with the <code class="docutils literal notranslate"><span class="pre">Load</span> <span class="pre">the</span> <span class="pre">face</span> <span class="pre">dictionary</span> <span class="pre">from</span> <span class="pre">code</span> <span class="pre">facedb</span></code> block).
 [Show on monitor] shows the current view in the browser too.
 If a USB camera is plugged in, switch between the <strong>piBrain camera and USB cameras</strong> in the picker next to [Show on monitor] (any USB camera that supports V4L2)</p></li>
