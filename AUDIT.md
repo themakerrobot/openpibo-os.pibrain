@@ -98,6 +98,7 @@ PY=<파이썬> bash design/audit/func/run_all.sh ../openpibo-os.pibrain cards pl
 | F13 | `system` · `system_check.py` | **부팅·이미지 스크립트(261222)** — `netwatch`(AP 전환 10경우) · `hotspot.sh` · 로봇 화면 IP(글자 폭까지) · `init` 의 USB 업데이트 5경우와 이름 짓기 · `setup_country.sh` · MCU 통신 `mcu_control.py`(파이보) · `make_voice.py` · **발 서보 과열 방지**(파이보 — 시계가 앞뒤로 가도 10초 뒤 0°로) · 모터 초기화가 실패해도 서비스가 뜨는지 · **이미지 점검 `image_check.py`**(깨끗하면 FAIL 0, 아홉 가지를 하나씩 망가뜨리면 그 줄만 FAIL). 임시 `/etc`·`/boot`·`/media` 위에서만 돌린다 |
 | F14 | `lib` · `lib_check.py` | **앱·블록이 부르지 않는 라이브러리 함수(261222)** — 거북이 그림 `PiboGraphics` · `rotate`·`putText` · 모터 속도/가속도 묶음 · `Device` 읽기 함수 · 설명(docstring) 예시의 인자가 실제 함수와 맞는지 |
 | F15 | `edge` · `edge_check.py`(화면 `edge_ui.js`) | **고장·이상한 상황(261222, 사용자 — '새로운 관점으로')** — 시계가 3주 앞·1시간 뒤로 감 · 저장 파일이 빈/반쪽/엉뚱한 값 · 저장 공간이 꽉 참 · 모든 HTTP 경로에 엉뚱한 값(500 0) · 없어진 블록이 든 예전 프로그램 · 못 여는 파일 뒤에도 원래 작업 그대로. 코딩 서버의 엉뚱한 요청·두 앱 동시에 켜기는 `ide` 묶음 |
+| F16 | `examples` · `examples_check.py` | **파이썬 예제(261223)** — `examples/dev_*.py` 넷을 끝까지 실행: 속도 표 · CSV 내용과 없는 모델 안내 · 음성 비서(소리 없음·서버 안 뜸·오류여도 대화 모델을 끔) · API 서버(열쇠 없으면 401·값 범위 밖 422). 목록에 개발자 스타일 + 파이썬에서만 나오는 것은 F3 |
 
 **논리 규칙(F11 이 보는 것 — 새 화면·버튼도 지킬 것)**
 1. 사용자가 고른 것은 사용자가 바꿀 때만 바뀐다. 할 수 없어서 바꿔야 하면(예: `.py` 는 블록으로 못 연다) 되는 쪽으로 바꿔서 연다

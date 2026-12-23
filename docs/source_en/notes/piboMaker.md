@@ -76,6 +76,7 @@ One robot is used from one screen at a time. If it is open on another tablet or 
   If the name is already taken, the copy gets a new name like `name_1`
 - **Start screen**: before you open a file, the workspace shows **[New file] · [Open an example] · [Open my file]**.
   - [Open an example] shows the examples as **cards** (title, what you learn, level ★, time, what you need); tap a card to open it as **a new file in the code folder** — as blocks in Blocks, as Python code (`.py`) in Python (the file is created when you save, and the original example stays the same)
+  - With the **Developer** screen style, Python also shows these examples first: `Measure AI speed` · `Good or bad part` (CSV record) · `Voice assistant` · `Robot API server`
   - After a file is open, use [⋯] → [Open an example] at the top ([Show folder] opens the examples folder in the drawer).
   Once a file is open, the editor bar shows the folder and name, like `code › hand.json` (hover to see the full path)
 - **Run panel on the right**: **[Run] [Stop]** with the run status, screen output (pictures sent with the `Show image … on the monitor` block), program output and sending input to the program.
