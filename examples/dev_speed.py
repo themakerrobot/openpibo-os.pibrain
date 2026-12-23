@@ -49,15 +49,21 @@ jobs = [('object', detect.detect_object),
 
 img = camera.read()
 print(f'photo {img.shape[1]}x{img.shape[0]}  repeat {REPEAT}  cpu {cpu_temp():.1f}C')
-print(f'{"AI":<8}{"first ms":>10}{"median ms":>11}{"p90 ms":>9}{"per sec":>9}{"memory MB":>11}')
 
+# 모델이 올라올 때 나오는 안내 글과 섞이지 않게, 다 잰 뒤에 표를 보여 줍니다.
+# The table comes last, so messages printed while models load do not break it.
+rows = []
 for name, func in jobs:
+    print(f'measuring {name} ...')
     first = run_ms(func, img)    # 처음 한 번은 모델을 올리는 시간이 들어간다 / the first run also loads the model
     times = sorted(run_ms(func, img) for _ in range(REPEAT))
     median = statistics.median(times)
     p90 = times[max(0, int(REPEAT * 0.9) - 1)]
-    print(f'{name:<8}{first:>10.0f}{median:>11.0f}{p90:>9.0f}{1000 / median:>9.1f}{memory_mb():>11.0f}')
+    rows.append(f'{name:<8}{first:>10.0f}{median:>11.0f}{p90:>9.0f}{1000 / median:>9.1f}{memory_mb():>11.0f}')
 
+print()
+print(f'{"AI":<8}{"first ms":>10}{"median ms":>11}{"p90 ms":>9}{"per sec":>9}{"memory MB":>11}')
+print('\n'.join(rows))
 print(f'cpu {cpu_temp():.1f}C')
 
 # 더 해 보기 / Try more
