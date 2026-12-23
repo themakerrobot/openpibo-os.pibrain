@@ -174,30 +174,41 @@
       start.classList.toggle('is-narrow', start.offsetWidth < 620);   // 개발자 스타일 시작 화면을 한 줄로(devmode.js)
       paintStart();
     };
+    var onlyFlag = function () {
+      var ws = window.Blockly && Blockly.getMainWorkspace && Blockly.getMainWorkspace();
+      var bs = ws ? ws.getAllBlocks(false) : [];
+      return !bs.length || (bs.length === 1 && bs[0].type === 'flag_event');
+    };
+    var hasWork = function () {
+      var b = document.querySelector('div[name=codetype] button[name=block]');
+      if (b && b.classList.contains('checked')) return !onlyFlag();
+      return typeof codeEditor !== 'undefined' && !!codeEditor.getValue().trim();
+    };
     var syncStart = function () {
-      start.hidden = !!(cp.textContent || '').trim();
+      // 파일 없이 코드를 치거나 블록을 쌓기 시작해도 비킨다 — 쓴 것과 안내가 겹쳐 보였다(261223, 사용자). 다 지우면 다시 나온다
+      var nofile = !(cp.textContent || '').trim();
+      start.hidden = !nofile || hasWork();
       // 파일을 열기 전엔 [저장]·[파이썬 코드]를 흐리게(눌러도 '파일을 먼저 고르세요' 창만 떴다, 261215). [쉬움|전체]는 툴박스를 둘러볼 때 쓰므로 그대로
-      document.body.toggleAttribute('data-nofile', !start.hidden);
-      ['save', 'pycode_bt'].forEach(function (id) { var b = $id(id); if (b) b.setAttribute('aria-disabled', start.hidden ? 'false' : 'true'); });
+      document.body.toggleAttribute('data-nofile', nofile);
+      document.body.toggleAttribute('data-work', nofile && start.hidden);   // 파일 없이 쓴 것이 있으면 [저장]을 켠다 — 이름을 물어 새 파일로(index.js saveAsNew)
+      ['save', 'pycode_bt'].forEach(function (id) { var b = $id(id); if (b) b.setAttribute('aria-disabled', nofile && !(id === 'save' && start.hidden) ? 'true' : 'false'); });
       if (!start.hidden) placeStart();
       syncBlank();
     };
     // 카드 뒤의 [클릭했을 때] 블록이 카드 사이로 삐져나왔다 — 파일이 없고 그 블록 하나뿐일 때만 숨긴다.
     // 파일 없이 블록을 쌓기 시작하면 바로 다시 보인다(261222)
-    var syncBlank = function () {
-      var ws = window.Blockly && Blockly.getMainWorkspace && Blockly.getMainWorkspace();
-      var bs = ws ? ws.getAllBlocks(false) : [];
-      document.body.toggleAttribute('data-blank', !start.hidden && (!bs.length || (bs.length === 1 && bs[0].type === 'flag_event')));
-    };
+    var syncBlank = function () { document.body.toggleAttribute('data-blank', !start.hidden && onlyFlag()); };
     (function () {
       var ws = window.Blockly && Blockly.getMainWorkspace && Blockly.getMainWorkspace();
-      if (ws) ws.addChangeListener(function (e) { if (!start.hidden && !e.isUiEvent) syncBlank(); });
+      var again = function () { if ((cp.textContent || '').trim()) return; syncStart(); };
+      if (ws) ws.addChangeListener(function (e) { if (!e.isUiEvent) again(); });
+      if (typeof codeEditor !== 'undefined') codeEditor.on('change', again);
     })();
     new MutationObserver(syncStart).observe(cp, { childList: true, characterData: true, subtree: true });
     window.addEventListener('resize', placeStart);
     new MutationObserver(function () { if (!start.hidden) setTimeout(placeStart, 30); }).observe(document.body, { attributes: true, attributeFilter: ['data-side'] });
     Array.prototype.forEach.call(document.querySelectorAll('div[name=codetype] button'), function (b) {
-      b.addEventListener('click', function () { setTimeout(placeStart, 60); });
+      b.addEventListener('click', function () { setTimeout(syncStart, 60); });
     });
     setTimeout(placeStart, 300);   // 툴박스가 그려진 뒤
     syncStart();
@@ -576,7 +587,7 @@
   function blockMode() { var b = document.querySelector('div[name=codetype] button[name=block]'); return !!(b && b.classList.contains('checked')); }
   if (window.PiboUI && PiboUI.onKicked) PiboUI.onKicked(function () {
     var cc = $id('codecheck'), p = ($id('codepath') || {}).textContent || '';
-    if (!p || !(cc && cc.innerHTML)) return false;
+    if (!(cc && cc.innerHTML)) return false;   // 파일 없이 쓰던 것도 남긴다(261223)
     var block = blockMode();
     var text = block ? JSON.stringify(Blockly.serialization.workspaces.save(workspace)) : codeEditor.getValue();
     store.set(DRAFT, JSON.stringify({ path: p, mode: block ? 'block' : 'python', text: text, t: Date.now() }));
@@ -588,8 +599,8 @@
     var d = null;
     try { d = JSON.parse(store.get(DRAFT) || 'null'); } catch (e) { d = null; }
     try { localStorage.removeItem(DRAFT); } catch (e) { /* 무시 */ }
-    if (!d || typeof d.path !== 'string' || !d.path || typeof d.text !== 'string' || Date.now() - (d.t || 0) > 3 * 86400000) return;
-    Promise.resolve(confirm_popup(t('draft_ask', d.path.replace(/^.*\//, '')), { okLabel: t('draft_load') })).then(function (ok) {
+    if (!d || typeof d.path !== 'string' || typeof d.text !== 'string' || Date.now() - (d.t || 0) > 3 * 86400000) return;
+    Promise.resolve(confirm_popup(t('draft_ask', d.path.replace(/^.*\//, '') || t('v2_no_file')), { okLabel: t('draft_load') })).then(function (ok) {
       if (!ok) return;
       var py = d.mode === 'python';
       var btn = document.querySelector('div[name=codetype] button[name=' + (py ? 'python' : 'block') + ']');

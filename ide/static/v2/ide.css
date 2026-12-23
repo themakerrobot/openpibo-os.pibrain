@@ -722,11 +722,9 @@ html[data-style="dev"] .v2-start__title, html[data-style="dev"] .v2-start__cards
 .v2-dstart button > em, .v2-dstart button > kbd { flex: none; margin-left: auto; font: 13px/1.4 var(--mono); color: var(--c-ink-3); }
 .v2-dstart button > kbd { padding: 2px 8px; border: 1px solid var(--c-line-2); border-radius: 3px; background: var(--c-raise); color: var(--c-ink); }
 .v2-dstart__rec > p { margin: 8px 0; font-size: 14px; color: var(--c-ink-3); }
-.v2-dstart__code { margin-top: 36px; border: 1px solid var(--c-line-2); border-radius: 4px; background: var(--c-raise); }
-.v2-dstart__code .pb-code b { display: inline-block; width: 22px; margin-right: 18px; text-align: right; font-weight: 400; color: var(--c-ink-3); }
 @media (pointer: coarse) { .v2-dstart button { min-height: 44px; } }
-@media (max-width: 1100px) { html[data-style="dev"] .v2-start { padding: 28px 28px 20px; } .v2-dstart__cmd { margin-bottom: 26px; font-size: 22px; } .v2-dstart__cols { gap: 20px 28px; } .v2-dstart__code { margin-top: 24px; } }
-@media (max-height: 760px) { .v2-dstart__cmd { margin-bottom: 24px; } .v2-dstart__code { margin-top: 22px; } }
+@media (max-width: 1100px) { html[data-style="dev"] .v2-start { padding: 28px 28px 20px; } .v2-dstart__cmd { margin-bottom: 26px; font-size: 22px; } .v2-dstart__cols { gap: 20px 28px; } }
+@media (max-height: 760px) { .v2-dstart__cmd { margin-bottom: 24px; } }
 .v2-start.is-narrow .v2-dstart__cols { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 700px) { .v2-dstart__cols { grid-template-columns: minmax(0, 1fr); } }
 /* 파이썬 모드의 안내는 편집기 위에 뜬다 — 색은 화면 밝기가 아니라 편집기 테마를 따른다(ide.js paintStart 의 data-ed, 261222).
@@ -898,4 +896,4 @@ html[data-style="dev"] .v2-term__bar #eraser { margin-left: auto; }
 }
 
 /* 파일을 열기 전(ide.js 3-1 의 data-nofile): [저장]·[파이썬 코드]는 흐리게, 눌리지 않게(261215) */
-body[data-nofile] #save, body[data-nofile] #pycode_bt { opacity: .45; pointer-events: none; box-shadow: none; }
+body[data-nofile]:not([data-work]) #save, body[data-nofile] #pycode_bt { opacity: .45; pointer-events: none; box-shadow: none; }

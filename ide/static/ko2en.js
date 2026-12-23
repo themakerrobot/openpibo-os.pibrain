@@ -85,6 +85,7 @@ const translations = {
     ko: (filepath) => `"${filepath}" 파일을 열까요?`,
     en: (filepath) => `Open "${filepath}"?`
   },
+  confirm_save_new: { ko: "아직 파일로 저장하지 않은 내용이 있어요. 새 파일로 저장할까요?", en: "You have work that is not in a file yet. Save it as a new file?" },
   confirm_save_file: {
     ko: (filepath) => `"${filepath}" 파일을 저장하지 않았어요. 저장할까요?`,
     en: (filepath) => `"${filepath}" is not saved. Save it?`
@@ -313,6 +314,7 @@ const translations = {
   chat_voice_label: { ko: "목소리", en: "Voice" },
   v2_folder_empty:  { ko: "이 폴더는 비어 있어요. [추가]로 새 파일을 만들거나 올려 보세요.", en: "This folder is empty. Use [Add] to create or upload a file." },
   // 261027v4 — 되돌릴 수 없는 확인창의 버튼 이름(동사)
+  ok_no_save:       { ko: "저장 안 함", en: "Don't save" },
   ok_delete:        { ko: "지우기", en: "Delete" },
   // 261028 — 체험 앱 '로봇 놀이'(kids/, 50060). 아이 화면은 짧게, 로봇 말·도전 문장은 kids/content.json
   kids_title:       { ko: "로봇 놀이", en: "Robot play" },

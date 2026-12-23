@@ -75,6 +75,7 @@ One robot is used from one screen at a time. If it is open on another tablet or 
   To copy or move, choose a folder (code · myimage · myaudio · mymodel · usb) and tap [Copy] or [Move]. It works between a USB drive and the robot too.
   If the name is already taken, the copy gets a new name like `name_1`
 - **Start screen**: before you open a file, the workspace shows **[New file] · [Open an example] · [Open my file]**.
+  - You can also start writing without opening a file. [Save] or [Run] asks for a name and saves it as a new file.
   - [Open an example] shows the examples as **cards** (title, what you learn, level ★, time, what you need); tap a card to open it as **a new file in the code folder** — as blocks in Blocks, as Python code (`.py`) in Python (the file is created when you save, and the original example stays the same)
   - With the **Developer** screen style, Python also shows these examples first: `Measure AI speed` · `Good or bad part` (CSV record) · `Voice assistant` · `Robot API server`
   - After a file is open, use [⋯] → [Open an example] at the top ([Show folder] opens the examples folder in the drawer).
