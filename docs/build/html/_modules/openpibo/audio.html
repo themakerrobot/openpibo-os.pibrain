@@ -355,6 +355,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">wave</span>
 
 <span class="c1"># 녹음(261130) — 마이크(I2S MEMS)는 한 채널에만 소리를 내고 큰 DC 가 섞여 있으며, 켜질 때 앞부분이 튄다(파이보·PiBrain 실측).</span>
 <span class="c1"># 그대로 두 채널을 합치면 소리가 절반이 되고 DC 때문에 키울 여유가 없어 아주 작게 들렸다. 그래서 소리가 있는 채널만 쓰고,</span>
@@ -367,6 +368,16 @@
   <span class="n">r</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s1">'sox'</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="s1">'-n'</span><span class="p">,</span> <span class="s1">'remix'</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">ch</span><span class="p">),</span> <span class="s1">'stat'</span><span class="p">],</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
   <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'RMS\s+amplitude:\s+([0-9.eE+-]+)'</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
   <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span> <span class="k">if</span> <span class="n">m</span> <span class="k">else</span> <span class="mf">0.0</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_silent</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""wav 의 소리가 처음부터 끝까지 정확히 0 인가. 마이크가 있으면 조용해도 잡음·DC 가 있어 0 만 나오지 않는다"""</span>
+  <span class="k">with</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s1">'rb'</span><span class="p">)</span> <span class="k">as</span> <span class="n">w</span><span class="p">:</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+      <span class="n">data</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">readframes</span><span class="p">(</span><span class="mi">65536</span><span class="p">)</span>
+      <span class="k">if</span> <span class="ow">not</span> <span class="n">data</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
+      <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
 
 <span class="c1"># 음량을 바꿀 카드 — 번호는 바뀔 수 있어 이름으로 고른다(261130). 마이크가 있는 PiBrain 은 googlevoicehat overlay(sndrpigooglevoi),</span>
 <span class="c1"># 옛 overlay 보드는 max98357a(MAX98357A). 이 기기에 실제로 있는 이름을 쓴다</span>
@@ -478,6 +489,8 @@
       <span class="k">else</span><span class="p">:</span>
         <span class="n">r</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">cmd</span> <span class="o">+</span> <span class="p">[</span><span class="n">tmp</span><span class="p">],</span> <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">)</span>
       <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">44</span><span class="p">:</span>   <span class="c1"># 44 = wav 머리만 있음</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'마이크를 찾지 못했어요 / Microphone not found'</span><span class="p">)</span>
+      <span class="k">if</span> <span class="n">_is_silent</span><span class="p">(</span><span class="n">tmp</span><span class="p">):</span>   <span class="c1"># 마이크가 없는 보드는 장치가 있어도 0 만 들어온다(261224 실측)</span>
         <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'마이크를 찾지 못했어요 / Microphone not found'</span><span class="p">)</span>
       <span class="n">ch</span> <span class="o">=</span> <span class="mi">2</span> <span class="k">if</span> <span class="n">_channel_rms</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">_channel_rms</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">else</span> <span class="mi">1</span>
       <span class="n">sox</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'sox'</span><span class="p">]</span> <span class="o">+</span> <span class="p">([]</span> <span class="k">if</span> <span class="n">verbose</span> <span class="o">==</span> <span class="kc">True</span> <span class="k">else</span> <span class="p">[</span><span class="s1">'-q'</span><span class="p">])</span> <span class="o">+</span> <span class="p">[</span><span class="n">tmp</span><span class="p">,</span> <span class="s1">'-c'</span><span class="p">,</span> <span class="s1">'1'</span><span class="p">,</span> <span class="s1">'-b'</span><span class="p">,</span> <span class="s1">'16'</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span>
