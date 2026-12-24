@@ -685,14 +685,18 @@ async def tts_stop():
 # ── 마이크: 듣기·녹음 (261130) ─────────────────────────────────
 # 마이크(I2S MEMS)가 있는 보드만 [듣기] 카드를 보인다. 녹음 장치는 overlay(googlevoicehat-soundcard)가 만드는
 # 소리 카드 sndrpigooglevoi + asound.conf 의 dmic_sv 로 안다(IMAGE.md '소리 카드'). 옛 overlay(max98357a) 보드는 둘 다 없다.
-# 새 overlay 를 넣은 마이크 없는 보드는 장치가 보이지만 소리가 안 들어온다 — 그때는 듣기가 '들은 말이 없어요' 로 끝난다
+# 새 overlay 를 넣은 마이크 없는 보드는 장치가 보여도 값이 정확히 0 만 들어온다(261224 기기 실측) — 켜고 처음 물을 때 2초 들어 보고 가른다
 MIC_FILE = '/home/pi/myaudio/mic.wav'
 STT_WAV = '/home/pi/.tmp_stt.wav'   # 방금 들은 소리 — 개발자 스타일 [음성] 의 파형(261222)
 stt_obj = None
 stt_load_lock = threading.Lock()
 mic_lock = asyncio.Lock()
 
-def has_mic():
+mic_found = None                    # 들어 본 결과 — 도구가 켜져 있는 동안 한 번만 잰다
+mic_probe_lock = threading.Lock()
+
+def mic_device():
+    """녹음 장치(소리 카드 + asound.conf)가 있나 — 마이크가 달렸는지는 모른다"""
     try:
         with open('/proc/asound/cards') as f:
             if 'sndrpigooglevoi' not in f.read():
@@ -701,6 +705,26 @@ def has_mic():
             return 'dmic_sv' in f.read()
     except OSError:
         return False
+
+def has_mic():
+    """마이크가 있으면 조용해도 잡음·DC 가 들어온다. 2초 내내 0 이면 마이크 없음.
+    녹음에 실패하면(다른 프로그램이 쓰는 중 등) 모르는 것이라 있다고 보고 다음에 다시 잰다"""
+    global mic_found
+    with mic_probe_lock:
+        if mic_found is None:
+            if not mic_device():
+                mic_found = False
+            else:
+                try:
+                    r = subprocess.run(['arecord', '-D', 'plug:dmic_sv', '-c2', '-r', '16000', '-f', 'S32_LE', '-t', 'raw', '-q', '-d', '2'],
+                                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=8)
+                except (OSError, subprocess.TimeoutExpired):
+                    return True
+                if r.returncode != 0 or not r.stdout:
+                    return True
+                mic_found = any(r.stdout)
+                print(f'[mic] {"있음" if mic_found else "없음(소리가 0)"}')
+        return mic_found
 
 def stt_warm():
     global stt_obj
@@ -712,7 +736,10 @@ def stt_warm():
 
 @app.get('/mic_info')
 async def mic_info():
-    return JSONResponse({"mic": await asyncio.to_thread(has_mic), "stt_ready": stt_obj is not None})
+    if mic_found is None:               # 재는 동안 듣기·녹음과 겹치지 않게
+        async with mic_lock:
+            await asyncio.to_thread(has_mic)
+    return JSONResponse({"mic": mic_found is not False, "stt_ready": stt_obj is not None})
 
 @app.get('/stt_warm')
 async def stt_warm_ep():
@@ -729,6 +756,8 @@ async def stt(sec: int = 10):
     if mic_lock.locked():
         return JSONResponse({"ok": False, "error": "mic_busy"})
     sec = max(1, min(30, sec))
+    if mic_found is False:
+        return JSONResponse({"ok": False, "error": "mic_none"})
     async with mic_lock:
         try:
             sp = await asyncio.to_thread(stt_warm)
@@ -754,6 +783,8 @@ async def record(sec: int = 5, volume: int = -1):
         return JSONResponse({"ok": False, "error": "mic_busy"})
     if not 1 <= sec <= 30:
         return JSONResponse({"ok": False, "error": "audio_input_error"})
+    if mic_found is False:
+        return JSONResponse({"ok": False, "error": "mic_none"})
     async with mic_lock:
         try:
             au = await ensure_audio()

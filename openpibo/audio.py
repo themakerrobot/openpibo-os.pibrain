@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import tempfile
+import wave
 
 # 녹음(261130) — 마이크(I2S MEMS)는 한 채널에만 소리를 내고 큰 DC 가 섞여 있으며, 켜질 때 앞부분이 튄다(파이보·PiBrain 실측).
 # 그대로 두 채널을 합치면 소리가 절반이 되고 DC 때문에 키울 여유가 없어 아주 작게 들렸다. 그래서 소리가 있는 채널만 쓰고,
@@ -21,6 +22,16 @@ def _channel_rms(path, ch):
   r = subprocess.run(['sox', path, '-n', 'remix', str(ch), 'stat'], capture_output=True, text=True)
   m = re.search(r'RMS\s+amplitude:\s+([0-9.eE+-]+)', r.stderr)
   return float(m.group(1)) if m else 0.0
+
+def _is_silent(path):
+  """wav 의 소리가 처음부터 끝까지 정확히 0 인가. 마이크가 있으면 조용해도 잡음·DC 가 있어 0 만 나오지 않는다"""
+  with wave.open(path, 'rb') as w:
+    while True:
+      data = w.readframes(65536)
+      if not data:
+        return True
+      if any(data):
+        return False
 
 # 음량을 바꿀 카드 — 번호는 바뀔 수 있어 이름으로 고른다(261130). 마이크가 있는 PiBrain 은 googlevoicehat overlay(sndrpigooglevoi),
 # 옛 overlay 보드는 max98357a(MAX98357A). 이 기기에 실제로 있는 이름을 쓴다
@@ -122,6 +133,8 @@ Functions:
       else:
         r = subprocess.run(cmd + [tmp], stderr=subprocess.DEVNULL)
       if r.returncode != 0 or os.path.getsize(tmp) <= 44:   # 44 = wav 머리만 있음
+        raise RuntimeError('마이크를 찾지 못했어요 / Microphone not found')
+      if _is_silent(tmp):   # 마이크가 없는 보드는 장치가 있어도 0 만 들어온다(261224 실측)
         raise RuntimeError('마이크를 찾지 못했어요 / Microphone not found')
       ch = 2 if _channel_rms(tmp, 2) > _channel_rms(tmp, 1) else 1
       sox = ['sox'] + ([] if verbose == True else ['-q']) + [tmp, '-c', '1', '-b', '16', filename,
