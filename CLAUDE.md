@@ -420,6 +420,7 @@ fetch(`http://${location.hostname}/tools?enable=off`, { keepalive: true })
 - 대문 [설정] → **소스 코드 · 라이선스 (Apache-2.0)**(`#set_source`, 261123 — 전엔 IDE [더보기] `#source_bt`). 링크는 기기 버전의 마지막 `_` 뒤
   (`YYMMDDvN` / `YYMMDDvN-gl`)를 태그로 본 GitHub 트리. 형식이 다르면 리포 첫 화면
 - GPL·AGPL 코드는 넣지 말 것(리포 전체가 GPL 이 된다)
+- `TRADEMARKS.md` — **캐릭터·로고·제품명은 Apache-2.0 에서 뺀다(261225, 사용자).** 코드는 그대로 Apache. 파이보 리포와 같은 파일
 - 비상업·연구 전용 라이선스의 코드·모델은 넣지 말 것
 
 ---

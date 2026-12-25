@@ -5,6 +5,8 @@ It includes or uses the third-party components below, each under its own license
 Those licenses allow redistribution together with Apache-2.0 code; the original copyright and license notices
 in each file are kept as they are.
 
+The characters, logos and product names of Circulus are not covered by Apache-2.0 (see `TRADEMARKS.md`).
+
 ## Included in this repository
 
 | Component | Where | License |
